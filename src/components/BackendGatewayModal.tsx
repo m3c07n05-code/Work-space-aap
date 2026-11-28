@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { X, Server, Key, Globe, Check, AlertCircle, RefreshCw, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Server, Key, Globe, Check, AlertCircle, RefreshCw, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import {
   backendGateway,
   sanitizeGatewayToken,
 } from '../services/backendGateway';
 import { GatewayConfig } from '../types';
 import { LiquidButton } from './ui/liquid-glass-button';
+import { ModalShell } from './ui/modal-shell';
 
 interface BackendGatewayModalProps {
   isOpen: boolean;
@@ -48,8 +49,6 @@ export const BackendGatewayModal: React.FC<BackendGatewayModalProps> = ({
       setIsTesting(false);
     }
   }, [isOpen]);
-
-  if (!isOpen) return null;
 
   const buildCleanedConfig = (): GatewayConfig => {
     const isSim = Boolean(config.isSimulationMode);
@@ -150,26 +149,26 @@ export const BackendGatewayModal: React.FC<BackendGatewayModalProps> = ({
   const isBusy = isTesting || isSaving;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-3xl border border-white/90 dark:border-slate-800 shadow-[0_24px_60px_-12px_rgba(20,50,110,0.22)] p-6 sm:p-8 space-y-6 text-[#14243A] dark:text-white">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-blue-100 dark:border-slate-800">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-blue-100 dark:bg-teal-500/15 border border-blue-200 dark:border-teal-500/30 flex items-center justify-center text-blue-600 dark:text-teal-400 shadow-inner">
-              <Server className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-[#14243A] dark:text-white">ตั้งค่า Google Apps Script Gateway</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">เชื่อมต่อปลายทางส่วนตัวเพื่ออัปเดต Manifest และส่งคำสั่งสู่ Drive (เก็บเฉพาะในเบราว์เซอร์)</p>
-            </div>
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="ตั้งค่า Google Apps Script Gateway"
+      overlayClassName="p-4"
+      panelClassName="max-w-2xl overflow-y-auto p-6 sm:p-8 space-y-6 block"
+      headerClassName="px-0 pt-0 pb-4 bg-transparent dark:bg-transparent border-blue-100 dark:border-slate-800"
+      closeButtonClassName="dark:hover:text-white hover:bg-blue-50 dark:hover:bg-slate-800"
+      titleArea={
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-blue-100 dark:bg-teal-500/15 border border-blue-200 dark:border-teal-500/30 flex items-center justify-center text-blue-600 dark:text-teal-400 shadow-inner shrink-0">
+            <Server className="w-5 h-5" />
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div>
+            <h3 className="text-xl font-bold text-[#14243A] dark:text-white">ตั้งค่า Google Apps Script Gateway</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">เชื่อมต่อปลายทางส่วนตัวเพื่ออัปเดต Manifest และส่งคำสั่งสู่ Drive (เก็บเฉพาะในเบราว์เซอร์)</p>
+          </div>
         </div>
+      }
+    >
 
         {/* Content Form */}
         <div className="space-y-5">
@@ -355,7 +354,6 @@ export const BackendGatewayModal: React.FC<BackendGatewayModalProps> = ({
             </LiquidButton>
           </div>
         </div>
-      </div>
-    </div>
+      </ModalShell>
   );
 };

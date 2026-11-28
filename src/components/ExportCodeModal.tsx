@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { X, Github, Download, Copy, Check, Terminal, FileCode, ExternalLink, Sparkles, Folder } from 'lucide-react';
+import { Github, Download, Copy, Check, Terminal, FileCode, ExternalLink, Sparkles, Folder } from 'lucide-react';
 import { LiquidButton } from './ui/liquid-glass-button';
+import { ModalShell } from './ui/modal-shell';
 
 interface ExportCodeModalProps {
   isOpen: boolean;
@@ -16,8 +17,6 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
   const [activeTab, setActiveTab] = useState<'quick' | 'github' | 'local'>('quick');
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedCmd(id);
@@ -25,31 +24,41 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/35 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-3xl max-h-[90vh] rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-3xl border border-white/90 dark:border-slate-800 shadow-[0_24px_60px_-12px_rgba(20,50,110,0.22)] flex flex-col overflow-hidden text-[#14243A] dark:text-white">
-        {/* Header */}
-        <div className="px-6 py-5 bg-white/80 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-teal-500/15 border border-blue-100 flex items-center justify-center text-blue-600 dark:text-teal-400 shadow-xs">
-              <Download className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-[#14243A] dark:text-white">
-                วิธีนำโค้ดและโปรเจกต์ออกไปใช้งาน (Export & Run)
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                เลือกวิธีที่สะดวกที่สุดในการนำโค้ดไปเปิดบนคอมพิวเตอร์ของคุณ
-              </p>
-            </div>
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="วิธีนำโค้ดและโปรเจกต์ออกไปใช้งาน (Export & Run)"
+      panelClassName="max-w-3xl"
+      titleArea={
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-teal-500/15 border border-blue-100 flex items-center justify-center text-blue-600 dark:text-teal-400 shadow-xs shrink-0">
+            <Download className="w-5 h-5" />
           </div>
-
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-[#14243A] dark:text-white">
+              วิธีนำโค้ดและโปรเจกต์ออกไปใช้งาน (Export & Run)
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              เลือกวิธีที่สะดวกที่สุดในการนำโค้ดไปเปิดบนคอมพิวเตอร์ของคุณ
+            </p>
+          </div>
         </div>
+      }
+      footer={
+        <>
+          <span className="text-slate-500 text-[11px]">
+            มีเอกสารคู่มือฉบับเต็มอยู่ในไฟล์ <strong>BUTTON_USAGE_GUIDE.md</strong> ในโปรเจกต์
+          </span>
+          <LiquidButton
+            size="default"
+            onClick={onClose}
+            className="text-xs font-bold cursor-pointer shadow-xs"
+          >
+            <span>เข้าใจแล้ว ปิดหน้าต่าง</span>
+          </LiquidButton>
+        </>
+      }
+    >
 
         {/* Tab Selector */}
         <div className="px-6 pt-4 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto text-xs font-semibold">
@@ -226,21 +235,6 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
             </div>
           )}
         </div>
-
-        {/* Footer */}
-        <div className="p-4 sm:px-6 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <span className="text-slate-500 text-[11px]">
-            มีเอกสารคู่มือฉบับเต็มอยู่ในไฟล์ <strong>BUTTON_USAGE_GUIDE.md</strong> ในโปรเจกต์
-          </span>
-          <LiquidButton
-            size="default"
-            onClick={onClose}
-            className="text-xs font-bold cursor-pointer shadow-xs"
-          >
-            <span>เข้าใจแล้ว ปิดหน้าต่าง</span>
-          </LiquidButton>
-        </div>
-      </div>
-    </div>
+      </ModalShell>
   );
 };

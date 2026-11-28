@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   Terminal,
   Trash2,
   ArrowUpRight,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { backendGateway } from '../services/backendGateway';
 import { PayloadLog, ManifestModule } from '../types';
+import { ModalShell } from './ui/modal-shell';
 
 interface PayloadLogsModalProps {
   isOpen: boolean;
@@ -74,8 +74,6 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   const handleRefreshManifest = async () => {
     setIsRefreshing(true);
     try {
@@ -104,58 +102,58 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/40 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-4xl max-h-[85vh] rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-3xl border border-white/90 dark:border-slate-800 shadow-[0_24px_60px_-12px_rgba(20,50,110,0.22)] flex flex-col overflow-hidden text-[#14243A] dark:text-white">
-        {/* Header */}
-        <div className="px-6 py-4 bg-white/80 dark:bg-slate-950 border-b border-blue-100 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-teal-500/15 border border-blue-200 dark:border-teal-500/30 flex items-center justify-center text-blue-700 dark:text-teal-400 shadow-sm">
-              <Database className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#14243A] dark:text-white">
-                  ศูนย์ข้อมูลกลาง (Live Manifest & Payloads)
-                </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300">
-                  Drive: 00_Project_Manifest.json
-                </span>
-              </div>
-              <p className="text-xs font-mono text-slate-500">
-                {modules.length} modules ตรวจสอบได้จริง | {logs.length} gateway logs
-              </p>
-            </div>
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="ศูนย์ข้อมูลกลาง (Live Manifest & Payloads)"
+      overlayClassName="bg-slate-900/40"
+      panelClassName="max-w-4xl max-h-[85vh]"
+      headerClassName="py-4 border-blue-100 dark:border-slate-800"
+      closeButtonClassName="hover:bg-blue-50 dark:hover:bg-slate-800"
+      titleArea={
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-teal-500/15 border border-blue-200 dark:border-teal-500/30 flex items-center justify-center text-blue-700 dark:text-teal-400 shadow-sm shrink-0">
+            <Database className="w-5 h-5" />
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleRefreshManifest}
-              disabled={isRefreshing}
-              className="px-3 py-1.5 text-xs text-blue-700 dark:text-teal-400 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer font-bold border border-blue-200 dark:border-slate-700"
-              title="ดึงข้อมูลล่าสุดจาก 00_Project_Manifest.json บน Google Drive"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span>รีเฟรช Drive</span>
-            </button>
-
-            {activeTab === 'logs' && logs.length > 0 && (
-              <button
-                onClick={handleClear}
-                className="px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 rounded-xl hover:bg-rose-50 transition-colors flex items-center gap-1.5 cursor-pointer font-bold border border-rose-200"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>ล้างประวัติ</span>
-              </button>
-            )}
-
-            <button
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base font-bold text-[#14243A] dark:text-white">
+                ศูนย์ข้อมูลกลาง (Live Manifest & Payloads)
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300">
+                Drive: 00_Project_Manifest.json
+              </span>
+            </div>
+            <p className="text-xs font-mono text-slate-500">
+              {modules.length} modules ตรวจสอบได้จริง | {logs.length} gateway logs
+            </p>
           </div>
         </div>
+      }
+      headerActions={
+        <>
+          <button
+            onClick={handleRefreshManifest}
+            disabled={isRefreshing}
+            className="px-3 py-1.5 text-xs text-blue-700 dark:text-teal-400 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer font-bold border border-blue-200 dark:border-slate-700"
+            title="ดึงข้อมูลล่าสุดจาก 00_Project_Manifest.json บน Google Drive"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>รีเฟรช Drive</span>
+          </button>
+
+          {activeTab === 'logs' && logs.length > 0 && (
+            <button
+              onClick={handleClear}
+              className="px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 rounded-xl hover:bg-rose-50 transition-colors flex items-center gap-1.5 cursor-pointer font-bold border border-rose-200"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>ล้างประวัติ</span>
+            </button>
+          )}
+        </>
+      }
+    >
 
         {/* Tab Switcher */}
         <div className="px-6 py-2.5 bg-slate-50/70 dark:bg-slate-950/60 border-b border-blue-100 dark:border-slate-800 flex items-center gap-3">
@@ -402,7 +400,6 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
             </>
           )}
         </div>
-      </div>
-    </div>
+      </ModalShell>
   );
 };

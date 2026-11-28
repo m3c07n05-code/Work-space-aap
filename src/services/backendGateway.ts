@@ -37,9 +37,11 @@ export function maskEndpointForLog(rawEndpoint?: string): string {
   }
   try {
     const parsed = new URL(trimmed);
-    parsed.searchParams.delete('token');
-    parsed.searchParams.delete('gatewayToken');
-    parsed.searchParams.delete('CRD_GATEWAY_TOKEN');
+    for (const key of Array.from(parsed.searchParams.keys())) {
+      if (/token|key|secret/i.test(key)) {
+        parsed.searchParams.delete(key);
+      }
+    }
     return `${parsed.origin}${parsed.pathname}${parsed.search}`;
   } catch {
     return trimmed.split('?')[0];

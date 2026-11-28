@@ -3,13 +3,16 @@
  * Verifies PING, GET_MANIFEST, DEPLOY_EVOLVED_UI_DESIGN write, and read-back persistence.
  */
 
-const GAS_ENDPOINT =
-  'https://script.google.com/macros/s/AKfycbwTEboyfHQ0LzmrP0mtxWCYtrg13Jz5JqKpLVW-8Dtf3bWYqoc-ZoPObtZGjSlKriBU/exec';
+const GAS_ENDPOINT = (process.env.CRD_GATEWAY_URL || '').trim();
 
 async function runIntegrationTest() {
+  if (!GAS_ENDPOINT) {
+    console.error('❌ CRD_GATEWAY_URL environment variable is required to run live GAS integration tests.');
+    process.exit(1);
+  }
   console.log('===============================================================');
   console.log('🚀 Milestone 1: Live GAS Endpoint & Manifest Integration Test');
-  console.log(`Endpoint: ${GAS_ENDPOINT}`);
+  console.log('Endpoint: [configured via CRD_GATEWAY_URL]');
   console.log('===============================================================\n');
 
   let passedTests = 0;

@@ -147,32 +147,33 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [activeTab]);
 
-  // Original Liquid Glass Navbar (Zero Watermark) — 5 main pillars: Hub / WORK 1–9 / AI Chat / 3D / Back Office
+  // Liquid Glass Navbar — 5 pillars matching DEFAULT_ITEMS: หน้าหลัก / คำสั่ง AI / ขอบเขตงาน / 16 ด่าน PDPA / ระบบ/โค้ด
   const navItems: LiquidNavItem[] = [
     { label: 'หน้าหลัก', icon: NimbusIcons.home, fx: 'glow' },
-    { label: 'WORK 1–9', icon: NimbusIcons.globe, fx: 'spin' },
-    { label: 'AI แชท', icon: NimbusIcons.plane, fx: 'plane' },
-    { label: 'พิมพ์จดหมาย', icon: NimbusIcons.drop, fx: 'drop' },
-    { label: 'หลังบ้าน', icon: NimbusIcons.user, fx: 'wave' },
+    { label: 'คำสั่ง AI', icon: NimbusIcons.ai, fx: 'spin' },
+    { label: 'ขอบเขตงาน', icon: NimbusIcons.scope, fx: 'pop' },
+    { label: '16 ด่าน PDPA', icon: NimbusIcons.shield, fx: 'drop' },
+    { label: 'ระบบ/โค้ด', icon: NimbusIcons.code, fx: 'wave' },
   ];
 
   const getNavbarIndex = (): number => {
     switch (activeTab) {
       case 'overview':
       case 'control-flow':
-        return 0;
       case 'work1':
-      case 'proposed-work':
-        return 1;
-      case 'ai-chat':
-        return 2;
       case 'work4':
+      case 'proposed-work':
+      case 'full-crd':
+      case 'ai-chat':
+      case '3d-view':
+        return 0;
+      case 'ai-studio':
+        return 1;
+      case 'scope-builder':
+        return 2;
+      case 'stop-gates':
         return 3;
       case 'admin-hub':
-      case 'scope-builder':
-      case 'stop-gates':
-      case 'ai-studio':
-      case '3d-view':
       case 'gascode':
         return 4;
       default:
@@ -186,16 +187,16 @@ export default function App() {
         setActiveTab('overview');
         break;
       case 1:
-        setActiveTab('proposed-work');
+        setActiveTab('ai-studio');
         break;
       case 2:
-        setActiveTab('ai-chat');
+        setActiveTab('scope-builder');
         break;
       case 3:
-        setActiveTab('work4');
+        setActiveTab('stop-gates');
         break;
       case 4:
-        setActiveTab('admin-hub');
+        setActiveTab(activeTab === 'admin-hub' ? 'gascode' : 'admin-hub');
         break;
     }
   };
@@ -351,20 +352,22 @@ export default function App() {
         )}
       </main>
 
-      {/* Original Frosted Liquid Glass Bottom Dock (iPhone 15 Pro Max Safe Area — Zero Watermark) */}
-      <nav
-        aria-label="เมนูหลักด้านล่าง"
+      {/* Floating Liquid Glass Bottom Dock (iOS Safari safe-area-inset-bottom — Front Office & Back Office) */}
+      <div
+        role="region"
+        aria-label="แถบเมนูล่างหลัก"
         className="fixed bottom-0 inset-x-0 z-50 safe-bottom pt-2 px-3 bg-white/75 dark:bg-slate-900/85 backdrop-blur-2xl border-t border-slate-200/60 dark:border-slate-800/80 flex items-center justify-center shadow-[0_-8px_30px_rgba(0,0,0,0.04)]"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
         <LiquidNavbar
           items={navItems}
           active={getNavbarIndex()}
           onChange={(idx) => handleNavbarChange(idx)}
           tone={theme === 'dark' ? 'dark' : 'light'}
-          compact={true}
-          sound={true}
+          compact={viewMode === 'iphone' ? true : undefined}
+          sound={false}
         />
-      </nav>
+      </div>
 
       {/* Modals */}
       <BackendGatewayModal

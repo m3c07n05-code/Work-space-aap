@@ -87,7 +87,7 @@ app.get('/api/ai/codebase-summary', (req, res) => {
   const codebaseInventory = {
     version: '2026.11.11-CRD-MOBILE',
     framework: 'React 19 + TypeScript + Vite + Tailwind CSS',
-    gatewayUrl: 'https://script.google.com/macros/s/AKfycbwTEboyfHQ0LzmrP0mtxWCYtrg13Jz5JqKpLVW-8Dtf3bWYqoc-ZoPObtZGjSlKriBU/exec',
+    gatewayUrl: process.env.CRD_GATEWAY_URL || '',
     targetWorkspaceFolderId: '1RvGehvlDrPTaR9JvQgCcFPqiQbRE8_yn',
     manifestFileName: '00_Project_Manifest.json',
     activeGatesCount: 16,
