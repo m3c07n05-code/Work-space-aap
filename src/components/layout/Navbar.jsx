@@ -53,17 +53,15 @@ export default function Navbar({ onSearchOpen }) {
     closeWorkWindow();
     enterMainApp();
     setMobileOpen(false);
-    const dispatchScroll = () =>
-      dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
-        targetId: sectionId,
-        source: 'navbar',
-      });
     if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(dispatchScroll, 110);
-    } else {
-      dispatchScroll();
+      // Home.jsx consumes `state.scrollTo` after mount (no timing race).
+      navigate('/', { state: { scrollTo: sectionId } });
+      return;
     }
+    dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
+      targetId: sectionId,
+      source: 'navbar',
+    });
   };
 
   const isBackendMode =
@@ -264,38 +262,28 @@ export default function Navbar({ onSearchOpen }) {
               aria-label="เมนูหลักแนวตั้ง"
             >
               <div className="max-w-md mx-auto flex flex-col gap-2.5">
-                {FRONT_OFFICE_NAV_ITEMS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNavItemClick(item)}
-                    className="bento-card w-full min-h-[52px] px-4 py-3 text-base font-semibold text-foreground flex items-center justify-between cursor-pointer"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <span className="text-primary">{getNavIcon(item.id)}</span>
-                      <span>{item.name}</span>
-                    </span>
-                    <span className="text-xs text-muted-foreground">→</span>
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={handleEnterBackendMode}
-                  className={`bento-card w-full min-h-[52px] px-4 py-3 text-base font-semibold flex items-center justify-between cursor-pointer transition-all ${
-                    isBackendMode
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'text-foreground'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-2.5">
-                    <ServerCog className="h-4 w-4 text-primary" />
-                    <span>เปิดหน้าศูนย์ควบคุมหลังบ้านเต็มหน้า (/backend)</span>
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {isBackendMode ? 'กำลังใช้งาน' : '→'}
-                  </span>
-                </button>
+                {FRONT_OFFICE_NAV_ITEMS.map((item) => {
+                  const active = isNavActive(item);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavItemClick(item)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`bento-card w-full min-h-[52px] px-4 py-3 text-base font-semibold flex items-center justify-between cursor-pointer transition-all ${
+                        active ? 'border-primary bg-primary/10 text-primary' : 'text-foreground'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <span className="text-primary">{getNavIcon(item.id)}</span>
+                        <span>{item.name}</span>
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {active ? 'กำลังใช้งาน' : '→'}
+                      </span>
+                    </button>
+                  );
+                })}
 
                 <div className="my-2 border-t border-border/70" />
 

@@ -7,13 +7,16 @@ interface LiquidMetalButtonProps {
   label?: string;
   onClick?: () => void;
   viewMode?: "text" | "icon";
+  title?: string;
 }
 
 export function LiquidMetalButton({
   label = "Get Started",
   onClick,
   viewMode = "text",
+  title,
 }: LiquidMetalButtonProps) {
+  const buttonTitle = title ?? label;
   const [isHovered, setIsHovered] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
   const [ripples, setRipples] = useState<
@@ -333,7 +336,8 @@ export function LiquidMetalButton({
               overflow: "hidden",
               borderRadius: "100px",
             }}
-            aria-label={label}
+            aria-label={buttonTitle}
+            title={buttonTitle}
           >
             {ripples.map((ripple) => (
               <span

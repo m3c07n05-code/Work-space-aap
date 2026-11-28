@@ -460,7 +460,7 @@ export default function NateeLogo({
       {/* PART 3: INTERACTIVE CONTROLLER (DISPLAY MODE & DOMINO)    */}
       {/* ========================================================= */}
       {showSwitcher && (
-        <div className="relative ml-2 sm:ml-3 shrink-0">
+        <div className="hidden sm:block relative ml-2 sm:ml-3 shrink-0">
           <button
             ref={switcherBtnRef}
             type="button"

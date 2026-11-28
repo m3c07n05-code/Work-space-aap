@@ -94,11 +94,7 @@ export default function BackendControlPage() {
       }, 120);
       return;
     }
-    dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
-      targetId: 'crd-work-section',
-      source: 'backend-control-page',
-      execute: () => navigate('/'),
-    });
+    navigate('/', { state: { scrollTo: 'crd-work-section' } });
   };
 
   const handleNavigateWorkFromPipeline = (workId: number) => {

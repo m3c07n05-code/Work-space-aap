@@ -24,7 +24,7 @@ export default function About() {
             <p className="text-muted-foreground text-lg mt-6 leading-relaxed max-w-lg">
               Nexora is more than a store — it's a curated experience. We handpick every product and process to ensure it meets our uncompromising standards of quality, design, and innovation.
             </p>
-            <Link to="/shop">
+            <Link to="/">
               <Button className="mt-8 rounded-2xl h-14 px-8 text-base font-semibold gap-2 cursor-pointer">
                 Explore Our Collection <ArrowRight className="h-4 w-4" />
               </Button>
@@ -105,7 +105,7 @@ export default function About() {
             <p className="text-background/60 mt-4 max-w-lg mx-auto">
               Join thousands of discerning customers and specialists who trust Nexora for premium quality and organized workflows.
             </p>
-            <Link to="/shop">
+            <Link to="/">
               <Button className="mt-8 rounded-2xl h-14 px-10 text-base font-semibold bg-background text-foreground hover:bg-background/90 gap-2 cursor-pointer">
                 Start Browsing <ArrowRight className="h-4 w-4" />
               </Button>

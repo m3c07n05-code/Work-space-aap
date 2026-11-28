@@ -3,6 +3,31 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-29 02:25:00 Asia/Bangkok] — Clean Up UI Bugs (Intro Sparkle → AI Copilot, NateeLogo Mobile, Drawer Dedupe, Route-State Scroll)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้ (`/goal`)**: เก็บกวาดบั๊ก UI ที่เหลือ (base `60b88c7`)
+- **Requirement ID**: `REQ-CLEANUP-UI-BUGS-INTRO-NAVBAR-ROUTESTATE-20261128`
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/components/ui/sign-up.tsx`, `src/components/ui/demo.tsx`, `components/ui/sign-up.tsx`, `components/ui/demo.tsx`: มีอยู่ → **ลบทิ้ง**
+- `src/components/fursim/FurSimIntroPortal.jsx`: ปุ่ม ✨ `setShowAuthSignUp(toggle)` + overlay `AuthComponent` → `closeWorkWindow(); enterMainApp(); onEnterApp(); dispatchCrdJob(OPEN_AI_COPILOT, { source: 'intro-portal-sparkle' })`; ลบ import `AuthComponent` / `TILTED_GRID_DEMO_IMAGES` และ state `showAuthSignUp`
+- `src/components/ui/liquid-metal-button.tsx`: ไม่มี prop `title` → รองรับ `title?: string` (ใช้เป็น `aria-label` และ `title`)
+- `src/components/common/NateeLogo.jsx`: switcher แสดงทุกขนาดจอ → `hidden sm:block` (subtitle `hidden sm:flex` เดิม) ไม่ชนเมนูบน `< sm`
+- `src/components/layout/Navbar.jsx`: ปุ่มซ้ำ "เปิดหน้าศูนย์ควบคุมหลังบ้านเต็มหน้า (/backend)" ใน drawer → ลบ (ใช้ `โหมดหลังบ้าน`) + ไฮไลต์ active; `navigate('/'); setTimeout(dispatchScroll, 110)` → `navigate('/', { state: { scrollTo: sectionId } })`
+- `src/pages/Home.jsx`: ไม่มีการอ่าน route state → อ่าน `location.state.scrollTo` หลัง mount, `requestAnimationFrame` → `SCROLL_SECTION` แล้วล้าง state (`replace: true`)
+- `src/pages/BackendControlPage.tsx`: กลับหน้า WORK ด้วย `SCROLL_SECTION + execute navigate` → route state `scrollTo: 'crd-work-section'`
+- `src/pages/About.jsx`: ลิงก์ตาย `/shop` → `/`
+
+### เหตุผล
+- ปุ่ม `กลับหน้าเดิม (Back)` ที่ชน Navbar มาจาก `sign-up.tsx` ซึ่งลบแล้ว; หน้าเด็กทุกหน้าใช้ `pt-24` (96px) สูงกว่า Navbar (68/76px)
+- route state ตัด race condition ของ `setTimeout` ที่อาจยิงก่อน Home mount
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`): 0 errors · `npm run build`: passed (มีเพียงคำเตือน chunk size)
+
+---
+
 ## [2026-11-29 00:25:00 Asia/Bangkok] — Fix Back Office Refresh Bounce-Back (URL Search Params Sync, Intro Skip on /backend, SPA Fallback Routing)
 
 ### ข้อกำหนดที่เกี่ยวข้อง

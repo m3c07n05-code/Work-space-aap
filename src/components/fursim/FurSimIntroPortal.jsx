@@ -18,11 +18,10 @@ import { createGrassUI, GRASS_PRESETS } from './grassUI.js';
 import { TiltedGridHero } from '@/components/ui/tilted-grid-hero';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import { LiquidMetalButton } from '@/components/ui/liquid-metal-button';
-import { AuthComponent } from '@/components/ui/sign-up';
-import { TILTED_GRID_DEMO_IMAGES } from '@/components/ui/demo';
 import NateeLogo from '@/components/common/NateeLogo';
 import { WORK_CONFIGS, openWorkWindow, closeWorkWindow } from '@/lib/crd-work-store';
-import { useIntroPortal } from '@/lib/intro-store';
+import { useIntroPortal, enterMainApp } from '@/lib/intro-store';
+import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
 import './style.css';
 
 // Strictly use the 9 cartoon workflow images (WORK 1 to WORK 9 according to the workflow plan)
@@ -41,7 +40,6 @@ export default function FurSimIntroPortal({ onEnterApp }) {
   const hudHintRef = useRef(null);
 
   const [isEntering, setIsEntering] = useState(false);
-  const [showAuthSignUp, setShowAuthSignUp] = useState(false);
 
   const handleEnterMainApp = (workIdToOpen = null) => {
     if (isEntering) return;
@@ -1398,20 +1396,6 @@ export default function FurSimIntroPortal({ onEnterApp }) {
   // RENDER: MODE 1 — TILTED GRID HERO APP ENTRANCE PAGE ("สร้างหน้าทางเข้าแอพ")
   // =========================================================================
   if (activeMode === 'tilted-grid') {
-    if (showAuthSignUp) {
-      return (
-        <div className="fixed inset-0 z-50 w-screen h-screen overflow-y-auto bg-background animate-in fade-in duration-300">
-          <AuthComponent
-            onSwitchBack={() => setShowAuthSignUp(false)}
-            onSuccess={() => {
-              setShowAuthSignUp(false);
-              handleEnterMainApp();
-            }}
-          />
-        </div>
-      );
-    }
-
     return (
       <div
         id="fursim-intro-portal"
@@ -1523,9 +1507,16 @@ export default function FurSimIntroPortal({ onEnterApp }) {
                 </button>
                 <LiquidMetalButton
                   viewMode="icon"
-                  title="สลับไปหน้าสมัครสมาชิก / สลับกลับหน้าเดิม"
+                  title="เข้าสู่ CRD WEB และเปิด Gemini AI Copilot"
                   onClick={() => {
-                    setShowAuthSignUp((prev) => !prev);
+                    closeWorkWindow();
+                    enterMainApp();
+                    if (typeof onEnterApp === 'function') {
+                      onEnterApp();
+                    }
+                    dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_AI_COPILOT, {
+                      source: 'intro-portal-sparkle',
+                    });
                   }}
                 />
               </div>
