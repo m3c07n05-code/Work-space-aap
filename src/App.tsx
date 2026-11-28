@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClientInstance } from '@/lib/query-client';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { useIntroPortal } from '@/lib/intro-store';
+import { isBackendOrAdminPathname, useIntroPortal } from '@/lib/intro-store';
 import FurSimIntroPortal from '@/components/fursim/FurSimIntroPortal';
 import AppLayout from './components/layout/AppLayout';
 import Home from './pages/Home';
@@ -17,16 +17,29 @@ export { ROUTE_REGISTRY };
 
 export function App(): React.ReactElement {
   const { isIntroOpen, enterMainApp } = useIntroPortal();
+  const isBackendOrAdminRoute =
+    typeof window !== 'undefined' &&
+    isBackendOrAdminPathname(window.location.pathname);
+
+  useEffect(() => {
+    if (isBackendOrAdminRoute && isIntroOpen) {
+      enterMainApp();
+    }
+  }, [isBackendOrAdminRoute, isIntroOpen, enterMainApp]);
 
   return (
     <QueryClientProvider client={queryClientInstance}>
       <Router>
-        {isIntroOpen && <FurSimIntroPortal onEnterApp={enterMainApp} />}
+        {isIntroOpen && !isBackendOrAdminRoute && (
+          <FurSimIntroPortal onEnterApp={enterMainApp} />
+        )}
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/backend" element={<BackendControlPage />} />
+            <Route path="/backend/*" element={<BackendControlPage />} />
             <Route path="/admin" element={<BackendControlPage />} />
+            <Route path="/admin/*" element={<BackendControlPage />} />
             <Route path="/work/:id/plan" element={<WorkPlanPage />} />
             <Route path="/work/plan" element={<WorkPlanPage />} />
             <Route path="/about" element={<About />} />

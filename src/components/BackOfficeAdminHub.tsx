@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   Bot,
@@ -36,6 +36,26 @@ import { StopGatesAuditClean } from './StopGatesAuditClean';
 import { CrdArchitecture3DView } from './CrdArchitecture3DView';
 import { GasCodeSection } from './GasCodeSection';
 
+const VALID_BACK_OFFICE_VIEWS: ReadonlySet<BackOfficeViewType> = new Set([
+  'ai-studio',
+  'scope-builder',
+  'stop-gates',
+  '3d-view',
+  'gascode',
+]);
+
+function parseViewFromSearchParam(
+  rawView: string | null,
+  fallback: BackOfficeViewType | null
+): BackOfficeViewType | null {
+  if (!rawView) return fallback;
+  if (rawView === 'none') return null;
+  if (VALID_BACK_OFFICE_VIEWS.has(rawView as BackOfficeViewType)) {
+    return rawView as BackOfficeViewType;
+  }
+  return fallback;
+}
+
 interface BackOfficeAdminHubProps {
   defaultActiveView?: BackOfficeViewType | null;
 }
@@ -44,10 +64,13 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
   defaultActiveView = 'ai-studio',
 }) => {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isDedicatedBackendPage =
     location.pathname.startsWith('/backend') || location.pathname.startsWith('/admin');
 
-  const [activeView, setActiveView] = useState<BackOfficeViewType | null>(defaultActiveView);
+  const [activeView, setActiveView] = useState<BackOfficeViewType | null>(() =>
+    parseViewFromSearchParam(searchParams.get('view'), defaultActiveView)
+  );
   const [isGatewayModalOpen, setIsGatewayModalOpen] = useState(false);
   const [isLogsModalOpen, setIsLogsModalOpen] = useState(false);
   const [isGasModalOpen, setIsGasModalOpen] = useState(false);
@@ -62,6 +85,54 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
     latencyMs?: number;
     timestamp: string;
   } | null>(null);
+
+  const selectActiveView = (nextView: BackOfficeViewType | null) => {
+    setActiveView(nextView);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextView) {
+          next.set('view', nextView);
+        } else {
+          next.delete('view');
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  useEffect(() => {
+    const viewParam = searchParams.get('view');
+    if (viewParam) {
+      const parsed = parseViewFromSearchParam(viewParam, defaultActiveView);
+      if (parsed !== activeView) {
+        setActiveView(parsed);
+      }
+    } else if (isDedicatedBackendPage && activeView) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('view', activeView);
+          return next;
+        },
+        { replace: true }
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, isDedicatedBackendPage]);
+
+  useEffect(() => {
+    if (!isDedicatedBackendPage && searchParams.get('view')) {
+      const sectionEl = document.getElementById('back-office-control-section');
+      if (sectionEl) {
+        setTimeout(() => {
+          sectionEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }, 80);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const refreshGatewayState = () => {
     setGatewayConfig(backendGateway.getConfig());
@@ -123,7 +194,7 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
       return;
     }
     if (control.actionType === 'view' && control.viewId) {
-      setActiveView((prev) => (prev === control.viewId ? prev : control.viewId!));
+      selectActiveView(control.viewId);
       const workspaceEl = document.getElementById('crd-backoffice-active-viewport');
       if (workspaceEl) {
         setTimeout(() => {
@@ -227,7 +298,10 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
             </button>
 
             {!isDedicatedBackendPage ? (
-              <Link to="/backend" className="bento-pill-btn text-xs">
+              <Link
+                to={activeView ? `/backend?view=${activeView}` : '/backend'}
+                className="bento-pill-btn text-xs"
+              >
                 <ExternalLink className="w-4 h-4 text-primary" />
                 <span>เปิดโหมดเต็มหน้า (/backend)</span>
               </Link>
@@ -412,7 +486,7 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveView(tab.id)}
+                    onClick={() => selectActiveView(tab.id)}
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                       activeView === tab.id
                         ? 'bg-primary text-primary-foreground shadow-xs'
@@ -428,7 +502,7 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
             {activeView && (
               <button
                 type="button"
-                onClick={() => setActiveView(null)}
+                onClick={() => selectActiveView(null)}
                 className="px-3 py-1 rounded-full text-xs font-semibold bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground border border-border cursor-pointer"
               >
                 ย่อพื้นที่แสดงผล

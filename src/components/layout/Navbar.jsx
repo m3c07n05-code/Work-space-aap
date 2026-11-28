@@ -67,7 +67,7 @@ export default function Navbar({ onSearchOpen }) {
   };
 
   const isBackendMode =
-    location.pathname === '/backend' || location.pathname === '/admin';
+    location.pathname.startsWith('/backend') || location.pathname.startsWith('/admin');
 
   const handleEnterBackendMode = () => {
     closeWorkWindow();
@@ -82,11 +82,7 @@ export default function Navbar({ onSearchOpen }) {
 
   const handleNavItemClick = (item) => {
     if (item.id === 'back-office') {
-      if (location.pathname === '/') {
-        scrollToHomeSection('back-office-control-section');
-      } else {
-        handleEnterBackendMode();
-      }
+      handleEnterBackendMode();
       return;
     }
     if (item.mode === 'anchor') {

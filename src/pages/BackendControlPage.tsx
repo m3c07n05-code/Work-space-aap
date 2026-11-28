@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ServerCog,
@@ -29,10 +29,48 @@ import {
 
 type BackendSectionFilter = 'all' | 'backoffice-4cat' | 'live-ops' | 'gateway' | 'script' | 'pipeline';
 
+const VALID_SECTIONS: ReadonlySet<BackendSectionFilter> = new Set([
+  'all',
+  'backoffice-4cat',
+  'live-ops',
+  'gateway',
+  'script',
+  'pipeline',
+]);
+
 export default function BackendControlPage() {
   const navigate = useNavigate();
-  const [sectionFilter, setSectionFilter] = useState<BackendSectionFilter>('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [sectionFilter, setSectionFilter] = useState<BackendSectionFilter>(() => {
+    const raw = searchParams.get('section') as BackendSectionFilter | null;
+    return raw && VALID_SECTIONS.has(raw) ? raw : 'all';
+  });
   const { manifestState, telemetry } = useBackendGatewayState();
+
+  const handleSelectSection = (nextSection: BackendSectionFilter) => {
+    setSectionFilter(nextSection);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextSection === 'all') {
+          next.delete('section');
+        } else {
+          next.set('section', nextSection);
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  useEffect(() => {
+    const raw = searchParams.get('section') as BackendSectionFilter | null;
+    const resolved: BackendSectionFilter = raw && VALID_SECTIONS.has(raw) ? raw : 'all';
+    if (resolved !== sectionFilter) {
+      setSectionFilter(resolved);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -184,7 +222,7 @@ export default function BackendControlPage() {
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setSectionFilter(tab.key)}
+                    onClick={() => handleSelectSection(tab.key)}
                     className={`h-8 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'bg-card text-foreground shadow-xs'

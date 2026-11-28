@@ -4,16 +4,44 @@ const SESSION_KEY = 'nexora_crd_intro_entered_v7';
 const MODE_KEY = 'nexora_crd_intro_mode_v6';
 const EVENT_NAME = 'nexora-crd-intro-state-change';
 
+export function isBackendOrAdminPathname(pathname = '') {
+  const path = String(pathname || (typeof window !== 'undefined' ? window.location.pathname : '') || '/');
+  return path.startsWith('/backend') || path.startsWith('/admin');
+}
+
+function persistIntroDismissed() {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(SESSION_KEY, 'true');
+  } catch (e) {
+    // Ignore storage restriction
+  }
+  try {
+    localStorage.setItem(SESSION_KEY, 'true');
+  } catch (e) {
+    // Ignore storage restriction
+  }
+}
+
 function getInitialIntroOpen() {
   if (typeof window === 'undefined') return false;
   try {
     const path = window.location.pathname || '/';
-    if (path === '/backend' || path === '/admin') {
+    const search = window.location.search || '';
+    if (isBackendOrAdminPathname(path) || search.includes('view=')) {
+      persistIntroDismissed();
       return false;
     }
-    return sessionStorage.getItem(SESSION_KEY) !== 'true';
-  } catch (e) {
+    const isDismissed =
+      sessionStorage.getItem(SESSION_KEY) === 'true' ||
+      localStorage.getItem(SESSION_KEY) === 'true';
+    if (isDismissed) {
+      persistIntroDismissed();
+      return false;
+    }
     return true;
+  } catch (e) {
+    return false;
   }
 }
 
@@ -32,11 +60,7 @@ function getInitialIntroMode() {
 
 export function enterMainApp() {
   if (typeof window === 'undefined') return;
-  try {
-    sessionStorage.setItem(SESSION_KEY, 'true');
-  } catch (e) {
-    // Ignore storage restriction
-  }
+  persistIntroDismissed();
   window.dispatchEvent(
     new CustomEvent(EVENT_NAME, { detail: { isOpen: false } })
   );
@@ -75,6 +99,11 @@ export function useIntroPortal() {
   const [introMode, setIntroModeState] = useState(getInitialIntroMode);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && isBackendOrAdminPathname(window.location.pathname)) {
+      persistIntroDismissed();
+      setIsIntroOpen(false);
+    }
+
     const handleUpdate = (e) => {
       if (typeof e?.detail?.isOpen === 'boolean') {
         setIsIntroOpen(e.detail.isOpen);

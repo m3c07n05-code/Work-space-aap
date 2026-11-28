@@ -120,9 +120,9 @@ export const FRONT_OFFICE_NAV_ITEMS: FrontOfficeNavItem[] = [
   {
     id: 'back-office',
     name: 'โหมดหลังบ้าน',
-    mode: 'anchor',
-    target: 'back-office-control-section',
-    description: 'เลื่อนไปยังศูนย์ควบคุมระบบหลังบ้าน 4 หมวดหมู่ (Unified Back Office Hub)',
+    mode: 'route',
+    target: '/backend',
+    description: 'เข้าสู่หน้าศูนย์ควบคุมระบบหลังบ้าน 4 หมวดหมู่ (/backend)',
   },
 ];
 

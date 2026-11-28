@@ -3,6 +3,18 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-29 00:25:00 Asia/Bangkok] — Fix Back Office Refresh Bounce-Back (URL Search Params Sync, Intro Skip on /backend, SPA Fallback Routing)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้ (`/goal`)**: แก้ปัญหา Refresh หน้า Back Office แล้วเด้งกลับหน้าแรกใน `m3c07n05-code/CRD-WEB` (`main`):
+  1. ใน `src/components/BackOfficeAdminHub.tsx` ซิงก์ `activeView` กับ URL search params (`?view=ai-studio|scope-builder|stop-gates|3d-view|gascode`) ผ่าน `useSearchParams` จาก `react-router-dom` เพื่อให้กด Refresh แล้วยังคงอยู่แท็บเดิม
+  2. ใน `src/App.tsx` และ `src/lib/intro-store.js` ข้ามการแสดง `FurSimIntroPortal` อัตโนมัติเมื่อ `window.location.pathname` ขึ้นต้นด้วย `/backend` หรือ `/admin` และบันทึกสถานะปิดหน้า Intro ลง `sessionStorage` / `localStorage`
+  3. ใน `src/components/layout/Navbar.jsx` ให้ปุ่ม `โหมดหลังบ้าน` นำทางไปยัง `/backend` เสมอ (แทนการเลื่อนหน้าบน `/`) เพื่อให้ URL คงอยู่เมื่อกด Refresh
+  4. เพิ่มไฟล์ SPA fallback routing (`public/_redirects` ด้วย `/* /index.html 200` และ `vercel.json` rewrite ไปยัง `/index.html`) เพื่อป้องกัน 404 หรือเด้งกลับ `/` เวลา Refresh หน้า `/backend`
+- **Requirement ID**: `REQ-FIX-BACKOFFICE-REFRESH-BOUNCE-BACK-20261128`
+
+---
+
 ## [2026-11-28 23:55:00 Asia/Bangkok] — Single-Pass Consolidation of CRD-WEB Front Office + 4-Category Unified Back Office Hub & Zero-Secrets Hardening
 
 ### ข้อกำหนดที่เกี่ยวข้อง
