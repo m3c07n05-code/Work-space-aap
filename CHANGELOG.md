@@ -3,6 +3,29 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-28 23:55:00 Asia/Bangkok] — Single-Pass Consolidation of CRD-WEB Front Office + 4-Category Unified Back Office Hub & Zero-Secrets Hardening
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้ (`/goal`)**: รวมระบบแบบ Single-Pass โดยใช้ `m3c07n05-code/CRD-WEB` (`main`) เป็นฐานโค้ดหลัก คง Front Office WORK 1–9 เดิม 100%, ตัดเมนูซ้ำซ้อน (`liquid-glass-navbar`, `FloatingBottomDock`, `public/full-crd/`, `GoogleAITopbar`, `CleanHubDashboard`, `MobileBottomNav`, legacy `Navbar`), ดึงระบบหลังบ้านครบทุกปุ่มจัดเข้า 4 หมวดหมู่ใน `BackOfficeAdminHub.tsx` ด้วยธีมเดียวกับ `CRD-WEB`, บังคับ Fail-Closed `CRD_GATEWAY_TOKEN` + CORS ACK จริง + Zero-Secrets, และเขียนทับเอกสาร `CRD_WEB_UI_SNAPSHOT` ในครั้งเดียว
+- **การดำเนินการ (Implementation Details)**:
+  1. **Primary Codebase & Menu Deduplication**:
+     - คง Front Office WORK 1–9, `HeroCarousel.jsx`, `WorkProcessSection.jsx`, `GoogleWorkspaceHubBento.tsx` และระบบธีม `.bento-card`, `.bento-pill-btn`, `.bento-pill-primary` ไว้ครบ 100%
+     - ลบ `src/components/ui/liquid-glass-navbar.tsx`, `components/ui/liquid-glass-navbar.tsx`, และ `src/components/layout/FloatingBottomDock.tsx` ปรับ `src/components/layout/Navbar.jsx` เป็นแถบนำทางชั้นเดียว (Single-Layer Navigation) ที่อ้างอิงจาก `src/lib/navigation-registry.ts`
+  2. **Unified 4-Category Back Office Hub (`src/components/BackOfficeAdminHub.tsx`)**:
+     - ดึงบริการหลังบ้าน (`src/services/backendGateway.ts`, `src/services/work1BackupService.ts`, `src/services/work4Service.ts`, `src/types/index.ts`) และจัดหมวดหมู่ปุ่มควบคุมหลังบ้านครบ 4 หมวดหมู่:
+       - `[Category 1: Connection & Status]`: `Quick Ping Test`, `Gateway Settings` (`BackendGatewayModal`), `Payload Logs & Manifest` (`PayloadLogsModal`)
+       - `[Category 2: AI & Scope Operations]`: `AI Command & Self-Evolving Studio` (`AICommandDispatcher` + `SelfEvolvingDesignStudio`), `Scope Builder` (`ScopeBuilderClean`)
+       - `[Category 3: Audit & Architecture]`: `16 PDPA Stop Gates` (`StopGatesAuditClean`), `3D Architecture View` (`CrdArchitecture3DView`)
+       - `[Category 4: Code & Export]`: `GAS Code.gs Viewer` (`GasCodeSection` / `GasCodeModal`), `Export Code (.ZIP)` (`ExportCodeModal`)
+  3. **Fail-Closed Gateway Security & Zero-Secrets**:
+     - บังคับตรวจ `CRD_GATEWAY_TOKEN` แบบ Fail-Closed และอ่าน CORS-readable JSON ACK จริง (`mode: 'cors'`, `text/plain;charset=utf-8`)
+     - ล้างค่า `/exec` URL และ API Key ที่ฝังในโค้ดออกทั้งหมด (0 matches ใน `src/` และ `dist/`)
+  4. **One-Pass Snapshot Sync**:
+     - เขียนทับ Google Doc `CRD_WEB_UI_SNAPSHOT` (`1ZqWfQi_rg3RRUpzrqUjIJCY1Qj9Mf_u2ii06HKlsgmw`) ครบทั้ง `[LAST_CHANGE]`, ผังไฟล์ `src/`, ตารางจับคู่ปุ่ม Front Office & Back Office 4 หมวดหมู่ และซอร์สโค้ดหลัก
+- **Requirement ID**: `REQ-SINGLE-PASS-CONSOLIDATION-CRD-WEB-4CAT-BACKOFFICE-20261128`
+
+---
+
 ## [2026-11-23 04:22:00 Asia/Bangkok] — Add CRD Live Operations Panel (4 Independent Workstream POST Buttons + AppSheet Mobile Shortcut)
 
 ### ข้อกำหนดที่เกี่ยวข้อง
