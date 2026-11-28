@@ -564,6 +564,20 @@ export default function GlassFolder({
   const [dropped, setDropped] = React.useState<number | null>(null)
   const [bump, setBump] = React.useState(0)
 
+  React.useEffect(() => {
+    setFiles((prev) => {
+      if (
+        prev.length === initialFiles.length &&
+        prev.every((f, idx) => f.name === initialFiles[idx]?.name && f.meta === initialFiles[idx]?.meta)
+      ) {
+        return prev
+      }
+      ids.current = initialFiles.map((_, i) => i)
+      nextId.current = initialFiles.length
+      return initialFiles
+    })
+  }, [initialFiles])
+
   const [openState, setOpenState] = React.useState(defaultOpen)
   const open = openProp ?? openState
   const setOpen = React.useCallback(
@@ -916,7 +930,7 @@ const GF_CSS = `
   display: inline-block;
   flex: none;
   vertical-align: top;
-  font-family: var(--font-sans);
+  font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   isolation: isolate;
@@ -1078,20 +1092,21 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-sheet-name {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 12.5px;
-  font-weight: 560;
+  font-size: 14px;
+  font-weight: 600;
   letter-spacing: -.005em;
   color: #18181b;
 }
 .gf-sheet-meta {
   flex: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: .02em;
-  color: rgba(24, 24, 27, .5);
+  color: rgba(24, 24, 27, .65);
 }
 .gf-root[data-tone="dark"] .gf-sheet-name, .gf-sheet--art .gf-sheet-name { color: #fafafa; }
-.gf-root[data-tone="dark"] .gf-sheet-meta, .gf-sheet--art .gf-sheet-meta { color: rgba(250, 250, 250, .66); }
+.gf-root[data-tone="dark"] .gf-sheet-meta, .gf-sheet--art .gf-sheet-meta { color: rgba(250, 250, 250, .78); }
 .gf-lines {
   position: absolute;
   left: 14px;
@@ -1179,7 +1194,7 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 200px;
+  max-width: 215px;
   pointer-events: none;
   color: var(--gf-ink);
 }
@@ -1187,8 +1202,8 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-root[data-place="top-left"] .gf-label { left: 28px; top: 34px; }
 .gf-root[data-place="top-right"] .gf-label { right: 32px; top: 52px; align-items: flex-start; }
 .gf-title {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 19.5px;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -.012em;
   overflow: hidden;
@@ -1196,8 +1211,9 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   white-space: nowrap;
 }
 .gf-meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 500;
   letter-spacing: .03em;
   color: var(--gf-ink-soft);
   white-space: nowrap;

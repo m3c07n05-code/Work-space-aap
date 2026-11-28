@@ -10,12 +10,13 @@ import {
 export type { ScopeItem, ManifestModule, ProjectManifest, AuditCheckItem, SiteAuditReport };
 
 const STORAGE_KEY_CONFIG = 'nexus_gateway_config';
+const STORAGE_KEY_USER_BACKEND_CONFIG = 'user_custom_backend_config';
 const STORAGE_KEY_LOGS = 'nexus_gateway_logs';
 const STORAGE_KEY_SCOPES = 'nexus_scopes_data';
 
 export const PLACEHOLDER_GATEWAY_TOKENS = new Set([
-  'gas_auto_token_manifest_sync',
-  'nk_live_920f83ba7c1e4d',
+  'SIMULATOR_LOCAL_MODE',
+  'PLACEHOLDER_TOKEN',
 ]);
 
 export function sanitizeGatewayToken(rawToken?: string, allowPlaceholder = false): string {
@@ -48,7 +49,7 @@ export function maskEndpointForLog(rawEndpoint?: string): string {
   }
 }
 
-export const WORKSPACE_FOLDER_ID = '1RvGehvlDrPTaR9JvQgCcFPqiQbRE8_yn'; // AI_Project_Workspace
+export const WORKSPACE_FOLDER_ID = '';
 export const MANIFEST_FILE_NAME = '00_Project_Manifest.json';
 
 export const INITIAL_SCOPES: ScopeItem[] = [
@@ -142,6 +143,22 @@ class BackendGatewayService {
           lastPing: parsed.lastPing || '-',
         };
       }
+
+      const fallbackSaved = localStorage.getItem(STORAGE_KEY_USER_BACKEND_CONFIG);
+      if (fallbackSaved) {
+        const fallbackParsed = JSON.parse(fallbackSaved) as Record<string, unknown>;
+        const cleanBaseUrl = String(fallbackParsed.webhookUrl || fallbackParsed.baseUrl || '').trim();
+        const cleanApiKey = sanitizeGatewayToken(String(fallbackParsed.apiKey || ''), false);
+        return {
+          baseUrl: cleanBaseUrl,
+          webhookEndpoint: '',
+          apiKey: cleanApiKey,
+          isSimulationMode: false,
+          status: cleanBaseUrl && cleanApiKey ? 'connected' : 'offline',
+          latencyMs: 0,
+          lastPing: '-',
+        };
+      }
     } catch {
       // Fallback
     }
@@ -175,7 +192,7 @@ class BackendGatewayService {
         method: 'POST',
         endpoint: 'GAS Web App (Local Browser Config)',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'text/plain;charset=utf-8',
           'X-Target-Manifest': MANIFEST_FILE_NAME,
         },
         payload: {
@@ -328,6 +345,19 @@ class BackendGatewayService {
     };
     try {
       localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(this.config));
+      // Keep user_custom_backend_config in sync for shared services
+      if (!nextIsSim) {
+        const existingRaw = localStorage.getItem(STORAGE_KEY_USER_BACKEND_CONFIG);
+        const existingObj = existingRaw ? JSON.parse(existingRaw) : {};
+        localStorage.setItem(
+          STORAGE_KEY_USER_BACKEND_CONFIG,
+          JSON.stringify({
+            ...existingObj,
+            webhookUrl: nextBaseUrl,
+            apiKey: nextApiKey,
+          })
+        );
+      }
     } catch {
       // ignore
     }
@@ -391,11 +421,15 @@ class BackendGatewayService {
         return envToken.trim();
       }
     } catch {
-      // Non-Vite runtime (e.g. Node tsx tests)
+      // Non-Vite runtime
     }
     return '';
   }
 
+  /**
+   * Fail-closed CRD_GATEWAY_TOKEN & Real CORS-readable ACK connection check.
+   * Never uses mode: 'no-cors' or fake local 200 success when unconfigured.
+   */
   public async testConnection(): Promise<{ success: boolean; latencyMs: number; status: number; message: string }> {
     this.setSyncStatus('syncing');
     this.updateConfig({ status: 'testing' });
@@ -431,26 +465,58 @@ class BackendGatewayService {
         success: false,
         latencyMs: 0,
         status: 0,
-        message: 'ยังไม่ได้ตั้งค่า Gateway URL ในเบราว์เซอร์ — กด "ตั้งค่า URL / Token"',
+        message: 'ยังไม่ได้ตั้งค่า Gateway URL ในเบราว์เซอร์ — กด "ตั้งค่า Gateway"',
+      };
+    }
+
+    // Fail-closed CRD_GATEWAY_TOKEN check
+    const gasToken = this.getGasGatewayToken();
+    if (!gasToken) {
+      const failClosedMsg =
+        'Fail-Closed Security: ยังไม่ได้ตั้งค่า CRD_GATEWAY_TOKEN (Gateway Token) ในเบราว์เซอร์';
+      const rejectLog: PayloadLog = {
+        id: logId,
+        timestamp,
+        action: 'PING',
+        method: 'POST',
+        endpoint: maskEndpointForLog(this.config.baseUrl),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        payload: { action: 'PING', tokenConfigured: false },
+        status: 401,
+        latencyMs: 0,
+        response: { success: false, error: failClosedMsg },
+        isSimulated: false,
+      };
+      this.logs = [rejectLog, ...this.logs.slice(0, 49)];
+      this.notifyLogs();
+      this.updateConfig({
+        status: 'offline',
+        latencyMs: 0,
+        lastPing: timestamp,
+      });
+      this.setSyncStatus('synced');
+      return {
+        success: false,
+        latencyMs: 0,
+        status: 401,
+        message: failClosedMsg,
       };
     }
 
     try {
-      const isGas = this.config.baseUrl.includes('script.google.com');
+      const isGas = this.config.baseUrl.includes('script.google.com') || this.config.baseUrl.endsWith('/exec');
 
       if (isGas) {
-        // Direct POST with text/plain to bypass OPTIONS preflight on Google Apps Script
-        const gasToken = this.getGasGatewayToken();
         const pingPayload: Record<string, unknown> = {
           action: 'PING',
-          source: 'NexusLedger_UI',
+          source: 'CRD_WEB_UNIFIED_HUB',
           timestamp: new Date().toISOString(),
+          token: gasToken,
+          CRD_GATEWAY_TOKEN: gasToken,
         };
-        if (gasToken) {
-          pingPayload.token = gasToken;
-        }
         const res = await fetch(this.config.baseUrl, {
           method: 'POST',
+          mode: 'cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(pingPayload),
         });
@@ -482,8 +548,8 @@ class BackendGatewayService {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           payload: {
             action: 'PING',
-            source: 'NexusLedger_UI',
-            tokenConfigured: Boolean(gasToken),
+            source: 'CRD_WEB_UNIFIED_HUB',
+            tokenConfigured: true,
           },
           status: res.status,
           latencyMs,
@@ -505,15 +571,16 @@ class BackendGatewayService {
           latencyMs,
           status: res.status,
           message: isSuccess
-            ? 'เชื่อมต่อ Google Apps Script Web App สำเร็จ พร้อมส่งคำสั่ง'
+            ? 'เชื่อมต่อ Google Apps Script Web App สำเร็จ พร้อมส่งคำสั่ง (CORS ACK Verified)'
             : serverError || `เซิร์ฟเวอร์ตอบกลับแต่ไม่สำเร็จ (${res.status})`,
         };
       }
 
       const res = await fetch(this.config.baseUrl, {
         method: 'GET',
+        mode: 'cors',
         headers: {
-          'Authorization': `Bearer ${this.config.apiKey}`,
+          Authorization: `Bearer ${gasToken}`,
         },
       });
 
@@ -541,7 +608,7 @@ class BackendGatewayService {
         method: 'POST',
         endpoint: maskEndpointForLog(this.config.baseUrl),
         headers: {},
-        payload: { action: 'PING', source: 'NexusLedger_UI' },
+        payload: { action: 'PING', source: 'CRD_WEB_UNIFIED_HUB' },
         status: 504,
         latencyMs,
         response: { error: errMessage },
@@ -625,10 +692,21 @@ class BackendGatewayService {
       };
     }
 
+    const gasToken = this.getGasGatewayToken();
+    if (!gasToken) {
+      this.updateConfig({ status: 'offline' });
+      this.setSyncStatus('synced');
+      return {
+        success: false,
+        manifest: this.lastManifest,
+        error: 'Fail-Closed Security: ยังไม่ได้ตั้งค่า CRD_GATEWAY_TOKEN ในเบราว์เซอร์',
+      };
+    }
+
     if (!isBackground) {
       this.setSyncStatus('syncing');
     }
-    const isGas = endpoint.includes('script.google.com');
+    const isGas = endpoint.includes('script.google.com') || endpoint.endsWith('/exec');
     const startTime = performance.now();
     const logId = `log_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const timestamp = new Date().toLocaleTimeString('th-TH');
@@ -637,13 +715,13 @@ class BackendGatewayService {
       let url = endpoint;
       if (isGas) {
         const separator = url.includes('?') ? '&' : '?';
-        const gasToken = this.getGasGatewayToken();
-        const tokenParam = gasToken ? `&token=${encodeURIComponent(gasToken)}` : '';
+        const tokenParam = `&token=${encodeURIComponent(gasToken)}`;
         url = `${url}${separator}action=GET_MANIFEST${tokenParam}`;
       }
 
       const response = await fetch(url, {
         method: 'GET',
+        mode: 'cors',
       });
 
       const latencyMs = Math.max(16, Math.round(performance.now() - startTime));
@@ -656,7 +734,7 @@ class BackendGatewayService {
       }
 
       const isSuccess = response.ok && Boolean(data.success);
-      const manifest: ProjectManifest | null = (data && data.manifest) ? data.manifest : null;
+      const manifest: ProjectManifest | null = data && data.manifest ? data.manifest : null;
 
       if (manifest) {
         this.lastManifest = manifest;
@@ -671,7 +749,7 @@ class BackendGatewayService {
           method: 'GET',
           endpoint: maskEndpointForLog(endpoint),
           headers: {},
-          payload: { action: 'GET_MANIFEST' },
+          payload: { action: 'GET_MANIFEST', tokenConfigured: true },
           status: response.status,
           latencyMs,
           response: data,
@@ -681,13 +759,17 @@ class BackendGatewayService {
         this.logs = [log, ...this.logs.slice(0, 49)];
         this.notifyLogs();
       }
-      this.updateConfig({ latencyMs, lastPing: timestamp, status: isSuccess ? 'connected' : 'offline' });
+      this.updateConfig({
+        latencyMs,
+        lastPing: timestamp,
+        status: isSuccess ? 'connected' : 'offline',
+      });
       this.setSyncStatus('synced');
 
       return {
         success: isSuccess,
         manifest,
-        error: isSuccess ? undefined : (data.error || 'Failed to read manifest'),
+        error: isSuccess ? undefined : data.error || 'Failed to read manifest',
       };
     } catch (err: unknown) {
       const latencyMs = Math.round(performance.now() - startTime);
@@ -740,12 +822,11 @@ class BackendGatewayService {
       ...payload,
     };
 
-    // Use simple text/plain header without custom headers to avoid CORS OPTIONS preflight
     const headers: Record<string, string> = {
       'Content-Type': 'text/plain;charset=utf-8',
     };
 
-    const isGas = endpoint.includes('script.google.com');
+    const isGas = endpoint.includes('script.google.com') || endpoint.endsWith('/exec');
 
     if (this.config.isSimulationMode) {
       await new Promise((r) => setTimeout(r, 380 + Math.random() * 80));
@@ -803,14 +884,42 @@ class BackendGatewayService {
       return { success: false, log: missingUrlLog };
     }
 
+    // Fail-closed CRD_GATEWAY_TOKEN check
+    const gasToken = this.getGasGatewayToken();
+    if (!gasToken) {
+      const missingTokenLog: PayloadLog = {
+        id: logId,
+        timestamp,
+        action,
+        method: 'POST',
+        endpoint: maskEndpointForLog(endpoint),
+        headers,
+        payload: payloadEnvelope,
+        status: 401,
+        latencyMs: 0,
+        response: {
+          success: false,
+          error: 'Fail-Closed Security: ยังไม่ได้ตั้งค่า CRD_GATEWAY_TOKEN ในเบราว์เซอร์',
+        },
+        isSimulated: false,
+      };
+      this.logs = [missingTokenLog, ...this.logs.slice(0, 49)];
+      this.notifyLogs();
+      this.updateConfig({ status: 'offline' });
+      this.setSyncStatus('synced');
+      return { success: false, log: missingTokenLog };
+    }
+
     try {
       if (isGas) {
-        const gasToken = this.getGasGatewayToken();
-        const gasBody = (gasToken && !('token' in payloadEnvelope))
-          ? { ...payloadEnvelope, token: gasToken }
-          : payloadEnvelope;
+        const gasBody = {
+          ...payloadEnvelope,
+          token: gasToken,
+          CRD_GATEWAY_TOKEN: gasToken,
+        };
         const response = await fetch(endpoint, {
           method: 'POST',
+          mode: 'cors',
           headers,
           body: JSON.stringify(gasBody),
         });
@@ -848,17 +957,21 @@ class BackendGatewayService {
 
         this.logs = [gasLog, ...this.logs.slice(0, 49)];
         this.notifyLogs();
-        this.updateConfig({ latencyMs, lastPing: timestamp, status: isSuccess ? 'connected' : 'offline' });
+        this.updateConfig({
+          latencyMs,
+          lastPing: timestamp,
+          status: isSuccess ? 'connected' : 'offline',
+        });
         this.setSyncStatus('synced');
         return { success: isSuccess, log: gasLog };
       }
 
-      // Non-GAS endpoint fallback
       const response = await fetch(endpoint, {
         method: 'POST',
+        mode: 'cors',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.config.apiKey}`,
+          Authorization: `Bearer ${gasToken}`,
         },
         body: JSON.stringify(payloadEnvelope),
       });
@@ -872,7 +985,7 @@ class BackendGatewayService {
         responseBody = { raw: rawText };
       }
 
-      const isSuccess = response.ok && (responseBody.success === undefined || Boolean(responseBody.success));
+      const isSuccess = response.ok && Boolean(responseBody.success);
 
       const standardLog: PayloadLog = {
         id: logId,
@@ -957,7 +1070,6 @@ class BackendGatewayService {
 
     const checks: AuditCheckItem[] = [];
 
-    // 1. Frontend Host & Mode
     checks.push({
       id: 'frontend-host',
       category: 'FRONTEND',
@@ -970,7 +1082,6 @@ class BackendGatewayService {
       actionHint: isSimulation || !hasUrl ? 'OPEN_GATEWAY_MODAL' : undefined,
     });
 
-    // 2. GAS Gateway & Zero-Secret Token
     const gasDeployStatus = manifest?.gasDeployStatus || (pingRes.success ? 'CONNECTED' : 'UNVERIFIED');
     const gatewayStatus = isSimulation
       ? 'WARN'
@@ -980,10 +1091,10 @@ class BackendGatewayService {
     checks.push({
       id: 'gateway-token',
       category: 'GATEWAY',
-      label: 'GAS Gateway & Gateway Token',
+      label: 'GAS Gateway & CRD_GATEWAY_TOKEN',
       status: gatewayStatus,
       detail: !hasToken && !isSimulation
-        ? 'ยังไม่ได้ตั้งค่า Gateway Token ในเบราว์เซอร์ (Fail-Closed ปฏิเสธคำสั่งหากไม่มี Token)'
+        ? 'ยังไม่ได้ตั้งค่า CRD_GATEWAY_TOKEN ในเบราว์เซอร์ (Fail-Closed ปฏิเสธคำสั่งหากไม่มี Token)'
         : pingRes.success
           ? `${pingRes.message} (${pingRes.latencyMs}ms) • Token: ${hasToken ? 'Configured (Zero-Secret)' : 'Env/Missing'}`
           : `เชื่อมต่อ GAS ไม่สำเร็จ: ${pingRes.message}`,
@@ -991,7 +1102,6 @@ class BackendGatewayService {
       actionHint: !hasToken || gatewayStatus === 'FAIL' ? 'OPEN_GATEWAY_MODAL' : undefined,
     });
 
-    // 3. Drive Manifest & Consolidation + Coordination Form
     const pendingJobsCount = Array.isArray(manifest?.pendingJobs) ? manifest.pendingJobs.length : 0;
     const completedJobsCount = Array.isArray(manifest?.completedJobs) ? manifest.completedJobs.length : 0;
     const fc = manifest?.folderConsolidation;
@@ -1025,7 +1135,6 @@ class BackendGatewayService {
       });
     }
 
-    // 4. PC Worker CMS-2 Heartbeat
     const devicesMap = manifest?.devices || {};
     const cms2Key = Object.keys(devicesMap).find((k) => {
       const entry = devicesMap[k];
@@ -1073,7 +1182,6 @@ class BackendGatewayService {
       });
     }
 
-    // 5. Doc B Bridge & Job Queue
     const docBState = manifest?.docBState as Record<string, unknown> | undefined;
     const docBHeading = docBState?.lastTopHeading ? String(docBState.lastTopHeading) : '';
     const docBPolled = docBState?.lastPolledIso ? String(docBState.lastPolledIso) : '';
@@ -1088,7 +1196,6 @@ class BackendGatewayService {
       meta: docBPolled ? `Doc B Polled: ${docBPolled}` : `Gate Status: ${manifest?.gateStatus || 'UNVERIFIED'}`,
     });
 
-    // 6. 16 Stop Gates, Zero-PII & Paper=0 Lock
     const nonRptCount = fc?.viewreportNonRptCount ?? 0;
     const securityOk = nonRptCount === 0;
     checks.push({
@@ -1112,11 +1219,11 @@ class BackendGatewayService {
 
     let recommendedAction = 'ระบบทั้งหมดพร้อมใช้งานครบวงจร (Frontend + GAS Gateway + Drive Manifest + CMS-2 + Security Gates)';
     if (!hasToken && !isSimulation) {
-      recommendedAction = 'กรุณากด "ตั้งค่า Gateway" เพื่อกรอก Gateway Token (เก็บเฉพาะในเบราว์เซอร์) แล้วทดสอบ Audit ซ้ำ';
+      recommendedAction = 'กรุณากด "ตั้งค่า Gateway" เพื่อกรอก CRD_GATEWAY_TOKEN (เก็บเฉพาะในเบราว์เซอร์) แล้วทดสอบ Audit ซ้ำ';
     } else if (isSimulation) {
       recommendedAction = 'ปิดโหมดจำลอง (Offline Simulator) ในหน้าตั้งค่า Gateway เพื่อเชื่อมต่อ GAS และ Drive จริง';
     } else if (!pingRes.success || !manifestRes.success) {
-      recommendedAction = 'ตรวจสอบว่าค่า Gateway Token ตรงกับ Script Properties บน GAS Index และ Web App Deploy เป็นเวอร์ชันล่าสุดแล้ว';
+      recommendedAction = 'ตรวจสอบว่าค่า CRD_GATEWAY_TOKEN ตรงกับ Script Properties บน GAS และ Web App Deploy เป็นเวอร์ชันล่าสุดแล้ว';
     } else if (cms2 && cms2AgeMin !== null && cms2AgeMin > 5) {
       recommendedAction = 'Frontend และ GAS พร้อมใช้แล้ว — หากต้องการรันสคริปต์ทันที ให้ตรวจสอบงานเบื้องหลัง CRD_CMS2_Worker_Boot บนเครื่อง CMS-2';
     }
@@ -1138,4 +1245,3 @@ class BackendGatewayService {
 }
 
 export const backendGateway = new BackendGatewayService();
-

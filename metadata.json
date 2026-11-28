@@ -1,6 +1,6 @@
 {
-  "name": "NexusLedger Enterprise Dark",
-  "description": "Next-Gen Automated Smart Contract Governance, Bento Grid, 3D Cryptographic Node, and User Backend Gateway.",
+  "name": "Nexora CRD Center",
+  "description": "ระบบบริหารจัดการงานเด่น CRD CENTER V2 บนเทมเพลตพรีเมียม Nexora พร้อมสไลด์เลื่อนงาน WORK 1 - 9",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

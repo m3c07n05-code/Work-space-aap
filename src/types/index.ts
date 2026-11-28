@@ -1,3 +1,17 @@
+export type BackOfficeViewType =
+  | 'ai-studio'
+  | 'scope-builder'
+  | 'stop-gates'
+  | '3d-view'
+  | 'gascode';
+
+export type BackOfficeCategoryId =
+  | 'connection-status'
+  | 'ai-scope-ops'
+  | 'ai-scope-operations'
+  | 'audit-architecture'
+  | 'code-export';
+
 export interface GatewayConfig {
   baseUrl: string;
   webhookEndpoint: string;
@@ -229,5 +243,3 @@ export interface WorkerTaskSpec {
   paperZero: boolean;
   defaultTitle: string;
 }
-
-

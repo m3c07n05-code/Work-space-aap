@@ -1,13 +1,11 @@
 node_modules/
 build/
 dist/
-!dist/index.html
-.agents/
 coverage/
+.aistudio/
+*.zip
 .DS_Store
 *.log
 .env*
 !.env.example
-output/
-runtime/
 

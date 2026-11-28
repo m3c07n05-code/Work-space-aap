@@ -41,8 +41,8 @@ export interface Work1ReportRow {
 export const WORK1_SYNTHETIC_ROWS: Work1ReportRow[] = [
   {
     seq: 1,
-    memberId: '00124',
-    memberName: 'สมาชิกตัวอย่าง ก. (DEMO-01)',
+    memberId: '00001',
+    memberName: 'สมาชิกจำลอง 00001 (DEMO-01)',
     statusLabel: 'พม. สิทธิเดี่ยว',
     contractNo: 'LN-DEMO-2026-001',
     loanAmount: 150000,
@@ -58,8 +58,8 @@ export const WORK1_SYNTHETIC_ROWS: Work1ReportRow[] = [
   },
   {
     seq: 2,
-    memberId: '00582',
-    memberName: 'สมาชิกตัวอย่าง ข. (DEMO-02)',
+    memberId: '00002',
+    memberName: 'สมาชิกจำลอง 00002 (DEMO-02)',
     statusLabel: 'พม. สิทธิเดี่ยว',
     contractNo: 'LN-DEMO-2026-014',
     loanAmount: 90000,
@@ -75,8 +75,8 @@ export const WORK1_SYNTHETIC_ROWS: Work1ReportRow[] = [
   },
   {
     seq: 3,
-    memberId: '01049',
-    memberName: 'สมาชิกตัวอย่าง ค. (DEMO-03)',
+    memberId: '00003',
+    memberName: 'สมาชิกจำลอง 00003 (DEMO-03)',
     statusLabel: 'พม. + สัญญาอื่น (สัญญา 1)',
     contractNo: 'LN-DEMO-2026-031',
     loanAmount: 200000,
@@ -92,8 +92,8 @@ export const WORK1_SYNTHETIC_ROWS: Work1ReportRow[] = [
   },
   {
     seq: 4,
-    memberId: '01049',
-    memberName: 'สมาชิกตัวอย่าง ค. (DEMO-03)',
+    memberId: '00003',
+    memberName: 'สมาชิกจำลอง 00003 (DEMO-03)',
     statusLabel: 'พม. + สัญญาอื่น (สัญญา 2)',
     contractNo: 'LN-DEMO-2026-032',
     loanAmount: 60000,
@@ -111,7 +111,6 @@ export const WORK1_SYNTHETIC_ROWS: Work1ReportRow[] = [
 
 function sanitizeCsvCell(raw: string | number): string {
   const str = String(raw ?? '');
-  // Prevent CSV formula injection in Excel
   const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
   if (/[",\n\r]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`;
@@ -140,7 +139,6 @@ export function buildWork1Csv(rows: Work1ReportRow[]): string {
     return cells.map((c) => sanitizeCsvCell(c)).join(',');
   });
 
-  // Prepend UTF-8 BOM for Thai Excel compatibility
   return '\uFEFF' + [headerLine, ...dataLines].join('\r\n');
 }
 

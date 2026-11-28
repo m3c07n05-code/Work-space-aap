@@ -1,0 +1,66 @@
+import { Link } from 'react-router-dom';
+import { Cloud, Sparkles, BookOpen, Map } from 'lucide-react';
+import { openDriveModal } from '@/lib/drive-store';
+import { openAiCopilot } from '@/lib/workspace-ui-store';
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-border/70 bg-background pt-10 pb-28">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bento-card p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-display font-extrabold text-sm">
+                C
+              </div>
+              <span className="font-display font-bold text-base text-foreground">
+                CRD WEB · Operational & AI Suite
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              ระบบศูนย์กลางปฏิบัติงาน WORK 1–9, ตาราง 13 คอลัมน์, WORK 4 Print Studio, สำรอง 16 โฟลเดอร์ขึ้น Google Drive โดยไม่บีบ ZIP, Google Apps Script Gateway, Gemini AI Copilot และ Google Workspace 11 แอป
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/work/1/plan"
+              className="bento-pill-btn h-9 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>แผนงาน WORK 1–9</span>
+            </Link>
+            <Link
+              to="/site-map"
+              className="bento-pill-btn h-9 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
+            >
+              <Map className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
+              <span>โครงสร้างระบบ</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => openDriveModal({ mode: 'full' })}
+              className="bento-pill-btn h-9 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Cloud className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              <span>สำรอง 16 โฟลเดอร์ Drive</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openAiCopilot({ open: true })}
+              className="bento-pill-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Gemini AI Copilot</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-5 px-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>© 2026 CRD WEB Operational Center · Zero Real PII Policy (Synthetic 00001–00003)</span>
+          <span className="font-mono">Asia/Bangkok (GMT+7)</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

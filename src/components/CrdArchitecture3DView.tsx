@@ -8,8 +8,6 @@ import {
   Play,
   Pause,
   Layers,
-  Eye,
-  ShieldCheck,
   RotateCcw,
 } from 'lucide-react';
 
@@ -58,7 +56,6 @@ const CRD_NODES_META: CrdNodeMeta[] = [
 type CameraPreset = 'overview' | 'core' | 'works' | 'gates';
 type FinishMode = 'metallic' | 'crystal' | 'slate';
 
-// Pre-allocated zero-GC scratch math helpers for 60fps loop
 const _vec3 = new THREE.Vector3();
 const _targetPos = new THREE.Vector3();
 const _targetLook = new THREE.Vector3();
@@ -91,7 +88,6 @@ function createProceduralDeckTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#d8e2ee';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Fine radial measurement rings & grid
   ctx.strokeStyle = 'rgba(20, 36, 58, 0.08)';
   ctx.lineWidth = 1.5;
   for (let i = 0; i <= 512; i += 32) {
@@ -145,7 +141,6 @@ export const CrdArchitecture3DView: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<CrdNodeMeta>(CRD_NODES_META[0]);
   const [webglLost, setWebglLost] = useState(false);
 
-  // Stable refs read inside WebGL animation loop without re-initializing scene
   const explodeRef = useRef(0);
   const finishRef = useRef<FinishMode>('metallic');
   const isPlayingRef = useRef(true);
@@ -207,7 +202,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-    // Mandatory studio environment reflection
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
@@ -215,7 +209,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // Controls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
@@ -228,7 +221,6 @@ export const CrdArchitecture3DView: React.FC = () => {
       presetTriggerRef.current = null;
     });
 
-    // Studio 3-point warm/cool lighting
     const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x475569, 0.85);
     scene.add(hemiLight);
 
@@ -251,12 +243,10 @@ export const CrdArchitecture3DView: React.FC = () => {
     rimLight.position.set(-12, 9, -11);
     scene.add(rimLight);
 
-    // Textures
     const deckTex = createProceduralDeckTexture();
     deckTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const shadowTex = createContactShadowTexture();
 
-    // Floor Stage
     const stageMat = new THREE.MeshStandardMaterial({
       color: 0xe2e8f0,
       map: deckTex,
@@ -281,7 +271,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     ringOverlay.position.y = 0.02;
     scene.add(ringOverlay);
 
-    // Materials (varied roughness & metalness)
     const brushedMetalMat = new THREE.MeshPhysicalMaterial({
       color: 0x334155,
       metalness: 0.88,
@@ -333,7 +322,6 @@ export const CrdArchitecture3DView: React.FC = () => {
       clickables.push(mesh);
     };
 
-    // --- 1. HERO COMPOSITE SUBJECT: DUAL-KEY LEDGER CORE (7 Parts, bottom-center pivot y=0) ---
     const dualKeyCore = new THREE.Group();
     scene.add(dualKeyCore);
 
@@ -342,20 +330,17 @@ export const CrdArchitecture3DView: React.FC = () => {
     coreShadow.position.y = 0.01;
     dualKeyCore.add(coreShadow);
 
-    // Part 1: Stepped Plinth
     const corePlinth = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 0.45, 32), brushedMetalMat);
     corePlinth.position.y = 0.225;
     corePlinth.castShadow = true;
     corePlinth.receiveShadow = true;
     dualKeyCore.add(corePlinth);
 
-    // Part 2: Ceramic Collar
     const coreCollar = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.9, 0.32, 32), matteCeramicMat);
     coreCollar.position.y = 0.61;
     coreCollar.castShadow = true;
     dualKeyCore.add(coreCollar);
 
-    // Part 3: Lathe Rotor Housing (Lower Key: Mem_ID 5-Digit)
     const lathePoints = [
       new THREE.Vector2(0.4, 0),
       new THREE.Vector2(1.35, 0.1),
@@ -369,7 +354,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     memKeyRotor.castShadow = true;
     dualKeyCore.add(memKeyRotor);
 
-    // Part 4: Crystalline Dual-Key Prism Vault (Explodable Layer)
     const prismCoreGroup = new THREE.Group();
     prismCoreGroup.position.y = 1.9;
     dualKeyCore.add(prismCoreGroup);
@@ -381,7 +365,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     const innerAxis = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.2, 20), accentGoldMat);
     prismCoreGroup.add(innerAxis);
 
-    // Part 5 & 6: Orbital Dual Rings
     const keyRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.075, 16, 48), accentGoldMat);
     keyRing1.rotation.x = Math.PI / 2;
     prismCoreGroup.add(keyRing1);
@@ -390,7 +373,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     keyRing2.rotation.x = Math.PI / 3;
     prismCoreGroup.add(keyRing2);
 
-    // Part 7: Top Telemetry Crown
     const crownGroup = new THREE.Group();
     crownGroup.position.y = 3.2;
     dualKeyCore.add(crownGroup);
@@ -406,7 +388,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     dualKeyCore.add(coreProxy);
     registerClickable(coreProxy, 'DUAL-KEY-CORE');
 
-    // --- 2. NINE CRD WORK STATIONS (Composite 5-part Group + TubeGeometry conduits) ---
     const workStationGroups: THREE.Group[] = [];
     const hexShape = new THREE.Shape();
     for (let s = 0; s < 6; s++) {
@@ -462,7 +443,6 @@ export const CrdArchitecture3DView: React.FC = () => {
       stCap.position.y = 1.35;
       station.add(stCap);
 
-      // TubeGeometry conduit linking each WORK station to Core
       const curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(wx * 0.38, 0.35, wz * 0.38),
         new THREE.Vector3(wx * 0.65, 0.18, wz * 0.65),
@@ -481,7 +461,6 @@ export const CrdArchitecture3DView: React.FC = () => {
       registerClickable(proxy, `WORK-${i + 1}`);
     }
 
-    // --- 3. 16 STOP GATES OUTER SECURITY RING (Composite 4-part Pylon Groups) ---
     const gateGroups: THREE.Group[] = [];
     const gateRadius = 9.4;
     const pillarGeo = new THREE.BoxGeometry(0.16, 1.4, 0.16);
@@ -527,7 +506,6 @@ export const CrdArchitecture3DView: React.FC = () => {
       registerClickable(proxy, `GATE-${String(g + 1).padStart(2, '0')}`);
     }
 
-    // --- 4. INSTANCED DATA PACKETS FLOWING AROUND TRACKS (48 Instances) ---
     const PACKET_COUNT = 48;
     const packetGeo = new THREE.BoxGeometry(0.22, 0.14, 0.34);
     const packetMat = new THREE.MeshStandardMaterial({
@@ -542,7 +520,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     scene.add(packetInstances);
     packetInstances.computeBoundingSphere();
 
-    // Raycaster on layer 1
     const raycaster = new THREE.Raycaster();
     raycaster.layers.set(1);
     const pointer = new THREE.Vector2();
@@ -563,7 +540,6 @@ export const CrdArchitecture3DView: React.FC = () => {
     };
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
 
-    // Resize handling
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
@@ -574,12 +550,10 @@ export const CrdArchitecture3DView: React.FC = () => {
     };
     window.addEventListener('resize', onResize);
 
-    // Pre-warm shaders on GPU devices
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
 
-    // Software WebGL afterDraw helper
     let frameId = 0;
     let disposed = false;
     function afterDraw(cb: () => void) {
@@ -642,7 +616,6 @@ export const CrdArchitecture3DView: React.FC = () => {
         keyRing2.rotation.z += dt * 0.28;
       }
 
-      // Smooth exponential damping for Exploded View layers
       currentExplode = THREE.MathUtils.damp(currentExplode, explodeRef.current, 6, dt);
       prismCoreGroup.position.y = 1.9 + currentExplode * 1.4;
       crownGroup.position.y = 3.2 + currentExplode * 2.6;
@@ -653,7 +626,6 @@ export const CrdArchitecture3DView: React.FC = () => {
         gg.position.y = currentExplode * (0.25 + (idx % 2) * 0.2);
       });
 
-      // Smooth camera preset transitions using exponential damping
       if (presetTriggerRef.current) {
         const p = presetTriggerRef.current;
         if (p === 'overview') {
@@ -682,7 +654,6 @@ export const CrdArchitecture3DView: React.FC = () => {
         }
       }
 
-      // Animate InstancedMesh packets along WORK ring & Gate ring (Zero GC)
       for (let i = 0; i < PACKET_COUNT; i++) {
         const isOuter = i % 2 === 0;
         const r = isOuter ? 7.45 : 3.55;
@@ -745,56 +716,47 @@ export const CrdArchitecture3DView: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative w-full h-[76vh] min-h-[540px] rounded-3xl overflow-hidden border border-slate-300/80 shadow-[0_18px_48px_-16px_rgba(15,23,42,0.16)] bg-[#e3ebf4]">
-      {/* Dedicated WebGL Canvas Ref Container (outside sibling UI overlays) */}
+    <div className="relative w-full h-[76vh] min-h-[540px] rounded-3xl overflow-hidden border border-border shadow-md bg-[#e3ebf4]">
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {webglLost && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-100/95 text-slate-800 text-sm font-semibold z-20">
+        <div className="absolute inset-0 flex items-center justify-center bg-card/95 text-foreground text-sm font-semibold z-20">
           กำลังกู้คืนการแสดงผล 3 มิติ (WebGL Context Restoring)...
         </div>
       )}
 
-      {/* Top-Left Compact Semantic Inspector Card (Solid RGBA surface, zero backdrop-filter over WebGL, zero pulsating dots) */}
       <div
-        className="absolute top-4 left-4 right-4 sm:right-auto sm:max-w-sm rounded-2xl p-4 border border-slate-300/90 shadow-lg z-10 pointer-events-auto"
-        style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
+        className="absolute top-4 left-4 right-4 sm:right-auto sm:max-w-sm rounded-2xl p-4 border border-border shadow-lg z-10 pointer-events-auto bg-card/95"
       >
-        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500 mb-1">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground mb-1">
           <span>{selectedNode.id}</span>
-          <span className="text-emerald-700 font-bold">{selectedNode.status}</span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-bold">{selectedNode.status}</span>
         </div>
-        <h3 className="text-sm font-bold text-[#14243A] leading-snug">{selectedNode.title}</h3>
-        <p className="text-xs text-slate-600 mt-1 leading-relaxed">{selectedNode.rule}</p>
-        <p className="text-[11px] text-slate-500 mt-2">
+        <h3 className="text-sm font-bold text-foreground leading-snug">{selectedNode.title}</h3>
+        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{selectedNode.rule}</p>
+        <p className="text-[11px] text-muted-foreground mt-2">
           ลากเพื่อหมุน · เลื่อนล้อเมาส์เพื่อซูม · แตะที่เสา/โหนดเพื่อดูรายละเอียด
         </p>
       </div>
 
-      {/* Collapsible Bottom Control Dock (Zero Viewport Occlusion, solid/rgba only) */}
       <div
         className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-3xl z-10 flex flex-col items-center pointer-events-auto transition-transform duration-300"
         style={{ transform: dockCollapsed ? 'translate(-50%, calc(100% - 34px))' : 'translate(-50%, 0)' }}
       >
-        {/* Collapse Toggle Handle */}
         <button
           type="button"
           onClick={() => setDockCollapsed((v) => !v)}
-          className="px-4 py-1.5 rounded-t-xl border border-b-0 border-slate-300/90 text-xs font-bold text-slate-800 flex items-center gap-1.5 shadow-sm cursor-pointer"
-          style={{ backgroundColor: 'rgba(248, 250, 252, 0.95)' }}
+          className="px-4 py-1.5 rounded-t-xl border border-b-0 border-border text-xs font-bold text-foreground flex items-center gap-1.5 shadow-sm cursor-pointer bg-card/95"
         >
           {dockCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           <span>{dockCollapsed ? 'แสดงแผงควบคุม 3D' : 'ซ่อนแผงควบคุม'}</span>
         </button>
 
-        {/* Main Bottom Dock Surface */}
         <div
-          className="w-full rounded-2xl border border-slate-300/90 p-3 shadow-xl flex flex-wrap items-center justify-between gap-3"
-          style={{ backgroundColor: 'rgba(255, 255, 255, 0.94)' }}
+          className="w-full rounded-2xl border border-border p-3 shadow-xl flex flex-wrap items-center justify-between gap-3 bg-card/95"
         >
-          {/* Exploded View Slider */}
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 shrink-0">
-            <Layers className="w-4 h-4 text-blue-600" />
+          <label className="flex items-center gap-2 text-xs font-semibold text-foreground shrink-0">
+            <Layers className="w-4 h-4 text-primary" />
             <span>แยกชั้น:</span>
             <input
               type="range"
@@ -803,12 +765,11 @@ export const CrdArchitecture3DView: React.FC = () => {
               step={0.05}
               value={explodeFactor}
               onChange={(e) => setExplodeFactor(parseFloat(e.target.value))}
-              className="w-20 sm:w-24 accent-blue-600 cursor-pointer"
+              className="w-20 sm:w-24 accent-primary cursor-pointer"
             />
           </label>
 
-          {/* Camera Presets */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full">
+          <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-full">
             {(
               [
                 { id: 'overview', label: 'ภาพรวม' },
@@ -823,8 +784,8 @@ export const CrdArchitecture3DView: React.FC = () => {
                 onClick={() => handleSelectPreset(cam.id)}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition cursor-pointer ${
                   cameraPreset === cam.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {cam.label}
@@ -832,12 +793,11 @@ export const CrdArchitecture3DView: React.FC = () => {
             ))}
           </div>
 
-          {/* Material Finish + Play/Pause */}
           <div className="flex items-center gap-1.5">
             <select
               value={finishMode}
               onChange={(e) => setFinishMode(e.target.value as FinishMode)}
-              className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-800 cursor-pointer focus:outline-none"
+              className="px-2.5 py-1 rounded-full bg-muted/60 border border-border text-[11px] font-semibold text-foreground cursor-pointer focus:outline-none"
               aria-label="พื้นผิววัสดุ"
             >
               <option value="metallic">วัสดุ: Titanium</option>
@@ -848,7 +808,7 @@ export const CrdArchitecture3DView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
-              className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 cursor-pointer"
+              className="p-1.5 rounded-full bg-muted/60 hover:bg-muted border border-border text-foreground cursor-pointer"
               title={isPlaying ? 'หยุดการไหลข้อมูล' : 'เล่นการไหลข้อมูล'}
             >
               {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -861,7 +821,7 @@ export const CrdArchitecture3DView: React.FC = () => {
                 handleSelectPreset('overview');
                 setSelectedNode(CRD_NODES_META[0]);
               }}
-              className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 cursor-pointer"
+              className="p-1.5 rounded-full bg-muted/60 hover:bg-muted border border-border text-foreground cursor-pointer"
               title="รีเซ็ตมุมกล้อง"
             >
               <RotateCcw className="w-3.5 h-3.5" />

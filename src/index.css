@@ -1,223 +1,749 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', 'Sarabun', 'Inter', system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Sarabun', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-/*
- * Typography Roles (single source of truth):
- * - --font-sans: Primary interface & Thai/Latin copy (Prompt + system sans fallbacks)
- * - --font-mono: Code blocks, IDs, payloads, telemetry & tabular metadata (JetBrains Mono + monospace fallbacks)
- */
-@theme {
-  --font-sans: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* Minimal 3D Bento-Card Palette (#F5F7FA canvas · #FFFFFF cards · #4F46E5 blue-violet accent) */
+    --background: 216 33% 97%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 27% 94%;
+    --secondary-foreground: 222 39% 18%;
+    --muted: 216 28% 95%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 258 84% 62%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 76% 56%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 30% 91%;
+    --input: 220 26% 89%;
+    --ring: 243 75% 59%;
+    --radius: 1.5rem;
+  }
+
+  .dark {
+    --background: 223 39% 7%;
+    --foreground: 210 30% 96%;
+    --card: 222 33% 11%;
+    --card-foreground: 210 30% 96%;
+    --popover: 222 33% 11%;
+    --popover-foreground: 210 30% 96%;
+    --primary: 243 85% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 25% 16%;
+    --secondary-foreground: 210 25% 92%;
+    --muted: 222 24% 15%;
+    --muted-foreground: 215 18% 64%;
+    --accent: 258 85% 68%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 222 22% 19%;
+    --input: 222 22% 19%;
+    --ring: 243 85% 67%;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
 
-:root {
-  color-scheme: light;
-  font-family: var(--font-sans);
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-body {
-  background-color: #F8F9FA;
-  background-image: 
-    radial-gradient(at 15% 10%, rgba(255, 255, 255, 1) 0px, transparent 50%),
-    radial-gradient(at 85% 15%, rgba(245, 245, 247, 0.95) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(255, 255, 255, 1) 0px, transparent 60%),
-    radial-gradient(at 85% 85%, rgba(240, 241, 245, 0.85) 0px, transparent 50%),
-    radial-gradient(at 15% 85%, rgba(250, 250, 252, 0.95) 0px, transparent 50%);
-  background-attachment: fixed;
-  color: #14243A;
-  overflow-x: hidden;
-  overscroll-behavior-y: none;
-  -webkit-tap-highlight-color: transparent;
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-sans);
-  letter-spacing: -0.01em;
-}
-
-/* iPhone 15 Pro Max Safe Area & Touch Target Utilities */
-.safe-top {
-  padding-top: max(0.625rem, env(safe-area-inset-top));
-}
-.safe-bottom {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-}
-.main-safe-bottom {
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
-}
-.touch-target {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* Tabular numbers for all metrics */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-.mono {
+.font-mono {
   font-family: var(--font-mono);
 }
 
-/* Prevent broken words in Thai */
-h1, h2, h3, h4, h5, h6 {
-  word-break: keep-all;
-  overflow-wrap: break-word;
+/* Minimal 3D Bento-Card tactile surfaces */
+.bento-card {
+  background: hsl(var(--card));
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  border-radius: 28px;
+  box-shadow:
+    0 12px 32px -12px rgba(15, 23, 42, 0.07),
+    0 2px 6px -1px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
-/* CRD Design Tokens: iOS Translucent Crystal Glass Theme & Dark Mode */
-:root {
-  --background: #F8F9FA;
-  --foreground: #14243A;
-  --card: #FFFFFF;
-  --card-foreground: #14243A;
-  --popover: #FFFFFF;
-  --popover-foreground: #14243A;
-  --primary: #1D4ED8;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F1F5F9;
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #F1F5F9;
-  --accent-foreground: #0F172A;
-  --destructive: #EF4444;
-  --destructive-foreground: #FFFFFF;
-  --border: #E2E8F0;
-  --input: #E2E8F0;
-  --ring: #1D4ED8;
-  --color-primary: #1D4ED8;
-  --color-secondary: #0EA5E9;
-  --color-accent: #38BDF8;
-  --color-destructive: #EF4444;
-  --color-chart-1: #3B82F6;
-  --color-chart-2: #10B981;
-  --color-chart-3: #6366F1;
-  --color-chart-4: #EC4899;
-  --color-chart-5: #F59E0B;
-
-  --bg-color: #F6F9FD;
-  --surface-color: rgba(255, 255, 255, 0.68);
-  --primary-color: #1D4ED8;
-  --primary-hover: #1E40AF;
-  --ink-color: #14243A;
-  --muted-color: #64748B;
-  --border-color: rgba(255, 255, 255, 0.85);
-  --info-color: #2563EB;
-  --success-color: #18845B;
-  --warning-color: #B7791F;
-  --danger-color: #C2414C;
-  --hero-accent: #E8F2FF;
+.dark .bento-card {
+  border-color: rgba(51, 65, 85, 0.65);
+  box-shadow:
+    0 18px 40px -16px rgba(0, 0, 0, 0.55),
+    0 2px 8px -1px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.theme-dark {
-  --bg-color: #070B12;
-  --surface-color: rgba(11, 16, 29, 0.7);
-  --primary-color: #2DD4BF;
-  --primary-hover: #14B8A6;
-  --ink-color: #F1F5F9;
-  --muted-color: #94A3B8;
-  --border-color: rgba(255, 255, 255, 0.12);
-  --info-color: #38BDF8;
-  --success-color: #34D399;
-  --warning-color: #FBBF24;
-  --danger-color: #F87171;
-  --hero-accent: rgba(45, 212, 191, 0.15);
-}
-
-.card-crd {
-  background-color: var(--surface-color);
-  border: 1px solid var(--border-color);
-  color: var(--ink-color);
-}
-
-.glow-teal {
-  box-shadow: 0 0 24px rgba(45, 212, 191, 0.35);
-}
-
-.glow-blue {
-  box-shadow: 0 4px 20px rgba(29, 78, 216, 0.25);
-}
-
-/* iPhone / iOS Translucent Liquid Crystal Glass Material */
-.card-glass {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 1px 0 rgba(0, 30, 80, 0.03),
-    0 16px 40px -12px rgba(15, 35, 75, 0.06),
-    0 2px 6px -1px rgba(15, 35, 75, 0.02);
-  color: #14243A;
-}
-
-.theme-dark .card-glass,
-.dark .card-glass {
-  background: rgba(13, 21, 38, 0.65);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.18),
-    0 16px 40px -12px rgba(0, 0, 0, 0.6);
-  color: #F1F5F9;
-}
-
-/* Radiant Glowing Button & Beacon Animations for Important Updates */
-@keyframes radiant-pulse {
-  0%, 100% {
-    box-shadow: 0 0 16px rgba(37, 99, 235, 0.45), 0 0 4px rgba(255, 255, 255, 0.9), inset 0 0 8px rgba(255, 255, 255, 0.8);
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 32px rgba(37, 99, 235, 0.75), 0 0 12px rgba(96, 165, 250, 0.6), inset 0 0 16px rgba(255, 255, 255, 0.95);
-    transform: scale(1.02);
-  }
-}
-
-@keyframes gold-pulse {
-  0%, 100% {
-    box-shadow: 0 0 14px rgba(234, 179, 8, 0.45), 0 0 4px rgba(255, 255, 255, 0.9);
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 28px rgba(234, 179, 8, 0.75), 0 0 10px rgba(250, 204, 21, 0.6);
-    transform: scale(1.02);
-  }
-}
-
-.glow-active-update {
-  animation: radiant-pulse 2.2s infinite ease-in-out;
-}
-
-.glow-gold-update {
-  animation: gold-pulse 2.2s infinite ease-in-out;
-}
-
-/* Custom subtle scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #dcebf5;
-}
-::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+.bento-pill-btn {
   border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  box-shadow:
+    0 6px 14px -4px rgba(15, 23, 42, 0.08),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
-.theme-dark ::-webkit-scrollbar-track,
-.dark ::-webkit-scrollbar-track {
-  background: #070b12;
+.bento-pill-btn:hover {
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow:
+    0 10px 20px -6px rgba(79, 70, 229, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
 }
-.theme-dark ::-webkit-scrollbar-thumb,
-.dark ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+
+.bento-pill-btn:active {
+  transform: translateY(1px) scale(0.98);
 }
+
+.dark .bento-pill-btn {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-color: rgba(71, 85, 105, 0.85);
+  box-shadow:
+    0 6px 16px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.bento-pill-primary {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+  color: #ffffff;
+  border: 1px solid rgba(79, 70, 229, 0.9);
+  box-shadow:
+    0 10px 22px -6px rgba(79, 70, 229, 0.42),
+    0 2px 4px rgba(79, 70, 229, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+.bento-pill-primary:hover {
+  filter: brightness(1.05);
+  box-shadow:
+    0 14px 26px -6px rgba(79, 70, 229, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.bento-pill-primary:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Custom scrollbar */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.3); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(150, 150, 150, 0.5); }
+
+html { scroll-behavior: smooth; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ==========================================================================
+   NATEE NEON SVG LOGO & 3D TUNNEL ENTRANCE ANIMATIONS (PURE CSS)
+   ========================================================================== */
+
+@keyframes natee-shape-spin {
+  0% { transform: rotate(0deg) scale(0.96); }
+  50% { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(0.96); }
+}
+
+@keyframes natee-stroke-draw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes natee-white-flow {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+/* Sequential Window Control Traffic Light Flash (Red -> Yellow -> Green) */
+@keyframes natee-dot-flash-red {
+  0%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+    box-shadow: 0 0 3px rgba(244, 63, 94, 0.4);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.28);
+    box-shadow: 0 0 14px #f43f5e, 0 0 24px rgba(244, 63, 94, 0.9);
+    filter: brightness(1.5);
+  }
+  32% {
+    opacity: 0.85;
+    transform: scale(1);
+    box-shadow: 0 0 3px rgba(244, 63, 94, 0.4);
+  }
+}
+
+@keyframes natee-dot-flash-yellow {
+  0%, 16%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+    box-shadow: 0 0 3px rgba(251, 191, 36, 0.4);
+  }
+  34% {
+    opacity: 1;
+    transform: scale(1.28);
+    box-shadow: 0 0 14px #fbbf24, 0 0 24px rgba(251, 191, 36, 0.9);
+    filter: brightness(1.5);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1);
+    box-shadow: 0 0 3px rgba(251, 191, 36, 0.4);
+  }
+}
+
+@keyframes natee-dot-flash-green {
+  0%, 34%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+    box-shadow: 0 0 3px rgba(16, 185, 129, 0.4);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.28);
+    box-shadow: 0 0 14px #10b981, 0 0 24px rgba(16, 185, 129, 0.9);
+    filter: brightness(1.5);
+  }
+  68% {
+    opacity: 0.85;
+    transform: scale(1);
+    box-shadow: 0 0 3px rgba(16, 185, 129, 0.4);
+  }
+}
+
+@keyframes natee-breathe-tilt {
+  0%, 100% {
+    transform: perspective(900px) rotateX(3deg) rotateY(-2.5deg) translateY(0px) scale(1);
+  }
+  50% {
+    transform: perspective(900px) rotateX(-2deg) rotateY(3deg) translateY(-4px) scale(1.025);
+  }
+}
+
+@keyframes natee-glitch-cyan {
+  0%, 91%, 96%, 100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  92% {
+    transform: translate(-4px, -1.5px) skewX(-6deg);
+    opacity: 0.9;
+  }
+  93.5% {
+    transform: translate(3px, 1px) skewX(5deg);
+    opacity: 0.75;
+  }
+  95% {
+    transform: translate(-2px, 0px);
+    opacity: 0.85;
+  }
+}
+
+@keyframes natee-glitch-pink {
+  0%, 91%, 96%, 100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  92% {
+    transform: translate(4px, 1.5px) skewX(6deg);
+    opacity: 0.9;
+  }
+  93.5% {
+    transform: translate(-3px, -1px) skewX(-5deg);
+    opacity: 0.75;
+  }
+  95% {
+    transform: translate(2px, 0px);
+    opacity: 0.85;
+  }
+}
+
+@keyframes natee-word-fade-blur {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px) scale(0.95);
+  }
+  12%, 82% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(-6px) scale(1.04);
+  }
+}
+
+@keyframes natee-tunnel-frame {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.92;
+  }
+  72% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes natee-rays-rotate {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes natee-center-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.18);
+    opacity: 0.92;
+  }
+}
+
+@keyframes natee-stars-twinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes natee-grid-move {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 0 64px, 64px 0;
+  }
+}
+
+.natee-letter-interactive {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease;
+  transform-origin: center bottom;
+  cursor: pointer;
+}
+
+.natee-letter-interactive:hover {
+  transform: translateY(-10px) rotate(-7deg) scale(1.12);
+  filter: drop-shadow(0 0 14px #ffffff) drop-shadow(0 0 28px #22e6ff);
+}
+
+.natee-letter-interactive:hover .natee-letter-main-stroke {
+  stroke: #ffffff !important;
+}
+
+.natee-letter-interactive:active {
+  transform: translateY(4px) rotate(2deg) scale(0.92, 0.84);
+  transition-duration: 0.08s;
+}
+
+.natee-tunnel-bg {
+  background-color: #05031a;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.natee-tunnel-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180vmax;
+  height: 180vmax;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(34, 230, 255, 0.09) 18deg,
+    transparent 38deg,
+    rgba(183, 139, 255, 0.1) 90deg,
+    transparent 115deg,
+    rgba(255, 63, 180, 0.09) 165deg,
+    transparent 195deg,
+    rgba(34, 230, 255, 0.08) 245deg,
+    transparent 275deg,
+    rgba(183, 139, 255, 0.1) 320deg,
+    transparent 360deg
+  );
+  animation: natee-rays-rotate 64s linear infinite;
+}
+
+.natee-tunnel-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 14% 22%, #ffffff 90%, transparent),
+    radial-gradient(2px 2px at 28% 68%, #22e6ff 90%, transparent),
+    radial-gradient(1.5px 1.5px at 42% 18%, #ff3fb4 90%, transparent),
+    radial-gradient(2px 2px at 64% 26%, #ffffff 90%, transparent),
+    radial-gradient(1.5px 1.5px at 78% 62%, #b78bff 90%, transparent),
+    radial-gradient(2px 2px at 86% 28%, #22e6ff 90%, transparent),
+    radial-gradient(1.5px 1.5px at 19% 82%, #b78bff 90%, transparent),
+    radial-gradient(1.5px 1.5px at 54% 84%, #ffffff 90%, transparent),
+    radial-gradient(2px 2px at 89% 79%, #ff3fb4 90%, transparent),
+    radial-gradient(1.2px 1.2px at 35% 44%, #ffffff 90%, transparent),
+    radial-gradient(1.5px 1.5px at 72% 46%, #22e6ff 90%, transparent);
+  animation: natee-stars-twinkle 4.2s ease-in-out infinite;
+}
+
+.natee-tunnel-center-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(68vw, 560px);
+  height: min(68vw, 560px);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(34, 230, 255, 0.34) 0%,
+    rgba(183, 139, 255, 0.26) 36%,
+    rgba(255, 63, 180, 0.16) 62%,
+    transparent 76%
+  );
+  filter: blur(22px);
+  animation: natee-center-pulse 4.5s ease-in-out infinite;
+}
+
+.natee-tunnel-grid {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -18%;
+  height: 58%;
+  background-image:
+    linear-gradient(to bottom, rgba(34, 230, 255, 0.26) 1px, transparent 1px),
+    linear-gradient(to right, rgba(183, 139, 255, 0.22) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(460px) rotateX(68deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 35%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 35%, #000 100%);
+  animation: natee-grid-move 3.2s linear infinite;
+}
+
+.natee-tunnel-rect {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 440px);
+  height: min(28vw, 270px);
+  border-radius: 28px;
+  animation: natee-tunnel-frame 9s linear infinite;
+}
+
+.natee-cartoon-strip-mask {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  transform: perspective(1200px) rotateX(3.5deg) rotateZ(-1deg);
+  transform-style: preserve-3d;
+}
+
+.natee-glass-capsule-btn {
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    0 8px 32px rgba(183, 139, 255, 0.42),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.55);
+  color: #e6fbff;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.natee-glass-capsule-btn:hover {
+  transform: translateY(-3px);
+  border-color: rgba(34, 230, 255, 0.85);
+  box-shadow:
+    0 0 26px rgba(34, 230, 255, 0.72),
+    0 12px 36px rgba(183, 139, 255, 0.48),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.8);
+}
+
+.natee-glass-capsule-btn:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* ============================================================================
+   Smooth 3D Hyperspace Warp-In Portal Effect (เอฟเฟกต์การวาร์ปเข้าสู่ระบบอย่างราบรื่น)
+   ============================================================================ */
+@keyframes natee-warp-ring-rush {
+  0% {
+    transform: translate(-50%, -50%) scale(0.24) rotate(0deg);
+    opacity: 0.95;
+    filter: brightness(1.15);
+  }
+  55% {
+    opacity: 1;
+    filter: brightness(1.85) drop-shadow(0 0 28px rgba(34, 230, 255, 0.95));
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(7.2) rotate(14deg);
+    opacity: 0;
+    filter: brightness(2.2);
+  }
+}
+
+@keyframes natee-warp-core-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.85;
+    filter: blur(22px) brightness(1);
+  }
+  65% {
+    transform: translate(-50%, -50%) scale(3.8);
+    opacity: 1;
+    filter: blur(16px) brightness(1.8);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(6.8);
+    opacity: 0;
+    filter: blur(32px) brightness(2.4);
+  }
+}
+
+@keyframes natee-warp-streaks-fly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.4) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes natee-warp-shockwave-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 1;
+    border-width: 6px;
+  }
+  70% {
+    opacity: 0.85;
+    border-width: 2px;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4.8);
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+@keyframes natee-warp-foreground-fly {
+  0% {
+    transform: perspective(1100px) translate3d(0, 0, 0) scale(1);
+    filter: blur(0px) brightness(1);
+    opacity: 1;
+  }
+  45% {
+    transform: perspective(1100px) translate3d(0, -6px, 95px) scale(1.12);
+    filter: blur(1.5px) brightness(1.28);
+    opacity: 0.92;
+  }
+  100% {
+    transform: perspective(1100px) translate3d(0, -14px, 320px) scale(1.46);
+    filter: blur(12px) brightness(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes natee-warp-veil-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  55% {
+    opacity: 0.88;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.natee-warp-streaks {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160vmax;
+  height: 160vmax;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      transparent 0deg 4.2deg,
+      rgba(34, 230, 255, 0.55) 4.5deg 4.9deg,
+      transparent 5.2deg 9.5deg,
+      rgba(183, 139, 255, 0.5) 9.8deg 10.2deg,
+      transparent 10.5deg 14.8deg,
+      rgba(255, 63, 180, 0.52) 15.1deg 15.5deg,
+      transparent 15.8deg 20deg
+    );
+  mask-image: radial-gradient(circle, transparent 4%, #000 24%, #000 68%, transparent 92%);
+  -webkit-mask-image: radial-gradient(circle, transparent 4%, #000 24%, #000 68%, transparent 92%);
+  mix-blend-mode: screen;
+}
+
+.natee-warp-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(44vw, 420px);
+  height: min(44vw, 420px);
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  border: 3px solid #22e6ff;
+  box-shadow:
+    0 0 38px rgba(34, 230, 255, 0.9),
+    0 0 76px rgba(183, 139, 255, 0.75),
+    inset 0 0 32px rgba(255, 63, 180, 0.7);
+}
+
+.natee-warp-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(34, 230, 255, 0.68) 26%,
+    rgba(183, 139, 255, 0.48) 54%,
+    rgba(5, 3, 26, 0.92) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Active Warp Choreography when isEntering is true */
+.natee-warp-active .natee-tunnel-rect {
+  animation: natee-warp-ring-rush 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+.natee-warp-active .natee-tunnel-rect:nth-of-type(5) {
+  animation-delay: 0s !important;
+}
+.natee-warp-active .natee-tunnel-rect:nth-of-type(6) {
+  animation-delay: 0.05s !important;
+}
+.natee-warp-active .natee-tunnel-rect:nth-of-type(7) {
+  animation-delay: 0.1s !important;
+}
+.natee-warp-active .natee-tunnel-rect:nth-of-type(8) {
+  animation-delay: 0.15s !important;
+}
+.natee-warp-active .natee-tunnel-rect:nth-of-type(9) {
+  animation-delay: 0.2s !important;
+}
+
+.natee-warp-active .natee-tunnel-center-glow {
+  animation: natee-warp-core-expand 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.natee-warp-active .natee-tunnel-rays {
+  animation-duration: 3.2s !important;
+  opacity: 1;
+}
+
+.natee-warp-active .natee-tunnel-grid {
+  animation-duration: 0.38s !important;
+  filter: drop-shadow(0 0 14px rgba(34, 230, 255, 0.85));
+}
+
+.natee-warp-active .natee-warp-streaks {
+  animation: natee-warp-streaks-fly 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.natee-warp-active .natee-warp-shockwave {
+  animation: natee-warp-shockwave-ring 0.76s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.natee-warp-active .natee-warp-foreground {
+  animation: natee-warp-foreground-fly 0.76s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, filter, opacity;
+}
+
+.natee-warp-active .natee-warp-veil {
+  animation: natee-warp-veil-bloom 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+

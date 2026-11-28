@@ -87,7 +87,7 @@ export const BackendGatewayModal: React.FC<BackendGatewayModalProps> = ({
     if (!backendGateway.hasGatewayToken()) {
       setTestResult({
         success: false,
-        message: 'กรุณาวางค่า Gateway Token ในช่อง Token ก่อนเชื่อมต่อ (เช็กว่าไม่มีช่องว่างหัว-ท้าย)',
+        message: 'Fail-Closed Security: กรุณาวางค่า CRD_GATEWAY_TOKEN ในช่อง Token ก่อนเชื่อมต่อ',
         latencyMs: 0,
       });
       return;
@@ -136,9 +136,9 @@ export const BackendGatewayModal: React.FC<BackendGatewayModalProps> = ({
 
   const handlePresetSimulator = () => {
     setConfig({
-      baseUrl: 'https://api.nexusledger.io/v1',
+      baseUrl: '',
       webhookEndpoint: '/webhooks/contract-dispatch',
-      apiKey: 'nk_live_920f83ba7c1e4d',
+      apiKey: 'SIMULATOR_LOCAL_MODE',
       isSimulationMode: true,
       status: 'simulated',
       latencyMs: 14,
@@ -155,205 +155,205 @@ export const BackendGatewayModal: React.FC<BackendGatewayModalProps> = ({
       ariaLabel="ตั้งค่า Google Apps Script Gateway"
       overlayClassName="p-4"
       panelClassName="max-w-2xl overflow-y-auto p-6 sm:p-8 space-y-6 block"
-      headerClassName="px-0 pt-0 pb-4 bg-transparent dark:bg-transparent border-blue-100 dark:border-slate-800"
-      closeButtonClassName="dark:hover:text-white hover:bg-blue-50 dark:hover:bg-slate-800"
+      headerClassName="px-0 pt-0 pb-4 bg-transparent border-border"
       titleArea={
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-blue-100 dark:bg-teal-500/15 border border-blue-200 dark:border-teal-500/30 flex items-center justify-center text-blue-600 dark:text-teal-400 shadow-inner shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
             <Server className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-[#14243A] dark:text-white">ตั้งค่า Google Apps Script Gateway</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">เชื่อมต่อปลายทางส่วนตัวเพื่ออัปเดต Manifest และส่งคำสั่งสู่ Drive (เก็บเฉพาะในเบราว์เซอร์)</p>
+            <h3 className="text-lg sm:text-xl font-bold font-display text-foreground">
+              ตั้งค่า Google Apps Script Gateway
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              เชื่อมต่อปลายทางส่วนตัวเพื่ออัปเดต Manifest และส่งคำสั่งสู่ Drive (เก็บเฉพาะในเบราว์เซอร์)
+            </p>
           </div>
         </div>
       }
     >
-
-        {/* Content Form */}
-        <div className="space-y-5">
-          {/* Simulation Toggle Banner */}
-          <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-slate-950/80 border border-blue-100 dark:border-slate-800 flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="text-sm font-bold text-[#14243A] dark:text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-teal-400" />
-                <span>โหมดจำลองออฟไลน์ (Offline Simulator)</span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                ปิดการส่ง HTTP จริงสู่ Google Apps Script และใช้ตัวจำลองสถานะภายในแทน
-              </p>
+      <div className="space-y-5">
+        {/* Simulation Toggle Banner */}
+        <div className="p-4 rounded-2xl bg-muted/50 border border-border flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-sm font-bold text-foreground flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span>โหมดจำลองออฟไลน์ (Offline Simulator)</span>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
-              <input
-                type="checkbox"
-                checked={config.isSimulationMode}
-                onChange={(e) => {
-                  const nextSim = e.target.checked;
-                  setConfig((prev) => ({
-                    ...prev,
-                    isSimulationMode: nextSim,
-                    apiKey: sanitizeGatewayToken(prev.apiKey, nextSim),
-                    baseUrl: !nextSim && prev.baseUrl.includes('nexusledger.io') ? '' : prev.baseUrl,
-                  }));
-                  setTestResult(null);
-                }}
-                className="sr-only peer"
-              />
-              <div className="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
-          </div>
-
-          {/* Quick Presets (Zero-Secret: No hardcoded GAS URL) */}
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-slate-500 font-medium">โหมดด่วน:</span>
-            <button
-              type="button"
-              onClick={handlePresetSimulator}
-              className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 hover:bg-blue-50 text-slate-600 dark:text-slate-300 transition cursor-pointer font-medium"
-            >
-              Internal Simulator
-            </button>
-          </div>
-
-          {/* Gateway URL (Stored exclusively in localStorage) */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-blue-600 dark:text-teal-400" />
-                <span>Gateway URL (Apps Script Endpoint ส่วนตัว)</span>
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                Local Browser Only (localStorage)
-              </span>
-            </label>
-            <div className="relative">
-              <input
-                type={showBaseUrl ? 'text' : 'password'}
-                value={config.baseUrl}
-                onChange={(e) => setConfig({ ...config, baseUrl: e.target.value.trim() })}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="วาง Gateway URL ของคุณ (เก็บเฉพาะใน localStorage เครื่องนี้)"
-                className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border border-blue-200 dark:border-slate-800 text-sm font-mono text-[#14243A] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-2xs transition-all pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowBaseUrl(!showBaseUrl)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                {showBaseUrl ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              ปลายทางบันทึกโฟลเดอร์ Drive: <code className="font-bold text-blue-800 dark:text-teal-300">AI_Project_Workspace</code> | ไฟล์: <code className="font-bold text-blue-800 dark:text-teal-300">00_Project_Manifest.json</code> (ไม่ฝัง URL ในโค้ดสาธารณะ)
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              ปิดการส่ง HTTP จริงสู่ Google Apps Script และใช้ตัวจำลองสถานะภายในแทน
             </p>
           </div>
-
-          {/* Secret / API Key */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5">
-                <Key className="w-4 h-4 text-blue-600 dark:text-teal-400" />
-                <span>Gateway Token (Apps Script Secret)</span>
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                Local Browser Only (localStorage)
-              </span>
-            </label>
-            <div className="relative">
-              <input
-                type={showApiKey ? 'text' : 'password'}
-                value={config.apiKey}
-                onChange={(e) => setConfig({ ...config, apiKey: e.target.value.trim() })}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="วางค่า Gateway Token ของคุณ (ตัดช่องว่างให้อัตโนมัติ)"
-                className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border border-blue-200 dark:border-slate-800 text-sm font-mono text-[#14243A] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-2xs transition-all pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowApiKey(!showApiKey)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              รหัสยืนยันสิทธิ์ <code className="font-mono font-bold text-blue-700 dark:text-teal-300">Gateway Token</code> ต้องตรงกับ Script Properties บน GAS และเก็บไว้เฉพาะใน <code className="font-mono">localStorage</code> ของเบราว์เซอร์เครื่องนี้เท่านั้น (Zero-Secret 100%)
-            </p>
-          </div>
-
-          {/* Test Result Message */}
-          {testResult && (
-            <div
-              className={`p-3.5 rounded-2xl border flex items-center gap-2 text-xs font-medium animate-fade-in ${
-                testResult.success
-                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                  : 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
-              }`}
-            >
-              {testResult.success ? (
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              )}
-              <div className="flex-1">
-                <span className="font-bold">{testResult.message}</span>
-                {testResult.latencyMs > 0 && (
-                  <span className="ml-2 font-mono">({testResult.latencyMs}ms)</span>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-blue-100 dark:border-slate-800">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <LiquidButton
-              size="sm"
-              onClick={handleTestConnection}
-              disabled={isBusy}
-              className="flex-1 sm:flex-none text-xs font-bold cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin text-blue-600' : 'text-blue-600'}`} />
-              <span>{isTesting ? 'กำลังทดสอบ...' : 'ทดสอบ Ping / Sync'}</span>
-            </LiquidButton>
-
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenLogsDrawer();
+          <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+            <input
+              type="checkbox"
+              checked={config.isSimulationMode}
+              onChange={(e) => {
+                const nextSim = e.target.checked;
+                setConfig((prev) => ({
+                  ...prev,
+                  isSimulationMode: nextSim,
+                  apiKey: sanitizeGatewayToken(prev.apiKey, nextSim),
+                }));
+                setTestResult(null);
               }}
-              className="text-xs text-blue-600 dark:text-teal-400 hover:underline font-semibold cursor-pointer px-2"
-            >
-              ดู Live Payloads
-            </button>
-          </div>
+              className="sr-only peer"
+            />
+            <div className="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600" />
+          </label>
+        </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+        {/* Quick Presets (Zero-Secret: No hardcoded GAS URL) */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-muted-foreground font-medium">โหมดด่วน:</span>
+          <button
+            type="button"
+            onClick={handlePresetSimulator}
+            className="bento-pill-btn h-8 px-3.5 text-xs font-semibold text-foreground cursor-pointer"
+          >
+            Internal Simulator
+          </button>
+        </div>
+
+        {/* Gateway URL (Stored exclusively in localStorage) */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-bold text-foreground flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5">
+              <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span>Gateway URL (Apps Script Endpoint ส่วนตัว)</span>
+            </span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+              Local Browser Only (localStorage)
+            </span>
+          </label>
+          <div className="relative">
+            <input
+              type={showBaseUrl ? 'text' : 'password'}
+              value={config.baseUrl}
+              onChange={(e) => setConfig({ ...config, baseUrl: e.target.value.trim() })}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="วาง Gateway URL ของคุณ (เก็บเฉพาะใน localStorage เครื่องนี้)"
+              className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all pr-10"
+            />
             <button
               type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-300 text-xs font-bold border border-blue-200 dark:border-slate-700 cursor-pointer transition shadow-2xs"
+              onClick={() => setShowBaseUrl(!showBaseUrl)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              ยกเลิก
+              {showBaseUrl ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
-
-            <LiquidButton
-              variant="glowing"
-              glow={true}
-              size="default"
-              disabled={isBusy}
-              onClick={handleSave}
-              className="text-xs font-bold shadow-md cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>{isSaving ? 'กำลังเชื่อมต่อ...' : 'บันทึกและเชื่อมต่อทันที'}</span>
-            </LiquidButton>
           </div>
+          <p className="text-[11px] text-muted-foreground">
+            ปลายทางบันทึกโฟลเดอร์ Drive: <code className="font-bold text-indigo-600 dark:text-indigo-400">AI_Project_Workspace</code> | ไฟล์: <code className="font-bold text-indigo-600 dark:text-indigo-400">00_Project_Manifest.json</code> (ไม่ฝัง URL ในโค้ดสาธารณะ)
+          </p>
         </div>
-      </ModalShell>
+
+        {/* Secret / CRD_GATEWAY_TOKEN */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-bold text-foreground flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5">
+              <Key className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span>Gateway Token (CRD_GATEWAY_TOKEN · Fail-Closed)</span>
+            </span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+              Local Browser Only (localStorage)
+            </span>
+          </label>
+          <div className="relative">
+            <input
+              type={showApiKey ? 'text' : 'password'}
+              value={config.apiKey}
+              onChange={(e) => setConfig({ ...config, apiKey: e.target.value.trim() })}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="วางค่า CRD_GATEWAY_TOKEN ของคุณ (ตัดช่องว่างให้อัตโนมัติ)"
+              className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/40 transition-all pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowApiKey(!showApiKey)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            รหัสยืนยันสิทธิ์ <code className="font-mono font-bold text-indigo-600 dark:text-indigo-400">CRD_GATEWAY_TOKEN</code> ต้องตรงกับ Script Properties บน GAS และเก็บไว้เฉพาะใน <code className="font-mono">localStorage</code> ของเบราว์เซอร์เครื่องนี้เท่านั้น (Zero-Secret 100%)
+          </p>
+        </div>
+
+        {/* Test Result Message */}
+        {testResult && (
+          <div
+            className={`p-3.5 rounded-2xl border flex items-center gap-2 text-xs font-medium ${
+              testResult.success
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+            }`}
+          >
+            {testResult.success ? (
+              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            )}
+            <div className="flex-1">
+              <span className="font-bold">{testResult.message}</span>
+              {testResult.latencyMs > 0 && (
+                <span className="ml-2 font-mono">({testResult.latencyMs}ms)</span>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Footer Actions */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <LiquidButton
+            size="sm"
+            onClick={handleTestConnection}
+            disabled={isBusy}
+            className="flex-1 sm:flex-none text-xs font-bold cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 ${isTesting ? 'animate-spin' : ''}`} />
+            <span>{isTesting ? 'กำลังทดสอบ...' : 'ทดสอบ Ping / Sync'}</span>
+          </LiquidButton>
+
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenLogsDrawer();
+            }}
+            className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer px-2"
+          >
+            ดู Live Payloads
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground cursor-pointer"
+          >
+            ยกเลิก
+          </button>
+
+          <LiquidButton
+            variant="glowing"
+            glow={true}
+            size="default"
+            disabled={isBusy}
+            onClick={handleSave}
+            className="text-xs font-bold cursor-pointer"
+          >
+            <Check className="w-4 h-4" />
+            <span>{isSaving ? 'กำลังเชื่อมต่อ...' : 'บันทึกและเชื่อมต่อทันที'}</span>
+          </LiquidButton>
+        </div>
+      </div>
+    </ModalShell>
   );
 };
