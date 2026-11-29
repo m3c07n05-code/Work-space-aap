@@ -35,7 +35,7 @@ interface ScopeBuilderCleanProps {
   onOpenLogsModal: () => void;
 }
 
-export const ScopeBuilderClean: React.FC<ScopeBuilderCleanProps> = ({ onOpenLogsModal: _onOpenLogsModal }) => {
+export const ScopeBuilderClean: React.FC<ScopeBuilderCleanProps> = ({ onOpenLogsModal }) => {
   const [scopes, setScopes] = useState<ScopeItem[]>(backendGateway.getScopes());
   const [code, setCode] = useState(`CRD-SCOPE-0${scopes.length + 1}`);
   const [title, setTitle] = useState('');
@@ -129,9 +129,18 @@ export const ScopeBuilderClean: React.FC<ScopeBuilderCleanProps> = ({ onOpenLogs
             พิมพ์ชื่อขอบเขตงานหรือเงื่อนไขที่ต้องการเพิ่ม ระบบจะยิงเข้า Google Apps Script และอัปเดต Manifest บน Google Drive ให้ทันที
           </p>
         </div>
-        <span className="px-3.5 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono text-xs font-bold border border-indigo-500/20 shrink-0">
-          {scopes.length} ขอบเขตงาน
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenLogsModal}
+            className="bento-pill-btn h-8 px-3 text-xs font-semibold text-foreground cursor-pointer"
+          >
+            ดู Payload Logs
+          </button>
+          <span className="px-3.5 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono text-xs font-bold border border-indigo-500/20">
+            {scopes.length} ขอบเขตงาน
+          </span>
+        </div>
       </div>
 
       {/* Preset Chips */}

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Award, Globe, Users, Heart } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, Globe, Users, Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const values = [
@@ -15,6 +15,14 @@ export default function About() {
     <div className="pt-24 pb-16">
       {/* Hero */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <div className="mb-4">
+          <Link
+            to="/"
+            className="text-xs font-semibold text-muted-foreground hover:text-primary inline-flex items-center gap-1.5"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> กลับหน้าหลัก CRD WEB
+          </Link>
+        </div>
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="font-display text-4xl md:text-6xl font-bold leading-tight">
@@ -24,11 +32,18 @@ export default function About() {
             <p className="text-muted-foreground text-lg mt-6 leading-relaxed max-w-lg">
               Nexora is more than a store — it's a curated experience. We handpick every product and process to ensure it meets our uncompromising standards of quality, design, and innovation.
             </p>
-            <Link to="/">
-              <Button className="mt-8 rounded-2xl h-14 px-8 text-base font-semibold gap-2 cursor-pointer">
-                Explore Our Collection <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
+            <div className="flex flex-wrap items-center gap-3 mt-8">
+              <Link to="/">
+                <Button className="rounded-2xl h-14 px-8 text-base font-semibold gap-2 cursor-pointer">
+                  เปิดศูนย์ปฏิบัติงาน WORK 1–9 <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link to="/work/1/plan">
+                <Button variant="outline" className="rounded-2xl h-14 px-6 text-base font-semibold gap-2 cursor-pointer">
+                  ดูแผนงาน Blueprint
+                </Button>
+              </Link>
+            </div>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}

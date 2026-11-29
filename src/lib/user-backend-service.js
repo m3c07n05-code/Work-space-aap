@@ -116,10 +116,12 @@ export function getUserBackendConfig() {
       ...parsed,
       webhookUrl:
         parsed.webhookUrl?.trim() ||
+        nexusParsed.baseUrl?.trim() ||
         nexusParsed.gasWebAppUrl?.trim() ||
         DEFAULT_CONFIG.webhookUrl,
       apiKey:
         parsed.apiKey?.trim() ||
+        nexusParsed.apiKey?.trim() ||
         nexusParsed.gatewayToken?.trim() ||
         DEFAULT_CONFIG.apiKey,
       workspaceId:
@@ -292,14 +294,19 @@ export function saveUserBackendConfig(newConfig) {
       const existingNexus = localStorage.getItem(STORAGE_KEY_NEXUS_GATEWAY);
       const parsedNexus = existingNexus ? JSON.parse(existingNexus) : {};
       const nextUrl = merged.webhookUrl?.trim() || merged.baseUrl?.trim() || '';
-      const nextToken = merged.apiKey?.trim() || parsedNexus.gatewayToken || '';
+      const nextToken =
+        merged.apiKey?.trim() || parsedNexus.apiKey || parsedNexus.gatewayToken || '';
       localStorage.setItem(
         STORAGE_KEY_NEXUS_GATEWAY,
         JSON.stringify({
           ...parsedNexus,
+          baseUrl: nextUrl,
+          apiKey: nextToken,
           gasWebAppUrl: nextUrl,
           gatewayToken: nextToken,
           driveFolderId: merged.workspaceId?.trim() || parsedNexus.driveFolderId || '',
+          isSimulationMode: false,
+          status: nextUrl && nextToken ? 'connected' : 'offline',
           isConnected: Boolean(nextUrl && nextToken),
         })
       );

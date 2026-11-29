@@ -266,22 +266,70 @@ export default function WorkProcessSection() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bento-card px-4 py-3">
+            <button
+              type="button"
+              onClick={() => {
+                setFilterPriority('All');
+                setSearchQuery('');
+                dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
+                  targetId: 'active-work-control-panel',
+                  source: 'work-stat-today',
+                });
+              }}
+              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-indigo-400/60 transition-colors"
+              title="ดูรายการงานทั้งหมดในแผงควบคุม"
+            >
               <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 block">งานวันนี้</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">18 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
-            <div className="bento-card px-4 py-3">
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFilterPriority('ด่วน');
+                setSearchQuery('');
+                dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
+                  targetId: 'active-work-control-panel',
+                  source: 'work-stat-urgent',
+                });
+              }}
+              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-rose-400/60 transition-colors"
+              title="กรองเฉพาะงานด่วน"
+            >
               <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 block">งานด่วน</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">4 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
-            <div className="bento-card px-4 py-3">
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                handleSelectWorkFromDashboard(2, '');
+                dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
+                  workId: 2,
+                  source: 'work-stat-backlog',
+                  scrollTarget: 'active-work-control-panel',
+                });
+              }}
+              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-amber-400/60 transition-colors"
+              title="เปิดแผงควบคุมงานค้างตรวจ (WORK 2)"
+            >
               <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 block">งานค้าง</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">7 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
-            <div className="bento-card px-4 py-3">
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                handleSelectWorkFromDashboard(3, '');
+                dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
+                  workId: 3,
+                  source: 'work-stat-followup',
+                  scrollTarget: 'active-work-control-panel',
+                });
+              }}
+              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-emerald-400/60 transition-colors"
+              title="เปิดแผงควบคุมงานติดตามระยะยาว (WORK 3)"
+            >
               <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block">งานติดตาม</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">5 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -383,6 +431,20 @@ export default function WorkProcessSection() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
+                    workId: selectedWorkId,
+                    source: 'work-control-panel',
+                  })
+                }
+                className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+                title={`เปิดหน้าต่างปฏิบัติงาน WORK ${selectedWorkId} เต็มรูปแบบ`}
+              >
+                <Eye className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span>หน้าต่างเลเยอร์ WORK {selectedWorkId}</span>
+              </button>
               <Link to={`/work/${selectedWorkId}/plan`}>
                 <button
                   type="button"
@@ -870,7 +932,18 @@ export default function WorkProcessSection() {
               <tbody className="divide-y divide-border">
                 {filteredRows.length > 0 ? (
                   filteredRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-muted/40 transition-colors">
+                    <tr
+                      key={row.id}
+                      onClick={() =>
+                        dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
+                          workId: selectedWorkId,
+                          docId: row.id,
+                          source: 'work-table-row',
+                        })
+                      }
+                      title={`คลิกเพื่อเปิดหน้าต่างปฏิบัติงาน WORK ${selectedWorkId} (${row.id})`}
+                      className="hover:bg-muted/40 transition-colors cursor-pointer"
+                    >
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-primary whitespace-nowrap">{row.id}</td>
                       <td className="px-4 py-3 font-medium text-foreground">{row.title}</td>
                       <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{row.requester}</td>

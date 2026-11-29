@@ -44,14 +44,7 @@ export default function SearchOverlay({ open, onClose }) {
   const handleSelectWork = (workId) => {
     onClose();
     if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-          workId,
-          source: 'search-overlay',
-          scrollTarget: 'active-work-control-panel',
-        });
-      }, 120);
+      navigate('/', { state: { selectWorkId: workId } });
     } else {
       dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
         workId,

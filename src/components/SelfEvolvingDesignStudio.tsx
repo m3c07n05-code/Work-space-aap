@@ -35,11 +35,13 @@ interface DesignResult {
 
 interface SelfEvolvingDesignStudioProps {
   onOpenLogsModal: () => void;
+  onOpenScopeBuilder?: () => void;
   onInjectDesignToApp?: (design: DesignResult) => void;
 }
 
 export const SelfEvolvingDesignStudio: React.FC<SelfEvolvingDesignStudioProps> = ({
-  onOpenLogsModal: _onOpenLogsModal,
+  onOpenLogsModal,
+  onOpenScopeBuilder,
   onInjectDesignToApp,
 }) => {
   const [prompt, setPrompt] = useState('');
@@ -474,6 +476,25 @@ export const SelfEvolvingDesignStudio: React.FC<SelfEvolvingDesignStudioProps> =
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onOpenLogsModal}
+              className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>ดู Payload Logs</span>
+            </button>
+
+            {pinnedToApp && onOpenScopeBuilder && (
+              <button
+                type="button"
+                onClick={onOpenScopeBuilder}
+                className="bento-pill-btn h-10 px-4 text-xs font-bold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>เปิดดูใน Scope Builder</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handlePinToApp}

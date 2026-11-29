@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Github, Download, Copy, Check, Terminal, FileCode, Sparkles, Folder } from 'lucide-react';
+import { Github, Download, Copy, Check, Terminal, FileCode, Sparkles, Folder, Cloud } from 'lucide-react';
+import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
 import { LiquidButton } from './ui/liquid-glass-button';
 import { ModalShell } from './ui/modal-shell';
 
@@ -122,13 +123,29 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
-              <div className="flex items-center gap-2 font-bold text-foreground">
-                <Folder className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>วิธีที่ 2: สำรองแยก 16 โฟลเดอร์ขึ้น Google Drive โดยตรง</span>
+            <div className="p-4 rounded-2xl bg-card border border-border space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2 font-bold text-foreground">
+                  <Folder className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <span>วิธีที่ 2: สำรองแยก 16 โฟลเดอร์ขึ้น Google Drive โดยตรง</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_DRIVE_BACKUP, {
+                      source: 'export-code-modal',
+                      modalOptions: { mode: 'full' },
+                    });
+                  }}
+                  className="bento-pill-primary h-8 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Cloud className="w-3.5 h-3.5" />
+                  <span>สำรอง 16 โฟลเดอร์ขึ้น Drive ทันที</span>
+                </button>
               </div>
               <p className="text-muted-foreground">
-                คุณสามารถกดปุ่ม <strong>สำรอง 16 โฟลเดอร์</strong> บนหน้าหลักหรือ Footer เพื่อส่งออกไฟล์โปรเจกต์และข้อมูลจำลองแยกตามหมวดหมู่ขึ้น Google Drive โดยไม่บีบอัด ZIP
+                คุณสามารถกดปุ่ม <strong>สำรอง 16 โฟลเดอร์ขึ้น Drive ทันที</strong> เพื่อส่งออกไฟล์โปรเจกต์และข้อมูลจำลองแยกตามหมวดหมู่ขึ้น Google Drive โดยไม่บีบอัด ZIP
               </p>
             </div>
           </div>

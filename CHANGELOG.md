@@ -3,6 +3,28 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-29 20:57:00 Asia/Bangkok] — Audit & Connect All Wireable Buttons Across Front Office and Back Office (Preserving Original Bento Template)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้ (`/goal`)**: ตรวจสอบครั้งล่าสุดแล้วปรับ อย่าปรับหรือดึงให้มันหลุดตัวแบบเยอะ จัดและตรวจสอบปุ่ม ปุ่มไหนเชื่อมได้เชื่อม
+- **Requirement ID**: `REQ-AUDIT-WIRE-ALL-BUTTONS-GENTLE-TEMPLATE-20261129`
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/services/backendGateway.ts` & `src/lib/user-backend-service.js` & `src/components/crd/UserBackendConfigModal.jsx`: แยกคีย์ localStorage บางส่วน → ซิงก์ `baseUrl`/`webhookUrl` และ `apiKey` (`CRD_GATEWAY_TOKEN`) สองทางอัตโนมัติพร้อมยิงอีเวนต์ `crd:backend-config-updated`
+- `src/components/BackOfficeAdminHub.tsx`: `<GasCodeSection />` ไม่ได้ส่ง `onOpenGasModal` → ส่ง `onOpenGasModal={() => setIsGasModalOpen(true)}` และส่ง `onOpenScopeBuilder={() => selectActiveView('scope-builder')}` ให้ `AICommandDispatcher` และ `SelfEvolvingDesignStudio`
+- `src/components/ScopeBuilderClean.tsx`, `src/components/StopGatesAuditClean.tsx`, `src/components/SelfEvolvingDesignStudio.tsx`, `src/components/AICommandDispatcher.tsx`: prop `onOpenLogsModal` ยังไม่ได้ผูกปุ่มในบางมุมมอง → ผูกปุ่ม `ดู Payload Logs` และปุ่ม `เปิดดูใน Scope Builder →`
+- `src/components/ExportCodeModal.tsx`: ข้อความแนะนำสำรอง 16 โฟลเดอร์ → เพิ่มปุ่ม `สำรอง 16 โฟลเดอร์ขึ้น Drive ทันที` เรียก `OPEN_DRIVE_BACKUP`
+- `src/pages/Home.jsx`, `src/components/search/SearchOverlay.jsx`, `src/pages/BackendControlPage.tsx`: `setTimeout(..., 120)` หลัง `navigate('/')` → ใช้ route state `{ selectWorkId, openWorkWindowId, scrollTo }` จัดการใน `Home.jsx` หลัง mount
+- `src/components/home/HeroCarousel.jsx`: `activeIndex` แยกจาก `activeWorkId` → ซิงก์กับ `activeWorkId` ใน `useWorkStore()`
+- `src/components/crd/WorkProcessSection.jsx`: การ์ดสถิติ 4 ใบ (`งานวันนี้`, `งานด่วน`, `งานค้าง`, `งานติดตาม`) เป็น `div` → เปลี่ยนเป็นปุ่มคลิกกรอง/สลับไปยังขั้นตอนงาน, เพิ่มปุ่ม `หน้าต่างเลเยอร์ WORK` ในแถบควบคุม และคลิกแถวตารางเพื่อเปิดหน้าต่างเลเยอร์ได้ทันที
+- `src/components/crd/CrdLiveOperationsPanel.tsx`: เพิ่มปุ่ม `เปิด WORK {1,2,4,6}` คู่กับปุ่มรันคำสั่ง POST ในแต่ละการ์ด
+- `src/pages/SiteMap.jsx` & `src/pages/About.jsx`: เพิ่มลิงก์ `← กลับหน้าหลัก CRD WEB` ด้านบนและเชื่อมปุ่ม `เปิดศูนย์ปฏิบัติงาน WORK 1–9` / `ดูแผนงาน Blueprint`
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`): 0 errors · `npm run build`: passed (0 errors)
+
+---
+
 ## [2026-11-29 02:25:00 Asia/Bangkok] — Clean Up UI Bugs (Intro Sparkle → AI Copilot, NateeLogo Mobile, Drawer Dedupe, Route-State Scroll)
 
 ### ข้อกำหนดที่เกี่ยวข้อง

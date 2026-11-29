@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
-import { Mail, Copy, Check, ArrowRight } from 'lucide-react';
+import { Mail, Copy, Check, ArrowRight, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const pages = [
   { path: "/", name: "ศูนย์กลางปฏิบัติงาน CRD WEB", desc: "แบนเนอร์ WORK 1–9, แดชบอร์ดภาพรวมสหกรณ์, การ์ดงาน WORK 1–9, พื้นที่ควบคุมงาน 13 คอลัมน์ และ Gemini AI" },
-  { path: "/backend", name: "โหมดหลังบ้าน (Backend Control Center)", desc: "ศูนย์ควบคุมระบบหลังบ้านเฉพาะทาง: Unified Gateway Control Bar, Live Script Runner Studio และ AI Auto-Pipeline" },
+  { path: "/backend", name: "โหมดหลังบ้าน (Backend Control Center)", desc: "ศูนย์ควบคุมระบบหลังบ้านเฉพาะทาง: Unified Back Office Hub 4 หมวดหมู่, Gateway Control Bar, Live Script Runner Studio และ AI Auto-Pipeline" },
   { path: "/work/1/plan", name: "แผนงาน WORK 1–9", desc: "รายละเอียดขั้นตอน กฎเหล็ก Stop Gates และพิมพ์เขียวปฏิบัติงานแต่ละขั้นตอน" },
   { path: "/about", name: "เกี่ยวกับระบบ CRD WEB", desc: "ข้อมูลระบบ NATEE CRD WEB หลักการ Zero-PII 100% และมาตรฐานงานสารบรรณ" },
   { path: "/site-map", name: "โครงสร้างเว็บ", desc: "หน้านี้ — แผนผังหน้าเว็บทั้งหมดของระบบ CRD WEB" },
@@ -18,7 +18,7 @@ const buildText = () =>
     "",
     ...pages.map((p) => `- ${p.name} (${p.path}) : ${p.desc}`),
     "",
-    "ส่วนประกอบหลัก: 3D Intro Portal, แถบเมนู Liquid Glass + ปุ่มโหมดหลังบ้าน, Hero Carousel (WORK 1–9), แดชบอร์ดสหกรณ์, การ์ดงาน WORK 1–9, โหมดหลังบ้าน (/backend)",
+    "ส่วนประกอบหลัก: 3D Intro Portal, แถบเมนู Single-Layer Bento + ปุ่มโหมดหลังบ้าน, Hero Carousel (WORK 1–9), แดชบอร์ดสหกรณ์, การ์ดงาน WORK 1–9, โหมดหลังบ้าน 4 หมวดหมู่ (/backend)",
   ].join("\n");
 
 export default function SiteMap() {
@@ -36,6 +36,14 @@ export default function SiteMap() {
     <div className="pt-24 pb-16">
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="mb-3">
+            <Link
+              to="/"
+              className="text-xs font-semibold text-muted-foreground hover:text-primary inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> กลับหน้าหลัก CRD WEB
+            </Link>
+          </div>
           <p className="text-primary font-semibold text-sm tracking-wide uppercase">Site Map</p>
           <h1 className="font-display text-4xl md:text-5xl font-bold mt-2">โครงสร้างระบบ CRD WEB</h1>
           <p className="text-muted-foreground text-lg mt-4 max-w-2xl leading-relaxed">

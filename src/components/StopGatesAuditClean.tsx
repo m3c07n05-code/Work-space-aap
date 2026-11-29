@@ -7,7 +7,7 @@ interface StopGatesAuditCleanProps {
   onOpenLogsModal: () => void;
 }
 
-export const StopGatesAuditClean: React.FC<StopGatesAuditCleanProps> = ({ onOpenLogsModal: _onOpenLogsModal }) => {
+export const StopGatesAuditClean: React.FC<StopGatesAuditCleanProps> = ({ onOpenLogsModal }) => {
   const [isScanningAll, setIsScanningAll] = useState(false);
   const [activeTestIndex, setActiveTestIndex] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -94,32 +94,50 @@ export const StopGatesAuditClean: React.FC<StopGatesAuditCleanProps> = ({ onOpen
           </p>
         </div>
 
-        <LiquidButton
-          size="default"
-          variant="glowing"
-          glow={true}
-          onClick={handleRunAllGates}
-          disabled={isScanningAll}
-          className="text-xs font-bold cursor-pointer"
-        >
-          {isScanningAll ? (
-            <>
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              <span>กำลังตรวจสอบ...</span>
-            </>
-          ) : (
-            <>
-              <Zap className="w-4 h-4" />
-              <span>ตรวจสอบครบ 16 ด่าน</span>
-            </>
-          )}
-        </LiquidButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenLogsModal}
+            className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground cursor-pointer"
+          >
+            ดู Payload Logs
+          </button>
+          <LiquidButton
+            size="default"
+            variant="glowing"
+            glow={true}
+            onClick={handleRunAllGates}
+            disabled={isScanningAll}
+            className="text-xs font-bold cursor-pointer"
+          >
+            {isScanningAll ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                <span>กำลังตรวจสอบ...</span>
+              </>
+            ) : (
+              <>
+                <Zap className="w-4 h-4" />
+                <span>ตรวจสอบครบ 16 ด่าน</span>
+              </>
+            )}
+          </LiquidButton>
+        </div>
       </div>
 
       {feedback && (
-        <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{feedback}</span>
+        <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{feedback}</span>
+          </span>
+          <button
+            type="button"
+            onClick={onOpenLogsModal}
+            className="underline font-bold shrink-0 cursor-pointer"
+          >
+            ดู Log
+          </button>
         </div>
       )}
 

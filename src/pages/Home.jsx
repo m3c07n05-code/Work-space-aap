@@ -10,23 +10,50 @@ export default function Home() {
   const location = useLocation();
   const navigate = useNavigate();
   const scrollTo = location.state?.scrollTo;
+  const selectWorkId = location.state?.selectWorkId;
+  const openWorkWindowId = location.state?.openWorkWindowId;
 
-  // Consume route state `{ scrollTo }` set by Navbar / child pages after Home has mounted,
-  // then clear it so a later refresh or back-navigation does not re-scroll unexpectedly.
+  // Consume route state (`{ scrollTo, selectWorkId, openWorkWindowId }`) set by Navbar / Search / child pages
+  // after Home has mounted, then clear it so a later refresh does not re-trigger unexpectedly.
   useEffect(() => {
-    if (!scrollTo) return undefined;
+    if (!scrollTo && typeof selectWorkId !== 'number' && typeof openWorkWindowId !== 'number') {
+      return undefined;
+    }
     const frameId = requestAnimationFrame(() => {
-      dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
-        targetId: scrollTo,
-        source: 'home-route-state',
-      });
+      if (typeof selectWorkId === 'number') {
+        dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
+          workId: selectWorkId,
+          source: 'home-route-state',
+          scrollTarget: 'active-work-control-panel',
+        });
+      }
+      if (typeof openWorkWindowId === 'number') {
+        dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
+          workId: openWorkWindowId,
+          source: 'home-route-state',
+        });
+      }
+      if (scrollTo) {
+        dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
+          targetId: scrollTo,
+          source: 'home-route-state',
+        });
+      }
       navigate(`${location.pathname}${location.search}${location.hash}`, {
         replace: true,
         state: null,
       });
     });
     return () => cancelAnimationFrame(frameId);
-  }, [scrollTo, location.pathname, location.search, location.hash, navigate]);
+  }, [
+    scrollTo,
+    selectWorkId,
+    openWorkWindowId,
+    location.pathname,
+    location.search,
+    location.hash,
+    navigate,
+  ]);
 
   return (
     <div className="bg-background min-h-screen">

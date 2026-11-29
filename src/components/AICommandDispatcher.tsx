@@ -14,9 +14,13 @@ interface AIResult {
 
 interface AICommandDispatcherProps {
   onOpenLogsModal: () => void;
+  onOpenScopeBuilder?: () => void;
 }
 
-export const AICommandDispatcher: React.FC<AICommandDispatcherProps> = ({ onOpenLogsModal }) => {
+export const AICommandDispatcher: React.FC<AICommandDispatcherProps> = ({
+  onOpenLogsModal,
+  onOpenScopeBuilder,
+}) => {
   const [prompt, setPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [aiResult, setAiResult] = useState<AIResult | null>(null);
@@ -322,6 +326,16 @@ export const AICommandDispatcher: React.FC<AICommandDispatcherProps> = ({ onOpen
           )}
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+            {onOpenScopeBuilder && (addedToScope || savedToDrive) && (
+              <button
+                type="button"
+                onClick={onOpenScopeBuilder}
+                className="bento-pill-btn h-10 px-4 text-xs font-bold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>เปิดดูใน Scope Builder →</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleAddDirectlyToApp}

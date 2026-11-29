@@ -18,7 +18,7 @@ import {
 import { toast } from '@/components/ui/toaster';
 import { getUserBackendConfig, sanitizeZeroPiiPayload } from '@/lib/user-backend-service';
 import { backendGateway } from '@/services/backendGateway';
-import { dispatchCrdJob } from '@/lib/crd-job-dispatcher';
+import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
 
 export const CRD_LIVE_OPS_GAS_URL = '';
 
@@ -410,19 +410,35 @@ export default function CrdLiveOperationsPanel({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleRunOperation(item)}
-                  className="bento-pill-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
-                >
-                  {isLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Play className="h-3.5 w-3.5" />
-                  )}
-                  <span>รันคำสั่ง {item.payload.workstream as string}</span>
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
+                        workId: item.workId,
+                        source: 'crd-live-operations-panel',
+                      })
+                    }
+                    className="bento-pill-btn h-9 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1 cursor-pointer"
+                    title={`เปิดหน้าต่างปฏิบัติงาน WORK ${item.workId}`}
+                  >
+                    <span>เปิด WORK {item.workId}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => handleRunOperation(item)}
+                    className="bento-pill-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
+                  >
+                    {isLoading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Play className="h-3.5 w-3.5" />
+                    )}
+                    <span>รันคำสั่ง {item.payload.workstream as string}</span>
+                  </button>
+                </div>
               </div>
             </div>
           );

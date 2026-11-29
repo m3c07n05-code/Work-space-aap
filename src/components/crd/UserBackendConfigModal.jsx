@@ -167,21 +167,21 @@ export default function UserBackendConfigModal({ isOpen, onClose }) {
             </p>
           </div>
 
-          {/* API Key / Bearer Token */}
+          {/* CRD_GATEWAY_TOKEN / API Key */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <Key className="h-3.5 w-3.5 text-amber-500" />
-              API Key / Bearer Token (ถ้ามี):
+              CRD_GATEWAY_TOKEN / API Key (Fail-Closed Security):
             </label>
             <Input
               type="password"
-              placeholder="Bearer secret_token_xyz หรือ API Key ส่วนตัว"
+              placeholder="ระบุ CRD_GATEWAY_TOKEN ที่ตรงกับ Script Property บน GAS"
               value={config.apiKey}
               onChange={(e) => setConfig({ ...config, apiKey: e.target.value })}
               className="h-11 rounded-xl text-xs font-mono"
             />
             <p className="text-[11px] text-muted-foreground">
-              จะถูกแนบใน Header <code className="font-mono">Authorization: Bearer &lt;TOKEN&gt;</code> เมื่อส่งคำขอแบบ REST
+              แนบใน Payload <code className="font-mono">token</code> (สำหรับ GAS <code className="font-mono">CRD_GATEWAY_TOKEN</code>) และ Header <code className="font-mono">Authorization: Bearer &lt;TOKEN&gt;</code>
             </p>
           </div>
 

@@ -84,27 +84,14 @@ export default function BackendControlPage() {
 
   const handleReturnToWork = (workId?: number) => {
     if (typeof workId === 'number') {
-      navigate('/');
-      setTimeout(() => {
-        dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-          workId,
-          source: 'backend-control-page',
-          scrollTarget: 'active-work-control-panel',
-        });
-      }, 120);
+      navigate('/', { state: { selectWorkId: workId } });
       return;
     }
     navigate('/', { state: { scrollTo: 'crd-work-section' } });
   };
 
   const handleNavigateWorkFromPipeline = (workId: number) => {
-    navigate('/');
-    setTimeout(() => {
-      dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
-        workId,
-        source: 'backend-ai-pipeline',
-      });
-    }, 120);
+    navigate('/', { state: { openWorkWindowId: workId } });
   };
 
   const filterTabs: Array<{

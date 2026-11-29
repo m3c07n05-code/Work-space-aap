@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -7,17 +7,27 @@ import {
   Blocks,
   Layers,
 } from 'lucide-react';
-import { WORK_CONFIGS } from '@/lib/crd-work-store';
+import { WORK_CONFIGS, useWorkStore } from '@/lib/crd-work-store';
 import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function HeroCarousel({ workSlides = WORK_CONFIGS }) {
+  const { activeWorkId } = useWorkStore();
   const slides = useMemo(() => {
     const list = Array.isArray(workSlides) && workSlides.length > 0 ? workSlides : WORK_CONFIGS;
     return list.slice(0, 9);
   }, [workSlides]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (!activeWorkId || !slides.length) return;
+    const matchedIdx = slides.findIndex((s) => s.id === activeWorkId);
+    if (matchedIdx >= 0 && matchedIdx !== activeIndex) {
+      setActiveIndex(matchedIdx);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeWorkId, slides]);
 
   if (!slides.length) return null;
 

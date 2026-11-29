@@ -528,6 +528,7 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
                       refreshGatewayState();
                       setIsLogsModalOpen(true);
                     }}
+                    onOpenScopeBuilder={() => selectActiveView('scope-builder')}
                   />
                   <div className="border-t border-border pt-6">
                     <SelfEvolvingDesignStudio
@@ -535,6 +536,7 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
                         refreshGatewayState();
                         setIsLogsModalOpen(true);
                       }}
+                      onOpenScopeBuilder={() => selectActiveView('scope-builder')}
                     />
                   </div>
                 </div>
@@ -560,7 +562,9 @@ export const BackOfficeAdminHub: React.FC<BackOfficeAdminHubProps> = ({
 
               {activeView === '3d-view' && <CrdArchitecture3DView />}
 
-              {activeView === 'gascode' && <GasCodeSection />}
+              {activeView === 'gascode' && (
+                <GasCodeSection onOpenGasModal={() => setIsGasModalOpen(true)} />
+              )}
             </div>
           )}
         </div>

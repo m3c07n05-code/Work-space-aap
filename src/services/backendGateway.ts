@@ -118,19 +118,36 @@ class BackendGatewayService {
     this.config = this.loadConfig();
     this.logs = this.loadLogs();
     this.scopes = this.loadScopes();
+
+    if (typeof window !== 'undefined') {
+      const handleExternalConfigSync = () => {
+        this.config = this.loadConfig();
+        this.notifyConfig();
+      };
+      window.addEventListener('storage', handleExternalConfigSync);
+      window.addEventListener('crd:backend-config-updated', handleExternalConfigSync);
+    }
   }
 
   private loadConfig(): GatewayConfig {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<GatewayConfig>;
+        const parsed = JSON.parse(saved) as Partial<GatewayConfig> & {
+          gasWebAppUrl?: string;
+          gatewayToken?: string;
+        };
         const isSim = Boolean(parsed.isSimulationMode);
-        const cleanBaseUrl = String(parsed.baseUrl || '').trim();
-        const cleanApiKey = sanitizeGatewayToken(parsed.apiKey, isSim);
+        const cleanBaseUrl = String(parsed.baseUrl || parsed.gasWebAppUrl || '').trim();
+        const cleanApiKey = sanitizeGatewayToken(
+          parsed.apiKey || parsed.gatewayToken,
+          isSim
+        );
         const initialStatus: GatewayConfig['status'] = isSim
           ? 'simulated'
-          : parsed.status === 'connected' && cleanBaseUrl && cleanApiKey
+          : (parsed.status === 'connected' || Boolean(cleanBaseUrl && cleanApiKey)) &&
+              cleanBaseUrl &&
+              cleanApiKey
             ? 'connected'
             : 'offline';
         return {
@@ -357,6 +374,9 @@ class BackendGatewayService {
             apiKey: nextApiKey,
           })
         );
+      }
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('crd:backend-config-updated'));
       }
     } catch {
       // ignore
