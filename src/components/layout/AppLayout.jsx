@@ -11,15 +11,15 @@ import { useDriveModal } from '@/lib/drive-store';
 import { useBackendModal } from '@/lib/backend-store';
 import { useWorkStore } from '@/lib/crd-work-store';
 
-export default function AppLayout() {
+export default function AppLayout({ onLogout }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const { isOpen: driveOpen, close: closeDrive } = useDriveModal();
   const { isOpen: backendOpen, close: closeBackend } = useBackendModal();
   const { activeWorkId } = useWorkStore();
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar onSearchOpen={() => setSearchOpen(true)} />
+    <div className="min-h-[100dvh] flex flex-col crd-canvas-frost text-foreground">
+      <Navbar onSearchOpen={() => setSearchOpen(true)} onLogout={onLogout} />
       <main className="flex-1">
         <Outlet />
       </main>

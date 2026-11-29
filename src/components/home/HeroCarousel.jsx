@@ -37,7 +37,7 @@ export default function HeroCarousel({ workSlides = WORK_CONFIGS }) {
   return (
     <section
       id="crd-top-hero"
-      className="relative pt-24 md:pt-28 pb-8 md:pb-10 bg-background"
+      className="relative pt-24 md:pt-28 pb-8 md:pb-10"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Minimal 3D Bento Hero Grid */}

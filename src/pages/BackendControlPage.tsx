@@ -110,7 +110,7 @@ export default function BackendControlPage() {
   return (
     <section
       id="crd-backend-control-page"
-      className="min-h-screen bg-background pt-24 sm:pt-28 pb-20"
+      className="min-h-[100dvh] crd-canvas-frost pt-24 sm:pt-28 pb-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Clean SaaS Breadcrumb & Backend Control Center Header */}

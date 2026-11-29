@@ -12,17 +12,20 @@ import {
   ServerCog,
   Compass,
   Briefcase,
+  LogOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { closeWorkWindow } from '@/lib/crd-work-store';
 import { enterMainApp, reopenIntroPortal } from '@/lib/intro-store';
 import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
+import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
+import { useThemeTone } from '@/lib/use-theme-tone';
 import NateeLogo from '@/components/common/NateeLogo';
 import { FRONT_OFFICE_NAV_ITEMS } from '@/lib/navigation-registry';
 
-export default function Navbar({ onSearchOpen }) {
+export default function Navbar({ onSearchOpen, onLogout }) {
+  const { tone, isDark, setDarkTheme } = useThemeTone();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -200,9 +203,29 @@ export default function Navbar({ onSearchOpen }) {
                     <Search className="h-4 w-4" />
                   </Button>
 
-                  <div className="shrink-0">
-                    <AnimatedThemeToggler className="bg-transparent hover:bg-muted/80 border-0 shadow-none" />
+                  <div className="shrink-0 flex items-center px-1">
+                    <LiquidToggle
+                      size={24}
+                      tone={tone}
+                      checked={isDark}
+                      onCheckedChange={(checked) => setDarkTheme(checked)}
+                      icons={{ off: NimbusToggleIcons.sun, on: NimbusToggleIcons.moon }}
+                      label="สลับโหมดสว่างและมืด"
+                    />
                   </div>
+
+                  {onLogout && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="rounded-full h-9 w-9 cursor-pointer shrink-0 hover:bg-rose-500/10 text-muted-foreground hover:text-rose-600"
+                      onClick={onLogout}
+                      title="ล็อกหน้าจอ / สลับ Gateway Token"
+                      aria-label="ออกจากเซสชันโทเคน"
+                    >
+                      <LogOut className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
 
@@ -320,6 +343,20 @@ export default function Navbar({ onSearchOpen }) {
                 >
                   เกี่ยวกับระบบ CRD WEB
                 </Link>
+
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onLogout();
+                    }}
+                    className="bento-pill-btn w-full min-h-[48px] px-4 text-sm font-semibold text-rose-600 dark:text-rose-400 inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>ล็อกหน้าจอ / สลับ Gateway Token</span>
+                  </button>
+                )}
               </div>
             </nav>
           </motion.div>

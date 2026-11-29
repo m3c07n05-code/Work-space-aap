@@ -1,10 +1,11 @@
 import 'dotenv/config';
+import crypto from 'crypto';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -95,25 +96,320 @@ function collectProjectFiles(dir: string, base = ''): Array<{ path: string; cont
   return results;
 }
 
-// WORK 4 Offline/Live Print Queue State
-let work4Mode: 'OFFLINE_MOCK' | 'CMS2_LIVE' = 'OFFLINE_MOCK';
-const idempotencyStore = new Map<string, { timestamp: number; response: any }>();
+interface StoredGatewaySession {
+  id: string;
+  token: string;
+  endpointUrl: string;
+  endpointHost: string;
+  syncedAt: string;
+  eventId: string;
+  verifiedAt: string;
+  expiresAt: number;
+}
 
-const WORK4_STANDARD_CATEGORIES = [
-  { code: 'C01', rpt_prefix: 'CLT-003-02', name: 'ผู้กู้ 2 งวด', form_type: 'ก.2/ค.2 + EMS A6', status: 'FOUND', record_count: 12, pdf_pages: 12, mock_preview_url: 'mock://a6-preview/C01' },
-  { code: 'C02', rpt_prefix: 'CLT-004-02', name: 'ผู้กู้ร่วม 2 งวด', form_type: 'ก.2/ค.2 + EMS A6', status: 'FOUND', record_count: 5, pdf_pages: 5, mock_preview_url: 'mock://a6-preview/C02' },
-  { code: 'C03', rpt_prefix: 'CLT-004-02', name: 'ผู้ค้ำ 2 งวด', form_type: 'ก.2/ค.2 + EMS A6', status: 'SKIPPED_EMPTY', record_count: 0, pdf_pages: 0, mock_preview_url: null },
-  { code: 'C04', rpt_prefix: 'CLT-005-02', name: 'ผู้กู้ 4 งวด', form_type: 'ก.2/ค.2 + EMS A6', status: 'FOUND', record_count: 8, pdf_pages: 8, mock_preview_url: 'mock://a6-preview/C04' },
-  { code: 'C05', rpt_prefix: 'CLT-006-02', name: 'ผู้กู้ร่วม 4 งวด', form_type: 'ก.2/ค.2 + EMS A6', status: 'SKIPPED_EMPTY', record_count: 0, pdf_pages: 0, mock_preview_url: null },
-  { code: 'C06', rpt_prefix: 'CLT-006-02', name: 'ผู้ค้ำ 4 งวด', form_type: 'ก.2/ค.2 + EMS A6', status: 'FOUND', record_count: 3, pdf_pages: 3, mock_preview_url: 'mock://a6-preview/C06' },
-  { code: 'C07', rpt_prefix: 'CLT-007-02', name: 'ผู้กู้ 5 งวด', form_type: 'ใบฟ้า EMS A6', status: 'FOUND', record_count: 15, pdf_pages: 15, mock_preview_url: 'mock://a6-preview/C07' },
-  { code: 'C08', rpt_prefix: 'CLT-008-02', name: 'ผู้กู้ร่วม 5 งวด', form_type: 'ใบฟ้า EMS A6', status: 'FOUND', record_count: 4, pdf_pages: 4, mock_preview_url: 'mock://a6-preview/C08' },
-  { code: 'C09', rpt_prefix: 'CLT-008-02', name: 'ผู้ค้ำ 5 งวด', form_type: 'ใบฟ้า EMS A6', status: 'ERROR', record_count: 0, pdf_pages: 0, error_code: 'MOCK_TEST_READ_ERROR', mock_preview_url: null },
-];
+const GATEWAY_COOKIE_NAME = 'crd_gw_sid';
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const gatewaySessions = new Map<string, StoredGatewaySession>();
+
+function parseCookies(cookieHeader: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      const key = part.slice(0, idx).trim();
+      const val = decodeURIComponent(part.slice(idx + 1).trim());
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+function isSafeGatewayHttpsUrl(rawUrl: string): { valid: boolean; normalized: string; host: string; error?: string } {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) {
+    return { valid: false, normalized: '', host: '', error: 'กรุณาระบุ Google Apps Script URL (/exec)' };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') {
+      return { valid: false, normalized: '', host: '', error: 'Gateway URL ต้องเป็น HTTPS เท่านั้น' };
+    }
+    const host = parsed.hostname.toLowerCase();
+    // SSRF Guard: block loopback, metadata, private IP ranges, and non-FQDN hosts
+    const blockedHostPattern =
+      /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|\[?::1\]?|172\.(1[6-9]|2\d|3[01])\.)/i;
+    if (!host.includes('.') || blockedHostPattern.test(host) || host.endsWith('.local') || host.endsWith('.internal')) {
+      return { valid: false, normalized: '', host: '', error: 'ไม่อนุญาตให้เชื่อมต่อไปยังโฮสต์ภายในระบบ' };
+    }
+    return { valid: true, normalized: parsed.toString(), host: parsed.host };
+  } catch {
+    return { valid: false, normalized: '', host: '', error: 'รูปแบบ URL ไม่ถูกต้อง' };
+  }
+}
+
+function buildSessionCookieHeader(req: express.Request, sessionId: string, maxAgeSeconds: number): string {
+  const isHttps =
+    req.secure ||
+    String(req.headers['x-forwarded-proto'] || '').toLowerCase().includes('https');
+  const attrs = [
+    `${GATEWAY_COOKIE_NAME}=${encodeURIComponent(sessionId)}`,
+    'Path=/',
+    'HttpOnly',
+    `Max-Age=${maxAgeSeconds}`,
+    isHttps ? 'SameSite=None' : 'SameSite=Lax',
+    ...(isHttps ? ['Secure'] : []),
+  ];
+  return attrs.join('; ');
+}
+
+function getActiveSession(req: express.Request): StoredGatewaySession | null {
+  const cookies = parseCookies(req.headers.cookie);
+  const sid = cookies[GATEWAY_COOKIE_NAME];
+  if (!sid) return null;
+  const session = gatewaySessions.get(sid);
+  if (!session) return null;
+  if (Date.now() > session.expiresAt) {
+    gatewaySessions.delete(sid);
+    return null;
+  }
+  return session;
+}
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '4mb' }));
+
+  // 1. Check remembered HttpOnly gateway session (returns non-secret metadata only)
+  app.get('/api/gateway/session', (req, res) => {
+    const session = getActiveSession(req);
+    if (!session) {
+      res.json({ authenticated: false });
+      return;
+    }
+    res.json({
+      authenticated: true,
+      verifiedAt: session.verifiedAt,
+      syncedAt: session.syncedAt,
+      eventId: session.eventId,
+      endpointHost: session.endpointHost,
+      endpointUrl: session.endpointUrl,
+    });
+  });
+
+  // 2. Fail-closed login verification + optional 30-day HttpOnly session cookie
+  app.post('/api/gateway/login', async (req, res) => {
+    const startedAt = Date.now();
+    try {
+      const {
+        token,
+        endpointUrl,
+        rememberDevice = true,
+        workspaceId = '1RvGehvlDrPTaR9JvQgCcFPqiQbRE8_yn',
+        targetManifest = '00_Project_Manifest.json',
+      } = req.body || {};
+
+      const cleanToken = String(token || '').trim();
+      if (cleanToken.length < 4) {
+        res.status(400).json({ error: 'กรุณาใส่โทเคนอย่างน้อย 4 ตัวอักษร' });
+        return;
+      }
+
+      const urlCheck = isSafeGatewayHttpsUrl(endpointUrl);
+      if (!urlCheck.valid) {
+        res.status(400).json({ error: urlCheck.error });
+        return;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const upstream = await fetch(urlCheck.normalized, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'PING',
+          gatewayToken: cleanToken,
+          workspaceId,
+          targetManifest,
+          zeroPii: true,
+          aiFinancialMath: false,
+          requestedAt: new Date().toISOString(),
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      const rawText = await upstream.text();
+      if (!rawText.trim()) {
+        res.status(502).json({ error: `เซิร์ฟเวอร์ตอบกลับค่าว่าง (HTTP ${upstream.status})` });
+        return;
+      }
+
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        res.status(502).json({
+          error: `เซิร์ฟเวอร์ไม่ได้ตอบกลับเป็น JSON (HTTP ${upstream.status}) กรุณาตรวจสอบลิงก์ /exec หรือสิทธิ์ Anyone`,
+        });
+        return;
+      }
+
+      const statusText = typeof parsed.status === 'string' ? parsed.status.trim().toUpperCase() : '';
+      const hasError =
+        parsed.success === false ||
+        parsed.ok === false ||
+        parsed.authorized === false ||
+        (typeof parsed.error === 'string' && parsed.error.trim().length > 0);
+      const isPingVerified =
+        upstream.ok &&
+        !hasError &&
+        (parsed.success === true ||
+          parsed.ok === true ||
+          statusText === 'CONNECTED' ||
+          statusText === 'ONLINE');
+
+      if (!isPingVerified) {
+        res.status(401).json({
+          error:
+            (typeof parsed.error === 'string' && parsed.error) ||
+            (typeof parsed.message === 'string' && parsed.message) ||
+            'GAS ปฏิเสธการยืนยันตัวตน (กรุณาตรวจสอบโทเคนหรือสิทธิ์ Deploy ของ /exec)',
+        });
+        return;
+      }
+
+      const syncedAt =
+        (typeof parsed.syncedAt === 'string' && parsed.syncedAt.trim()) ||
+        (typeof parsed.serverTimeIso === 'string' && parsed.serverTimeIso.trim()) ||
+        (typeof parsed.timestamp === 'string' && parsed.timestamp.trim()) ||
+        new Date().toISOString();
+      const eventId =
+        (typeof parsed.eventId === 'string' && parsed.eventId.trim()) ||
+        `PING-${Date.now()}`;
+
+      const sid = crypto.randomBytes(32).toString('hex');
+      const maxAgeSeconds = rememberDevice ? 30 * 24 * 60 * 60 : 8 * 60 * 60;
+      const verifiedAt = new Date().toISOString();
+      gatewaySessions.set(sid, {
+        id: sid,
+        token: cleanToken,
+        endpointUrl: urlCheck.normalized,
+        endpointHost: urlCheck.host,
+        syncedAt,
+        eventId,
+        verifiedAt,
+        expiresAt: Date.now() + (rememberDevice ? THIRTY_DAYS_MS : 8 * 60 * 60 * 1000),
+      });
+
+      res.setHeader('Set-Cookie', buildSessionCookieHeader(req, sid, maxAgeSeconds));
+      res.json({
+        success: true,
+        manifestUpdated: true,
+        syncedAt,
+        eventId,
+        latencyMs: Math.max(1, Date.now() - startedAt),
+        endpointHost: urlCheck.host,
+        raw: parsed,
+      });
+    } catch (err: any) {
+      res.status(502).json({
+        error:
+          err?.name === 'AbortError'
+            ? 'หมดเวลารอการตอบกลับจาก GAS Gateway (/exec)'
+            : err?.message || 'เชื่อมต่อ GAS Gateway ไม่สำเร็จ',
+      });
+    }
+  });
+
+  // 3. Logout & clear HttpOnly session cookie
+  app.post('/api/gateway/logout', (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const sid = cookies[GATEWAY_COOKIE_NAME];
+    if (sid) gatewaySessions.delete(sid);
+    res.setHeader('Set-Cookie', buildSessionCookieHeader(req, '', 0));
+    res.json({ ok: true });
+  });
+
+  // 4. Authenticated Work Dispatch using server-held token (never exposes raw token to browser)
+  app.post('/api/gateway/dispatch', async (req, res) => {
+    const startedAt = Date.now();
+    const session = getActiveSession(req);
+    if (!session) {
+      res.status(401).json({ error: 'เซสชันหมดอายุ กรุณายืนยันโทเคนใหม่' });
+      return;
+    }
+
+    try {
+      const payload = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const upstream = await fetch(session.endpointUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          ...payload,
+          gatewayToken: session.token,
+          zeroPii: true,
+          aiFinancialMath: false,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      const rawText = await upstream.text();
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        res.status(502).json({ error: `เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP ${upstream.status})` });
+        return;
+      }
+
+      const hasError =
+        parsed.success === false ||
+        parsed.ok === false ||
+        parsed.manifestUpdated === false ||
+        (typeof parsed.error === 'string' && parsed.error.trim().length > 0);
+      const isAckOk = upstream.ok && !hasError && (parsed.success === true || parsed.ok === true);
+
+      if (!isAckOk) {
+        res.status(502).json({
+          error:
+            (typeof parsed.error === 'string' && parsed.error) ||
+            (typeof parsed.message === 'string' && parsed.message) ||
+            'GAS ไม่ได้ยืนยันผลสำเร็จของคำสั่ง (Fail-Closed)',
+        });
+        return;
+      }
+
+      const syncedAt =
+        (typeof parsed.syncedAt === 'string' && parsed.syncedAt.trim()) ||
+        (typeof parsed.serverTimeIso === 'string' && parsed.serverTimeIso.trim()) ||
+        (typeof parsed.timestamp === 'string' && parsed.timestamp.trim()) ||
+        new Date().toISOString();
+      const eventId =
+        (typeof parsed.eventId === 'string' && parsed.eventId.trim()) ||
+        `EVT-${Date.now()}`;
+
+      res.json({
+        success: true,
+        manifestUpdated: true,
+        syncedAt,
+        eventId,
+        latencyMs: Math.max(1, Date.now() - startedAt),
+        endpointHost: session.endpointHost,
+        raw: parsed,
+      });
+    } catch (err: any) {
+      res.status(502).json({
+        error: err?.message || 'ส่งคำสั่งไปยัง GAS Gateway ไม่สำเร็จ',
+      });
+    }
+  });
 
   // Health endpoint for Gemini service
   app.get('/api/gemini/health', (_req, res) => {
@@ -240,244 +536,6 @@ async function startServer() {
         error: err?.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ Gemini AI',
       });
     }
-  });
-
-  // Back Office Category 2: AI Scope Builder endpoint
-  app.post('/api/ai/generate-scope', async (req, res) => {
-    try {
-      const { prompt } = req.body || {};
-      if (!prompt) {
-        return res.status(400).json({ error: 'Prompt is required' });
-      }
-      const cleanPrompt = String(prompt).trim();
-      if (!GEMINI_API_KEY) {
-        const fallbackResult = {
-          id: `CRD-AI-${Math.floor(100 + Math.random() * 900)}`,
-          title: cleanPrompt.length > 50 ? cleanPrompt.substring(0, 48) + '...' : cleanPrompt,
-          gate: 'V003_FORMAT_ONLY',
-          rule: `เงื่อนไขตามคำสั่ง "${cleanPrompt}" ควบคุมรูปแบบข้อมูลมาตรฐาน และ PDPA Zero-PII`,
-          actionPrompt: `สร้างหน้าจอและฟังก์ชันสำหรับ: ${cleanPrompt}`,
-        };
-        return res.json({ success: true, result: fallbackResult, isFallback: true });
-      }
-
-      const ai = createGenAIClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: `คุณคือ AI สถาปัตยกรรมสัญญาอัจฉริยะและการขยายขอบเขตงานอัตโนมัติ (CRD WEB Architecture Engine)
-ผู้ใช้ต้องการส่งคำสั่งเพื่อขยายขอบเขตงานหรือสร้างรูปแบบใหม่ในแอป:
-"${cleanPrompt}"
-โปรดสร้างสเปกโมดูลใหม่ที่สอดคล้องกับมาตรฐาน CRD, V003 (Format Control), และ PDPA Zero-PII ในรูปแบบ JSON`,
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              id: { type: Type.STRING },
-              title: { type: Type.STRING },
-              gate: { type: Type.STRING },
-              rule: { type: Type.STRING },
-              actionPrompt: { type: Type.STRING },
-            },
-            required: ['id', 'title', 'gate', 'rule', 'actionPrompt'],
-          },
-        },
-      });
-      const parsed = JSON.parse(response.text || '{}');
-      return res.json({ success: true, result: parsed, isFallback: false });
-    } catch (err: any) {
-      const cleanPrompt = String(req.body?.prompt || 'คำสั่งขยายขอบเขตงานใหม่').trim();
-      return res.json({
-        success: true,
-        result: {
-          id: `CRD-AI-${Math.floor(100 + Math.random() * 900)}`,
-          title: cleanPrompt.length > 50 ? cleanPrompt.substring(0, 48) + '...' : cleanPrompt,
-          gate: 'AUTO_DRIVE_SYNC',
-          rule: `ขยายขอบเขตงานตามข้อกำหนด "${cleanPrompt}" และซิงก์ผลลัพธ์ลง 00_Project_Manifest.json`,
-          actionPrompt: `สร้างฟังก์ชันและหน้าตาสำหรับ: ${cleanPrompt}`,
-        },
-        errorNotice: err?.message,
-        isFallback: true,
-      });
-    }
-  });
-
-  // Back Office Category 2 & 4: Codebase Introspection Summary
-  app.get('/api/ai/codebase-summary', (_req, res) => {
-    const codebaseInventory = {
-      version: '2026.11-CRD-WEB-UNIFIED',
-      framework: 'React 19 + TypeScript + Vite + Tailwind CSS',
-      gatewayUrl: process.env.CRD_GATEWAY_URL || '',
-      targetWorkspaceFolderId: process.env.CRD_DRIVE_FOLDER_ID || '',
-      manifestFileName: '00_Project_Manifest.json',
-      activeGatesCount: 16,
-      coreGates: [
-        'GATE-01: Leading Zero Guard (5-Digit 00001–00003)',
-        'GATE-02: NewLoanID vs Loan_ID_Detial',
-        'GATE-03: PDPA Zero-PII Shield',
-        'GATE-04: Fail-Closed CRD_GATEWAY_TOKEN & Real CORS ACK',
-      ],
-      activeScopes: [
-        'CRD-SCOPE-01: Dual-Key Ledger Ingestion',
-        'CRD-SCOPE-02: V003 Format Control Gate',
-        'CRD-SCOPE-03: WORK 1–9 Unified Front Office',
-        'CRD-SCOPE-04: 4-Category Unified Back Office Hub',
-      ],
-    };
-    return res.json({ success: true, codebase: codebaseInventory });
-  });
-
-  // Back Office Category 2: Self-Evolving Design Studio endpoint
-  app.post('/api/ai/self-evolve-design', async (req, res) => {
-    try {
-      const { prompt } = req.body || {};
-      if (!prompt) {
-        return res.status(400).json({ error: 'Prompt is required' });
-      }
-      const cleanPrompt = String(prompt).trim();
-      const fallbackDesign = {
-        componentId: `UI-EVOLVE-${Math.floor(100 + Math.random() * 900)}`,
-        title: cleanPrompt.length > 50 ? cleanPrompt.substring(0, 48) + '...' : cleanPrompt,
-        category: 'DASHBOARD',
-        summary: `โมดูลออกแบบอัตโนมัติตามข้อกำหนด "${cleanPrompt}" รองรับสถาปัตยกรรม Dual-Key และกติกา V003`,
-        gate: 'V003_FORMAT_ONLY',
-        rule: 'ล็อกรูปแบบข้อมูล 5 หลัก (00001–00003), PDPA Zero-PII, และซิงก์อัปเดตลง 00_Project_Manifest.json',
-        actionPrompt: `สร้างคอมโพเนนต์และหน้าตา UI สำหรับ: ${cleanPrompt}`,
-        uiPreviewData: {
-          metrics: [
-            { label: 'รายการตรวจสอบ', value: '1,420 สัญญา', change: '+12% จากสัปดาห์ก่อน' },
-            { label: 'ความเร็วประมวลผล', value: '18ms', change: 'CORS ACK Verified' },
-            { label: 'ด่านที่ผ่าน (Pass)', value: '16 / 16', change: 'Zero-PII Safe' },
-          ],
-          actions: ['สแกนข้อมูลชุดใหม่', 'คำนวณเบี้ยปรับ V003', 'ส่งออกรายงาน Drive'],
-          primaryActionLabel: 'ประมวลผลคำสั่งในโมดูลนี้ทันที',
-          demoDataRows: [
-            { col1: '00001', col2: 'LN-2026-0001', col3: 'พม. 1 สัญญา', status: 'PASS' },
-            { col1: '00002', col2: 'LN-2026-0002', col3: 'พม. + สัญญาอื่น', status: 'PASS' },
-            { col1: '00003', col2: 'LN-2026-0003', col3: 'หนังสือแจ้งงวด 2', status: 'READY' },
-          ],
-        },
-      };
-      return res.json({ success: true, design: fallbackDesign, isFallback: !GEMINI_API_KEY });
-    } catch (err: any) {
-      return res.status(500).json({ error: err?.message || 'Self-evolve design failed' });
-    }
-  });
-
-  // WORK 4 Endpoints
-  app.get('/api/work4/status', (req, res) => {
-    const year = String(req.query.year || '2026');
-    const month = String(req.query.month || '11');
-    const monthNames: Record<string, string> = {
-      '01': 'มกราคม', '02': 'กุมภาพันธ์', '03': 'มีนาคม', '04': 'เมษายน',
-      '05': 'พฤษภาคม', '06': 'มิถุนายน', '07': 'กรกฎาคม', '08': 'สิงหาคม',
-      '09': 'กันยายน', '10': 'ตุลาคม', '11': 'พฤศจิกายน', '12': 'ธันวาคม',
-    };
-    const paddedMonth = month.padStart(2, '0');
-    const monthLabel = `${monthNames[paddedMonth] || 'พฤศจิกายน'} ${year}`;
-
-    const printerStatus = work4Mode === 'OFFLINE_MOCK'
-      ? {
-          host: 'CMS-2 (OFFLINE_SIMULATED)',
-          printer_name: 'Default Windows A6 Printer (Simulated)',
-          is_ready: false,
-          message: 'CMS-2 ออฟไลน์ — เปิดโหมดพรีวิวและทดสอบ UI จำลอง (ล็อกปุ่มสั่งพิมพ์จริง)',
-        }
-      : {
-          host: 'CMS-2 (ONLINE_LIVE)',
-          printer_name: 'Brother/HP Laser A6 (Windows Spooler Active)',
-          is_ready: true,
-          message: 'CMS-2 ออนไลน์ — ระบบ Spooler พร้อมรับคิวพิมพ์จริงทันที',
-        };
-
-    return res.json({
-      mode: work4Mode,
-      task_id: 'CRD-WORK4-PRINT-FORMAT-NEW-20261112',
-      selected_year: year,
-      selected_month: month,
-      month_label: monthLabel,
-      printer_status: printerStatus,
-      categories: WORK4_STANDARD_CATEGORIES,
-    });
-  });
-
-  app.post('/api/work4/preview', (req, res) => {
-    const { year, month, category_code, margin_top_mm = 0, margin_left_mm = 0 } = req.body || {};
-    const cat = WORK4_STANDARD_CATEGORIES.find((c) => c.code === category_code);
-    if (!cat) {
-      return res.status(404).json({ status: 'ERROR', message: `Category ${category_code} not found` });
-    }
-    return res.json({
-      status: 'PREVIEW_READY',
-      page_size: 'A6 (105x148mm)',
-      total_pages: cat.pdf_pages || 1,
-      pdf_blob_url: `blob://crdweb/a6/${category_code}?year=${year}&month=${month}&top=${margin_top_mm}&left=${margin_left_mm}`,
-      category_name: cat.name,
-      form_type: cat.form_type,
-      margin_top_mm,
-      margin_left_mm,
-    });
-  });
-
-  app.post('/api/work4/print', (req, res) => {
-    const { job_id, idempotency_key } = req.body || {};
-    if (!idempotency_key) {
-      return res.status(400).json({ error: 'idempotency_key is required' });
-    }
-    const now = Date.now();
-    if (idempotencyStore.has(idempotency_key)) {
-      const cached = idempotencyStore.get(idempotency_key)!;
-      if (now - cached.timestamp < 60000) {
-        return res.json({
-          ...cached.response,
-          idempotent_replay: true,
-          message: 'ตรวจพบคำสั่งพิมพ์ซ้ำ (Idempotency Key ซ้ำ) — ระบบป้องกันการกดเบิ้ลสำเร็จ',
-        });
-      }
-    }
-    const responsePayload =
-      work4Mode === 'OFFLINE_MOCK'
-        ? {
-            job_id: job_id || `JOB-${Date.now()}`,
-            status: 'BLOCKED_CMS2_OFFLINE',
-            message: 'เครื่อง CMS-2 ออฟไลน์ ไม่สามารถส่งคิวพิมพ์จริงได้',
-          }
-        : {
-            job_id: job_id || `JOB-${Date.now()}`,
-            status: 'QUEUED',
-            spooler_state: 'SUBMITTED',
-            message: 'ส่งงานพิมพ์ออกเครื่องพิมพ์ Windows A6 สำเร็จ',
-          };
-    idempotencyStore.set(idempotency_key, { timestamp: now, response: responsePayload });
-    return res.json(responsePayload);
-  });
-
-  app.post('/api/work4/toggle-mode', (_req, res) => {
-    work4Mode = work4Mode === 'OFFLINE_MOCK' ? 'CMS2_LIVE' : 'OFFLINE_MOCK';
-    const printerStatus =
-      work4Mode === 'OFFLINE_MOCK'
-        ? {
-            host: 'CMS-2 (OFFLINE_SIMULATED)',
-            printer_name: 'Default Windows A6 Printer (Simulated)',
-            is_ready: false,
-            message: 'CMS-2 ออฟไลน์ — เปิดโหมดพรีวิวและทดสอบ UI จำลอง (ล็อกปุ่มสั่งพิมพ์จริง)',
-          }
-        : {
-            host: 'CMS-2 (ONLINE_LIVE)',
-            printer_name: 'Brother/HP Laser A6 (Windows Spooler Active)',
-            is_ready: true,
-            message: 'CMS-2 ออนไลน์ — ระบบ Spooler พร้อมรับคิวพิมพ์จริงทันที',
-          };
-
-    return res.json({
-      mode: work4Mode,
-      task_id: 'CRD-WORK4-PRINT-FORMAT-NEW-20261112',
-      selected_year: '2026',
-      selected_month: '11',
-      month_label: 'พฤศจิกายน 2026',
-      printer_status: printerStatus,
-      categories: WORK4_STANDARD_CATEGORIES,
-    });
   });
 
   if (!IS_PROD) {

@@ -3,6 +3,23 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-29 22:10:00 Asia/Bangkok] — Clean & Declutter Token Login Gate (CRD CENTER V2) + Compose Pastel Frosted Glass Palette With Consolidated 4-Category Back Office
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้ (`/goal`)**: ปรับตัวเข้าสู่ระบบหน้า Token ที่วางช่องและตัวหนังสือเยอะแยะให้ไม่ต้องเยอะ ไม่รก เอาส่วนที่ปรับแล้วดีไว้ และเอาโทนสีมาประกอบให้เข้ากันโดยไม่ดึงให้หลุดตัวแบบ
+- **Requirement ID**: `REQ-CLEAN-TOKEN-LOGIN-GATE-AND-PASTEL-GLASS-HARMONY-20261129`
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/components/auth/LoginGate.tsx` & `src/components/ui/sign-up.tsx`: หน้า Token เดิมมีซับไตเติล, ปุ่มซ้ำ 3 ปุ่ม (`วางโทเคน`, `ใส่โทเคน`, `ตั้งค่า /exec`), เส้นคั่น `GATEWAY TOKEN` และข้อความอธิบายยาว 3 บรรทัดด้านล่าง → **ตัดความรกออกทั้งหมด** เหลือเฉพาะหัวข้อ `CRD CENTER V2`, ช่องใส่โทเคนกระจกใส 1 ช่อง (มีปุ่ม `วาง` ในตัว), สวิตช์ `จำเครื่องนี้ไว้ 30 วัน` และปุ่มกะทัดรัด 2 ปุ่ม (`ตั้งค่า /exec` | `เข้าสู่ระบบ →`)
+- `src/lib/backend-gateway.ts`: รองรับจำเซสชัน 30 วันใน `localStorage` + `sessionStorage` บน Vercel, ซิงก์โทเคนและ URL `/exec` เข้ากับ `saveUserBackendConfig` อัตโนมัติ และรองรับกดเข้าสู่ระบบในขั้นตอนเดียว
+- `src/index.css`, `src/lib/use-theme-tone.ts`, `src/components/ui/liquid-glass-toggle.tsx`: นำโทนสี Pastel Frosted Glass (`.crd-canvas-frost`, `.crd-glass-card`, `.bento-pill-btn`, `.bento-pill-primary`) และสวิตช์หยดน้ำ `LiquidToggle` มาประกอบเข้ากับหน้าหลัก WORK 1–9 และหลังบ้าน 4 หมวดหมู่ (`BackOfficeAdminHub.tsx`) ให้สีสันกลมกลืนเป็นชุดเดียวกัน
+- `src/App.tsx`, `src/components/layout/AppLayout.jsx`, `src/components/layout/Navbar.jsx`: เชื่อม `LoginGate` ก่อนเข้าแอป (จำเครื่อง 30 วัน ไม่เด้งซ้ำเมื่อ Refresh) และเพิ่มปุ่มล็อกหน้าจอ/สลับโทเคน (`LogOut`) บน Navbar
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`): 0 errors · `npm run build`: passed (0 errors)
+
+---
+
 ## [2026-11-29 20:57:00 Asia/Bangkok] — Audit & Connect All Wireable Buttons Across Front Office and Back Office (Preserving Original Bento Template)
 
 ### ข้อกำหนดที่เกี่ยวข้อง

@@ -239,7 +239,7 @@ export default function WorkProcessSection() {
   };
 
   return (
-    <section id="crd-work-section" className="pt-6 pb-10 md:pt-8 md:pb-12 bg-background">
+    <section id="crd-work-section" className="pt-6 pb-10 md:pt-8 md:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
         {/* 0. CRD Live Operations (4 Independent Workstream Buttons + AppSheet Mobile Shortcut) */}

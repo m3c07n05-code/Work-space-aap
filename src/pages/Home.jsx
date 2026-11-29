@@ -56,7 +56,7 @@ export default function Home() {
   ]);
 
   return (
-    <div className="bg-background min-h-screen">
+    <div className="crd-canvas-frost min-h-[100dvh]">
       {/* Top Visual Hero Banner (WORK 1-9 Cartoon Artwork & Quick Stage Controls) */}
       <HeroCarousel workSlides={WORK_CONFIGS} />
 
