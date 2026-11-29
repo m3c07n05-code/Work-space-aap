@@ -3,6 +3,21 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-30 01:06:00 Asia/Bangkok] — Remove Forced Token Login Gate on Startup & Fix HTTP 405 Static Hosting Fallback on crd.nateework.cloud
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้**: แก้หน่อยอย่าพึ่งยัดโทเคนเข้าสู่ระบบมันเข้ายาก (พร้อมภาพ `IMG_6662.png` แสดง `เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP 405)` บน `crd.nateework.cloud`)
+- **Requirement ID**: `REQ-BYPASS-FORCED-TOKEN-LOGIN-GATE-AND-FIX-405-20261130`
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/App.tsx` & `src/components/layout/AppLayout.jsx`: บังคับแสดง `<LoginGate />` ขวางก่อนเข้าแอป → **เปิดเข้าสู่หน้าหลัก CRD WEB ทันที** โดยไม่ต้องใส่โทเคนก่อนเข้าเว็บ (คงโทนสี Pastel Frosted Glass `.crd-canvas-frost` และ `LiquidToggle` ไว้ครบ)
+- `src/lib/backend-gateway.ts`: `POST /api/gateway/login` บน Vercel Static Hosting (`crd.nateework.cloud`) คืนค่า `HTTP 405` แล้วโยน Error `เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP 405)` → ข้าม `404`/`405` อัตโนมัติไปยิงตรงที่ GAS `/exec`
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`): 0 errors · `npm run build`: passed (0 errors)
+
+---
+
 ## [2026-11-29 22:10:00 Asia/Bangkok] — Clean & Declutter Token Login Gate (CRD CENTER V2) + Compose Pastel Frosted Glass Palette With Consolidated 4-Category Back Office
 
 ### ข้อกำหนดที่เกี่ยวข้อง

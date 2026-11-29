@@ -376,7 +376,8 @@ export const backendGateway = {
       throw new Error(urlCheck.error || 'กรุณาระบุ GAS Web App URL (/exec)');
     }
 
-    // Preferred path: Server-side verification + HttpOnly cookie (30-day remember on mobile)
+    // Preferred path when running with Express backend; on Vercel static hosting (/api/* -> 404 or 405),
+    // fall through silently to direct GAS /exec CORS POST.
     try {
       const serverRes = await fetch('/api/gateway/login', {
         method: 'POST',
@@ -391,13 +392,18 @@ export const backendGateway = {
         }),
       });
 
-      if (serverRes.status !== 404) {
+      const contentType = (serverRes.headers.get('content-type') || '').toLowerCase();
+      if (
+        serverRes.status !== 404 &&
+        serverRes.status !== 405 &&
+        contentType.includes('application/json')
+      ) {
         const text = await serverRes.text();
         let data: Record<string, unknown> = {};
         try {
           data = JSON.parse(text);
         } catch {
-          throw new Error(`เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP ${serverRes.status})`);
+          data = {};
         }
         if (!serverRes.ok) {
           throw new Error(
@@ -425,8 +431,11 @@ export const backendGateway = {
         return ack;
       }
     } catch (serverErr: unknown) {
-      // If server returned a real auth/validation error (not missing route), propagate it fail-closed
-      if (serverErr instanceof Error && !/Failed to fetch/i.test(serverErr.message)) {
+      // Only rethrow if it was an explicit JSON auth rejection from our server
+      if (
+        serverErr instanceof Error &&
+        /Gateway ปฏิเสธการยืนยัน/i.test(serverErr.message)
+      ) {
         throw serverErr;
       }
     }
