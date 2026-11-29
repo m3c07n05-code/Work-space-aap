@@ -24,6 +24,8 @@ import {
   type FirestoreAiMessage,
 } from '@/lib/firestore-service';
 import { useAiCopilotTrigger, type AiCopilotTriggerPayload } from '@/lib/workspace-ui-store';
+import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
+import { useThemeTone } from '@/lib/use-theme-tone';
 
 type AiMode = 'auto' | 'fast' | 'smart' | 'deep';
 
@@ -87,6 +89,7 @@ export default function GeminiCopilotBento({
   const [mode, setMode] = useState<AiMode>('auto');
   const [attachContext, setAttachContext] = useState(true);
   const [input, setInput] = useState('');
+  const { tone } = useThemeTone();
   const [isSending, setIsSending] = useState(false);
   const [authUser, setAuthUser] = useState<any>(null);
   const [firestoreMessages, setFirestoreMessages] = useState<FirestoreAiMessage[]>([]);
@@ -452,17 +455,19 @@ export default function GeminiCopilotBento({
 
         {/* Context & Quick Prompt Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label className="inline-flex items-center gap-2 text-muted-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
+          <div className="inline-flex items-center gap-2.5 text-muted-foreground select-none">
+            <LiquidToggle
+              size={26}
+              tone={tone}
               checked={attachContext}
-              onChange={(e) => setAttachContext(e.target.checked)}
-              className="rounded border-border text-indigo-600 focus:ring-indigo-500"
+              onCheckedChange={setAttachContext}
+              icons={{ off: NimbusToggleIcons.close, on: NimbusToggleIcons.check }}
+              label={`แนบบริบท WORK ${selectedWorkId} อัตโนมัติ`}
             />
             <span>
               แนบบริบท <strong className="text-foreground">WORK {selectedWorkId}</strong> อัตโนมัติ
             </span>
-          </label>
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_PROMPTS.slice(0, isDrawer ? 2 : 4).map((qp) => (
               <button

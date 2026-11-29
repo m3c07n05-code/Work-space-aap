@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { 
   Search, FileText, CheckCircle2, Clock, AlertTriangle, AlertCircle, 
   PauseCircle, Send, CheckSquare, Archive, Download, Printer, Save, 
@@ -29,9 +29,13 @@ import CooperativeAnalyticsDashboard from '@/components/crd/CooperativeAnalytics
 import CrdLiveOperationsPanel from '@/components/crd/CrdLiveOperationsPanel';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
 import GoogleWorkspaceHubBento from '@/components/crd/GoogleWorkspaceHubBento';
+import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
+import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
+import { useThemeTone } from '@/lib/use-theme-tone';
 
 export default function WorkProcessSection() {
   const { workData, workConfigs = WORK_CONFIGS, addWorkItem, activeWorkId, setActiveWorkId } = useWorkStore();
+  const { tone } = useThemeTone();
   const [selectedWorkId, setSelectedWorkId] = useState(activeWorkId || 1);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterPriority, setFilterPriority] = useState('All');
@@ -49,6 +53,12 @@ export default function WorkProcessSection() {
   }, [setActiveWorkId]);
 
   useWorkStageJump(handleDockJump);
+
+  useEffect(() => {
+    if (activeWorkId && activeWorkId !== selectedWorkId) {
+      setSelectedWorkId(activeWorkId);
+    }
+  }, [activeWorkId]);
 
   const activeWork = workConfigs.find(w => w.id === selectedWorkId) || workConfigs[0];
   const currentItems = workData[selectedWorkId] || [];
@@ -239,10 +249,16 @@ export default function WorkProcessSection() {
   };
 
   return (
-    <section id="crd-work-section" className="pt-6 pb-10 md:pt-8 md:pb-12">
+    <section id="crd-work-section" className="work-list pt-6 pb-10 md:pt-8 md:pb-12 crd-canvas-frost">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-        {/* 0. CRD Live Operations (4 Independent Workstream Buttons + AppSheet Mobile Shortcut) */}
+        {/* 0. Work-by-Work Isolated Control Panel (WORK 1-9 LiquidNavbar #2 + Clean Card + Collapsible Payload) */}
+        <WorkIsolatedPanel
+          selectedWorkId={selectedWorkId}
+          onSelectWorkId={handleDockJump}
+        />
+
+        {/* 0.5 CRD Live Operations (4 Independent Workstream Buttons + AppSheet Mobile Shortcut) */}
         <CrdLiveOperationsPanel compact />
 
         {/* 1. Cooperative Analytics Dashboard (Top Overview) */}
@@ -266,70 +282,22 @@ export default function WorkProcessSection() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setFilterPriority('All');
-                setSearchQuery('');
-                dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
-                  targetId: 'active-work-control-panel',
-                  source: 'work-stat-today',
-                });
-              }}
-              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-indigo-400/60 transition-colors"
-              title="ดูรายการงานทั้งหมดในแผงควบคุม"
-            >
+            <div className="bento-card px-4 py-3">
               <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 block">งานวันนี้</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">18 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setFilterPriority('ด่วน');
-                setSearchQuery('');
-                dispatchCrdJob(CRD_JOB_ACTIONS.SCROLL_SECTION, {
-                  targetId: 'active-work-control-panel',
-                  source: 'work-stat-urgent',
-                });
-              }}
-              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-rose-400/60 transition-colors"
-              title="กรองเฉพาะงานด่วน"
-            >
+            </div>
+            <div className="bento-card px-4 py-3">
               <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 block">งานด่วน</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">4 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                handleSelectWorkFromDashboard(2, '');
-                dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-                  workId: 2,
-                  source: 'work-stat-backlog',
-                  scrollTarget: 'active-work-control-panel',
-                });
-              }}
-              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-amber-400/60 transition-colors"
-              title="เปิดแผงควบคุมงานค้างตรวจ (WORK 2)"
-            >
+            </div>
+            <div className="bento-card px-4 py-3">
               <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 block">งานค้าง</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">7 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                handleSelectWorkFromDashboard(3, '');
-                dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-                  workId: 3,
-                  source: 'work-stat-followup',
-                  scrollTarget: 'active-work-control-panel',
-                });
-              }}
-              className="bento-card px-4 py-3 text-left cursor-pointer hover:border-emerald-400/60 transition-colors"
-              title="เปิดแผงควบคุมงานติดตามระยะยาว (WORK 3)"
-            >
+            </div>
+            <div className="bento-card px-4 py-3">
               <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block">งานติดตาม</span>
               <span className="text-xl font-bold font-mono tabular-nums text-foreground">5 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </button>
+            </div>
           </div>
         </div>
 
@@ -413,7 +381,7 @@ export default function WorkProcessSection() {
         </div>
 
         {/* 6. Active WORK Control Workspace (Bento Card · Deduplicated Actions) */}
-        <div id="active-work-control-panel" className="bento-card p-5 md:p-8">
+        <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-border/60">
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
@@ -431,20 +399,6 @@ export default function WorkProcessSection() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
-                    workId: selectedWorkId,
-                    source: 'work-control-panel',
-                  })
-                }
-                className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
-                title={`เปิดหน้าต่างปฏิบัติงาน WORK ${selectedWorkId} เต็มรูปแบบ`}
-              >
-                <Eye className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span>หน้าต่างเลเยอร์ WORK {selectedWorkId}</span>
-              </button>
               <Link to={`/work/${selectedWorkId}/plan`}>
                 <button
                   type="button"
@@ -602,26 +556,28 @@ export default function WorkProcessSection() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap">
-                <Button
+              <div className="flex items-center gap-3 flex-wrap">
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={() => openDriveModal({ mode: 'full' })}
-                  className="rounded-xl h-9 px-3.5 text-xs font-semibold border-primary/30 bg-primary/8 hover:bg-primary/15 text-primary gap-1.5 cursor-pointer"
+                  className="liquid-glass-btn h-9 px-3.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Cloud className="h-3.5 w-3.5" />
-                  สำรองทุกแฟ้ม (WORK 1–9)
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowFolders(!showFolders)}
-                  className="rounded-xl h-9 px-3.5 text-xs sm:text-sm font-medium border-border cursor-pointer hover:bg-muted"
-                >
-                  {showFolders ? 'ย่อแฟ้มเอกสาร' : 'แสดงแฟ้มเอกสาร 3D'}
-                </Button>
+                  <span>สำรองทุกแฟ้ม (WORK 1–9)</span>
+                </button>
+                <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-muted/50 border border-border/70">
+                  <span className="text-xs font-semibold text-foreground whitespace-nowrap">
+                    {showFolders ? 'แสดงแฟ้ม 3D' : 'ซ่อนแฟ้ม 3D'}
+                  </span>
+                  <LiquidToggle
+                    size={28}
+                    tone={tone}
+                    checked={showFolders}
+                    onCheckedChange={setShowFolders}
+                    icons={{ off: NimbusToggleIcons.close, on: NimbusToggleIcons.check }}
+                    label="เปิดหรือปิดการแสดงแฟ้มเอกสาร 3D"
+                  />
+                </div>
               </div>
             </div>
 
@@ -932,18 +888,7 @@ export default function WorkProcessSection() {
               <tbody className="divide-y divide-border">
                 {filteredRows.length > 0 ? (
                   filteredRows.map((row) => (
-                    <tr
-                      key={row.id}
-                      onClick={() =>
-                        dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
-                          workId: selectedWorkId,
-                          docId: row.id,
-                          source: 'work-table-row',
-                        })
-                      }
-                      title={`คลิกเพื่อเปิดหน้าต่างปฏิบัติงาน WORK ${selectedWorkId} (${row.id})`}
-                      className="hover:bg-muted/40 transition-colors cursor-pointer"
-                    >
+                    <tr key={row.id} className="hover:bg-muted/40 transition-colors">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-primary whitespace-nowrap">{row.id}</td>
                       <td className="px-4 py-3 font-medium text-foreground">{row.title}</td>
                       <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{row.requester}</td>

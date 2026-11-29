@@ -15,6 +15,8 @@ import {
   findSyntheticMember,
   format5DigitMemberId
 } from '@/lib/crd-work-store';
+import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
+import { useThemeTone } from '@/lib/use-theme-tone';
 
 // Helper: Convert YYYY-MM-DD to Thai display date without mutating raw date
 function formatThaiPrintDate(isoDate) {
@@ -203,6 +205,7 @@ function FiveDigitMemberInput({ onAddMember }) {
 }
 
 export default function WorkBlueprintSimulator({ workId = 1, onSwitchWork }) {
+  const { tone } = useThemeTone();
   const {
     sim,
     updateWork1Batch,
@@ -743,31 +746,36 @@ export default function WorkBlueprintSimulator({ workId = 1, onSwitchWork }) {
                     </td>
                     <td className="px-3 py-2.5 font-medium">{item.lateStatus}</td>
                     <td className="px-3 py-2.5 text-muted-foreground">{item.docStatus}</td>
-                    <td className="px-3 py-2.5 text-right space-x-1.5 whitespace-nowrap">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          toggleWork2ActualTermination(item.queueId);
-                          toast.success(`อัปเดตสถานะการพ้นจริงของสัญญา ${item.contractId} แล้ว`);
-                        }}
-                        className="h-7 px-2.5 rounded-lg text-[11px] cursor-pointer"
-                      >
-                        {item.actualTerminated ? "ยกเลิกพ้นจริง" : "ยืนยันพ้นจริง"}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                          escalateWork2ToWork3(item);
-                          toast.success(`ส่งต่อสัญญา ${item.contractId} ไปยัง WORK 3 สำเร็จ`);
-                          handleSelectWorkLayer(3);
-                        }}
-                        className="h-7 px-2.5 rounded-lg text-[11px] bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
-                      >
-                        ส่งต่อ WORK 3
-                      </Button>
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-2.5">
+                        <div className="inline-flex items-center gap-2">
+                          <span className="text-[11px] font-semibold text-muted-foreground">
+                            {item.actualTerminated ? 'พ้นจริง' : 'รอพ้นจริง'}
+                          </span>
+                          <LiquidToggle
+                            size={24}
+                            tone={tone}
+                            checked={Boolean(item.actualTerminated)}
+                            onCheckedChange={() => {
+                              toggleWork2ActualTermination(item.queueId);
+                              toast.success(`อัปเดตสถานะการพ้นจริงของสัญญา ${item.contractId} แล้ว`);
+                            }}
+                            icons={{ off: NimbusToggleIcons.close, on: NimbusToggleIcons.check }}
+                            label={`สลับสถานะพ้นจริงของสัญญา ${item.contractId}`}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            escalateWork2ToWork3(item);
+                            toast.success(`ส่งต่อสัญญา ${item.contractId} ไปยัง WORK 3 สำเร็จ`);
+                            handleSelectWorkLayer(3);
+                          }}
+                          className="liquid-glass-btn-primary h-7 px-3 text-[11px] font-semibold cursor-pointer"
+                        >
+                          ส่งต่อ WORK 3
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

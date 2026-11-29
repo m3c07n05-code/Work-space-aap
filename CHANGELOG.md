@@ -3,6 +3,23 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-30 02:15:00 Asia/Bangkok] — Deploy Full CRD CENTER V2 Liquid Glass UI (`3985255`) + Fix WORK 1–9 Cartoon Images on Vercel (`crd.nateework.cloud`)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้**: แนบภาพ `IMG_6666.png` และ `IMG_6665.png` จาก `crd.nateework.cloud` ถามว่า `"อันนี้อ่อ คือตัวอัพเดท"` (เนื่องจากหน้าเว็บที่ขึ้นไปก่อนหน้ายังใช้แถบ `Navbar.jsx` แบบเก่า ไม่ได้แสดง `LiquidGlassNavbar.tsx` + `WorkIsolatedPanel.tsx` ของ `CRD CENTER V2` และกรอบรูปการ์ตูน WORK 1–9 กลายเป็นสีขาวว่างเปล่าเพราะไฟล์ `/src/assets/images/*.jpg` ไม่ถูกคัดลอกเข้า `dist/` ตอน `vite build`)
+- **Requirement ID**: `REQ-RESTORE-CRD-CENTER-V2-LIQUID-GLASS-UI-AND-FIX-PROD-IMAGES-20261130`
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/App.tsx`, `src/components/layout/AppLayout.jsx`, `src/components/layout/LiquidGlassNavbar.tsx`, `src/components/ui/liquid-glass-navbar.tsx`: แถบเมนูเดิม `Navbar.jsx` + `FloatingBottomDock.tsx` → เปลี่ยนเป็น **`LiquidGlassNavbar.tsx` (CRD CENTER V2)** แถบแคปซูลลอยด้านบนสำหรับ Desktop + แถบ 5 ปุ่มด้านล่างรองรับ iOS Safari (`Hub`, `WORK 1-9`, `Workspace`, `Print W4`, `หลังบ้าน`) + สวิตช์หยดน้ำ `LiquidToggle` สลับโหมดสว่าง/มืด + ปุ่ม **`โทเคน`** (`KeyRound`) กดเปิดหน้าต่างตั้งค่าโทเคนได้ตลอดโดยไม่บล็อกตอนเข้าเว็บ
+- `src/components/work/WorkIsolatedPanel.tsx` & `src/components/crd/WorkProcessSection.jsx`: เพิ่มแผง **`WorkIsolatedPanel`** (`LiquidNavbar #2` แถบเลือก WORK 1–9 แนวนอน + การ์ดสรุปงานภาษาคน `Mem_ID` 5 หลัก & `NewLoanID` + ปุ่ม 2 ระดับ `Run WORK X` และ `View Payload` ซ่อน JSON เป็นค่าเริ่มต้น) และสวิตช์หยดน้ำ `LiquidToggle`
+- `src/pages/BackendControlPage.tsx`: รวมโหมดหลังบ้าน **CRD CENTER V2 Liquid Glass** (`LiquidCard` Marquee 4 สายงานสด, `LiquidAccordion` คู่มือระบบ, `CrdLiveOperationsPanel`, `GlassBoxGatewayHub`, `LiveScriptRunnerStudio`, `AiWorkflowPipelineRunner`) เข้ากับ **`BackOfficeAdminHub.tsx` (ศูนย์บัญชาการ 4 หมวด)** ในหน้าเดียวพร้อมแท็บสลับมุมมอง
+- `public/src/assets/images/*.jpg` (18 ไฟล์): คัดลอกไฟล์ภาพการ์ตูน WORK 1–9 จาก `src/assets/images/` ไปยัง `public/src/assets/images/` เพื่อให้ Path `/src/assets/images/work1_anime_...jpg` แสดงภาพการ์ตูนบน Production (`https://crd.nateework.cloud`) ได้ครบ 100% ไม่เป็นกรอบสีขาวว่างเปล่าเหมือนใน `IMG_6666.png`
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`): 0 errors · `npm run build`: passed (0 errors) · `dist/src/assets/images/*.jpg`: 18 ไฟล์ครบถ้วน
+
+---
+
 ## [2026-11-30 01:06:00 Asia/Bangkok] — Remove Forced Token Login Gate on Startup & Fix HTTP 405 Static Hosting Fallback on crd.nateework.cloud
 
 ### ข้อกำหนดที่เกี่ยวข้อง

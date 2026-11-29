@@ -14,13 +14,12 @@ import {
   Copy,
   Check,
   Play,
+  Code2,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toaster';
-import { getUserBackendConfig, sanitizeZeroPiiPayload } from '@/lib/user-backend-service';
-import { backendGateway } from '@/services/backendGateway';
-import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
-
-export const CRD_LIVE_OPS_GAS_URL = '';
+import { LiquidCard, CardContent } from '@/components/ui/liquid-glass-card';
+import { backendGateway } from '@/lib/backend-gateway';
+import { dispatchCrdJob } from '@/lib/crd-job-dispatcher';
 
 export const CRD_APPSHEET_SHORTCUT_URL =
   'https://www.appsheet.com/newshortcut/545c8e25-4d3b-44e4-8267-cf06caca4f15';
@@ -109,83 +108,26 @@ interface OpExecutionResult {
   latencyMs?: number;
   timestamp?: string;
   responseJson?: unknown;
-  rawText?: string;
   errorMessage?: string;
-}
-
-export function resolveConfiguredGasEndpoint(): { url: string; token: string } {
-  const gatewayCfg = backendGateway.getConfig();
-  const userCfg = getUserBackendConfig();
-  const url = (gatewayCfg.baseUrl || userCfg.webhookUrl || userCfg.baseUrl || CRD_LIVE_OPS_GAS_URL || '').trim();
-  const token = (gatewayCfg.apiKey || userCfg.apiKey || '').trim();
-  return { url, token };
-}
-
-/**
- * Executes a CORS-safe POST request to the configured CRD Live Operations GAS endpoint.
- * Enforces fail-closed CRD_GATEWAY_TOKEN check and real CORS-readable ACK.
- */
-export async function postCrdLiveOperation(payload: Record<string, unknown>) {
-  const { url, token } = resolveConfiguredGasEndpoint();
-  if (!url) {
-    throw new Error('Fail-Closed: ยังไม่ได้ตั้งค่า GAS Web App URL (/exec) ใน Gateway Settings');
-  }
-  if (!token) {
-    throw new Error('Fail-Closed Security: ยังไม่ได้ตั้งค่า CRD_GATEWAY_TOKEN ใน Gateway Settings');
-  }
-
-  const cleanPayload = {
-    ...(sanitizeZeroPiiPayload(payload) as Record<string, unknown>),
-    token,
-  };
-  const startedAt = performance.now();
-
-  const response = await fetch(url, {
-    method: 'POST',
-    mode: 'cors',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8',
-    },
-    body: JSON.stringify(cleanPayload),
-  });
-
-  const latencyMs = Math.round(performance.now() - startedAt);
-  const rawText = await response.text();
-
-  let parsed: any = null;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch (parseErr) {
-    throw new Error(
-      `เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP ${response.status}): ${rawText.slice(0, 180)}`
-    );
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      parsed?.error || parsed?.message || `HTTP Error ${response.status}`
-    );
-  }
-
-  return {
-    parsed,
-    rawText,
-    latencyMs,
-    httpStatus: response.status,
-  };
 }
 
 export default function CrdLiveOperationsPanel({
   compact = false,
+  useLiquidCards = false,
 }: {
   compact?: boolean;
+  useLiquidCards?: boolean;
 }) {
   const [results, setResults] = useState<Record<string, OpExecutionResult>>({});
   const [activeLogId, setActiveLogId] = useState<string | null>(null);
+  const [expandedPayloads, setExpandedPayloads] = useState<Record<string, boolean>>({});
   const [copiedUrl, setCopiedUrl] = useState(false);
 
+  const togglePayloadView = (id: string) => {
+    setExpandedPayloads((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   const handleRunOperation = async (item: LiveOpItem) => {
-    // Record job in central CRD job dispatcher
     dispatchCrdJob(String(item.payload.action), {
       ...item.payload,
       workId: item.workId,
@@ -202,39 +144,26 @@ export default function CrdLiveOperationsPanel({
     setActiveLogId(item.id);
 
     try {
-      const { parsed, rawText, latencyMs } = await postCrdLiveOperation(item.payload);
-      const isLogicalError = parsed && parsed.success === false && parsed.ok !== true;
-
-      if (isLogicalError) {
-        const errMsg = parsed.error || parsed.message || 'คำสั่งถูกปฏิเสธจาก Apps Script';
-        setResults((prev) => ({
-          ...prev,
-          [item.id]: {
-            status: 'error',
-            latencyMs,
-            timestamp: new Date().toLocaleTimeString('th-TH', { hour12: false }),
-            responseJson: parsed,
-            rawText,
-            errorMessage: errMsg,
-          },
-        }));
-        toast.error(`${item.title}: ${errMsg}`);
-        return;
-      }
-
+      const ack = await backendGateway.dispatchWork(
+        item.workId,
+        String(item.payload.action),
+        item.payload
+      );
       setResults((prev) => ({
         ...prev,
         [item.id]: {
           status: 'success',
-          latencyMs,
+          latencyMs: ack.latencyMs,
           timestamp: new Date().toLocaleTimeString('th-TH', { hour12: false }),
-          responseJson: parsed,
-          rawText,
+          responseJson: ack.raw,
         },
       }));
-      toast.success(`ส่งคำสั่ง ${item.payload.action} สำเร็จ (${latencyMs} ms)`);
-    } catch (err: any) {
-      const errMsg = err?.message || 'ไม่สามารถเชื่อมต่อ GAS Endpoint ได้';
+      toast.success(
+        `ส่งคำสั่ง ${String(item.payload.action)} สำเร็จ (${ack.latencyMs} ms · ${ack.eventId})`
+      );
+    } catch (err: unknown) {
+      const errMsg =
+        err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อ GAS Endpoint ได้';
       setResults((prev) => ({
         ...prev,
         [item.id]: {
@@ -248,15 +177,15 @@ export default function CrdLiveOperationsPanel({
   };
 
   const handleCopyEndpoint = async () => {
+    const activeEndpoint = backendGateway.getEndpointUrl();
+    if (!activeEndpoint) {
+      toast.error('ยังไม่ได้ตั้งค่า Gateway URL (/exec)');
+      return;
+    }
     try {
-      const { url } = resolveConfiguredGasEndpoint();
-      if (!url) {
-        toast.error('ยังไม่ได้ตั้งค่า URL /exec ใน Gateway Settings');
-        return;
-      }
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(activeEndpoint);
       setCopiedUrl(true);
-      toast.success('คัดลอก URL ปลายทาง CRD Live Operations แล้ว');
+      toast.success('คัดลอก URL ปลายทาง Gateway (/exec) แล้ว');
       setTimeout(() => setCopiedUrl(false), 1800);
     } catch {
       // Ignore clipboard restriction
@@ -269,56 +198,54 @@ export default function CrdLiveOperationsPanel({
   return (
     <div
       id="crd-live-operations-panel"
-      className="bento-card p-5 sm:p-7 space-y-5"
+      className="crd-glass-card rounded-[28px] p-5 sm:p-7 space-y-5"
     >
       {/* Top Header & AppSheet Mobile Shortcut Button */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border/70">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-700/70">
         <div className="space-y-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/20">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>CRD Live Operations · 4 สายงานอิสระ</span>
             </span>
-            <span className="text-muted-foreground font-mono">
-              Zero-PII 100% · Paper = 0 · text/plain;charset=utf-8
+            <span className="text-slate-600 dark:text-slate-400 font-mono text-[11px]">
+              Zero-PII 100% · Paper = 0 · Strict CORS JSON ACK
             </span>
           </div>
-          <h2 className="font-display text-lg sm:text-xl font-extrabold text-foreground tracking-tight">
+          <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             แผงควบคุมปฏิบัติการสด 4 สายงาน (WORK 1 · WORK 2 · WORK 4 · WORK 6)
           </h2>
           {!compact && (
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              แต่ละปุ่มแยกส่งคำสั่ง HTTP POST อิสระไปยัง Google Apps Script Endpoint โดยตรงด้วย{' '}
-              <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              แต่ละปุ่มแยกส่งคำสั่ง HTTP POST อิสระไปยัง Google Apps Script Gateway ที่ยืนยันสิทธิ์ไว้ด้วย{' '}
+              <code className="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                 text/plain;charset=utf-8
               </code>{' '}
-              และอ่านผลกลับด้วย <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">response.text()</code> →{' '}
-              <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">JSON.parse()</code>
+              และยืนยันผลแบบ Fail-Closed JSON ACK
             </p>
           )}
         </div>
 
-        {/* Dedicated AppSheet Mobile Shortcut Link (Opens in new tab target="_blank") */}
+        {/* Uniform Pill Action Controls */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleCopyEndpoint}
-            className="bento-pill-btn h-10 px-3.5 text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 cursor-pointer"
-            title={CRD_LIVE_OPS_GAS_URL}
+            className="crd-btn-secondary whitespace-nowrap"
           >
             {copiedUrl ? (
-              <Check className="h-3.5 w-3.5 text-emerald-500" />
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}
-            <span>{copiedUrl ? 'คัดลอก /exec แล้ว' : 'คัดลอก URL /exec'}</span>
+            <span>{copiedUrl ? 'คัดลอก /exec แล้ว' : 'คัดลอก Gateway URL'}</span>
           </button>
 
           <a
             href={CRD_APPSHEET_SHORTCUT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="bento-pill-primary h-10 px-4 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+            className="crd-btn-primary whitespace-nowrap"
           >
             <Smartphone className="h-4 w-4 shrink-0" />
             <span>เปิด AppSheet มือถือ</span>
@@ -327,7 +254,7 @@ export default function CrdLiveOperationsPanel({
         </div>
       </div>
 
-      {/* 4 Independent Workstream Operation Buttons Grid */}
+      {/* 4 Independent Workstream Operation Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {CRD_LIVE_OPERATIONS.map((item) => {
           const Icon = item.icon;
@@ -335,49 +262,49 @@ export default function CrdLiveOperationsPanel({
           const isLoading = opState.status === 'loading';
           const isSuccess = opState.status === 'success';
           const isError = opState.status === 'error';
+          const isPayloadVisible = Boolean(expandedPayloads[item.id]);
 
-          return (
-            <div
-              key={item.id}
-              className={`rounded-2xl bg-background/80 dark:bg-slate-900/60 border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-all ${item.accentClass}`}
-            >
+          const cardInner = (
+            <>
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
                     <div
-                      className={`w-10 h-10 rounded-xl border shrink-0 flex items-center justify-center ${item.iconBgClass}`}
+                      className={`w-10 h-10 rounded-full border shrink-0 flex items-center justify-center ${item.iconBgClass}`}
                     >
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-muted text-foreground">
+                        <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100">
                           {item.badge}
                         </span>
                         {opState.latencyMs != null && (
-                          <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                          <span className="font-mono tabular-nums text-[11px] text-emerald-600 dark:text-emerald-400">
                             {opState.latencyMs} ms
                           </span>
                         )}
                       </div>
-                      <h3 className="font-display font-bold text-sm sm:text-base text-foreground mt-1.5 leading-snug">
+                      <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white mt-1.5 leading-snug">
                         {item.title}
                       </h3>
                     </div>
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {item.subtitle}
                 </p>
 
-                {/* Outbound Payload Preview */}
-                <div className="rounded-xl bg-muted/60 border border-border/70 px-3 py-2 font-mono text-[11px] text-muted-foreground overflow-x-auto">
-                  {JSON.stringify(item.payload)}
-                </div>
+                {/* Collapsible Outbound Payload Preview (Hidden by Default) */}
+                {isPayloadVisible && (
+                  <pre className="rounded-2xl bg-slate-950 text-sky-200 border border-slate-800 px-3.5 py-2.5 font-mono text-[11px] overflow-x-auto leading-relaxed">
+                    {JSON.stringify(item.payload, null, 2)}
+                  </pre>
+                )}
               </div>
 
-              <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="text-xs flex items-center gap-1.5 min-w-0">
                   {isLoading && (
                     <span className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-semibold">
@@ -389,7 +316,7 @@ export default function CrdLiveOperationsPanel({
                     <button
                       type="button"
                       onClick={() => setActiveLogId(item.id)}
-                      className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer truncate"
+                      className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer truncate"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                       <span>สำเร็จ ({opState.timestamp}) · ดูผลลัพธ์</span>
@@ -406,46 +333,65 @@ export default function CrdLiveOperationsPanel({
                     </button>
                   )}
                   {opState.status === 'idle' && (
-                    <span className="text-muted-foreground">พร้อมส่งคำสั่งอิสระ</span>
+                    <span className="text-slate-500 dark:text-slate-400">พร้อมส่งคำสั่งอิสระ</span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                {/* Uniform 2-Tier Pill Actions */}
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() =>
-                      dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_WORK_WINDOW, {
-                        workId: item.workId,
-                        source: 'crd-live-operations-panel',
-                      })
-                    }
-                    className="bento-pill-btn h-9 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1 cursor-pointer"
-                    title={`เปิดหน้าต่างปฏิบัติงาน WORK ${item.workId}`}
+                    onClick={() => togglePayloadView(item.id)}
+                    aria-expanded={isPayloadVisible}
+                    className="crd-btn-secondary"
                   >
-                    <span>เปิด WORK {item.workId}</span>
+                    <Code2 className="h-3.5 w-3.5" />
+                    <span>{isPayloadVisible ? 'Hide Payload' : 'View Payload'}</span>
                   </button>
 
                   <button
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleRunOperation(item)}
-                    className="bento-pill-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
+                    className="crd-btn-primary"
                   >
                     {isLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
                       <Play className="h-3.5 w-3.5" />
                     )}
-                    <span>รันคำสั่ง {item.payload.workstream as string}</span>
+                    <span>Run WORK {item.workId}</span>
                   </button>
                 </div>
               </div>
+            </>
+          );
+
+          if (useLiquidCards) {
+            return (
+              <LiquidCard
+                key={item.id}
+                className={`rounded-3xl h-full py-5 border-white/85 dark:border-slate-700/70 bg-white/75 dark:bg-slate-900/65 ${item.accentClass}`}
+              >
+                <CardContent className="px-5 flex flex-col justify-between gap-4 h-full">
+                  {cardInner}
+                </CardContent>
+              </LiquidCard>
+            );
+          }
+
+          return (
+            <div
+              key={item.id}
+              className={`rounded-3xl bg-white/80 dark:bg-slate-900/65 border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-all ${item.accentClass}`}
+            >
+              {cardInner}
             </div>
           );
         })}
       </div>
 
-      {/* Live Response Inspector (Shows parsed JSON from response.text() -> JSON.parse()) */}
+      {/* Live Response Inspector */}
       {selectedItem && selectedResult && selectedResult.status !== 'idle' && (
         <div className="rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -461,7 +407,7 @@ export default function CrdLiveOperationsPanel({
             <button
               type="button"
               onClick={() => setActiveLogId(null)}
-              className="text-slate-400 hover:text-white text-xs cursor-pointer"
+              className="rounded-full px-3 py-1 bg-slate-800 text-slate-300 hover:text-white text-xs cursor-pointer"
             >
               ซ่อนผลลัพธ์
             </button>

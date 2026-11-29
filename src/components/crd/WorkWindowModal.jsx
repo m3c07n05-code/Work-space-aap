@@ -14,8 +14,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import AnimeAnimatedSlot from '@/components/common/AnimeAnimatedSlot';
 import WorkBlueprintSimulator from '@/components/crd/WorkBlueprintSimulator';
 import AiWorkflowPipelineRunner from '@/components/crd/AiWorkflowPipelineRunner';
+import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
+import { useThemeTone } from '@/lib/use-theme-tone';
 
 export default function WorkWindowModal() {
+  const { tone } = useThemeTone();
   const { 
     isOpen, 
     activeWorkId, 
@@ -460,15 +463,19 @@ export default function WorkWindowModal() {
                     </p>
                   </div>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowFolders(!showFolders)}
-                    className="rounded-xl h-8 px-3 text-xs font-medium border-border cursor-pointer hover:bg-muted shrink-0"
-                  >
-                    {showFolders ? 'ย่อแฟ้มเอกสาร 3D' : 'แสดงแฟ้มเอกสาร 3D'}
-                  </Button>
+                  <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-card/80 border border-border/70 shrink-0">
+                    <span className="text-xs font-semibold text-foreground whitespace-nowrap">
+                      {showFolders ? 'แสดงแฟ้ม 3D' : 'ซ่อนแฟ้ม 3D'}
+                    </span>
+                    <LiquidToggle
+                      size={26}
+                      tone={tone}
+                      checked={showFolders}
+                      onCheckedChange={setShowFolders}
+                      icons={{ off: NimbusToggleIcons.close, on: NimbusToggleIcons.check }}
+                      label="เปิดหรือปิดแฟ้มเอกสาร 3D"
+                    />
+                  </div>
                 </div>
 
                 {showFolders && (

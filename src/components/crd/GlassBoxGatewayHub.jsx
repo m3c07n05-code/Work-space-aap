@@ -24,6 +24,8 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toaster';
 import { openBackendModal } from '@/lib/backend-store';
 import { useWorkStore } from '@/lib/crd-work-store';
+import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
+import { useThemeTone } from '@/lib/use-theme-tone';
 import {
   CONFIRM_GATE_STATUSES,
   SYNCED_REPO_META,
@@ -252,6 +254,7 @@ function jsonResponse(obj) {
 }`;
 
 export default function GlassBoxGatewayHub({ onSelectWork }) {
+  const { tone } = useThemeTone();
   const { config, telemetry, livePayloads = [], manifestState } = useBackendGatewayState();
   const { workData, workConfigs } = useWorkStore();
   const [isSyncingManifest, setIsSyncingManifest] = useState(false);
@@ -574,38 +577,52 @@ export default function GlassBoxGatewayHub({ onSelectWork }) {
           </div>
         </div>
 
-        {/* 2-State Segmented Pill Switch */}
+        {/* LiquidToggle Confirm Gate Switch */}
         <div
           role="group"
           aria-label="สลับด่านยืนยัน WAITING_OWNER_CONFIRM หรือ APPROVED"
-          className="inline-flex items-center p-1 rounded-full bg-card border border-border/90 shadow-xs shrink-0 self-start md:self-auto"
+          className="inline-flex items-center gap-3 px-3.5 py-2 rounded-full bg-card/85 border border-border/90 shadow-xs shrink-0 self-start md:self-auto"
         >
           <button
             type="button"
             disabled={isTogglingGate}
             onClick={() => handleToggleConfirmGate(CONFIRM_GATE_STATUSES.WAITING)}
-            className={`h-8 px-3.5 rounded-full text-xs font-mono font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 ${
+            className={`text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
               !isGateApproved
-                ? 'bg-amber-500 text-white shadow-sm'
+                ? 'text-amber-600 dark:text-amber-400'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <ShieldAlert className="h-3.5 w-3.5" />
-            <span>WAITING_OWNER_CONFIRM</span>
+            WAITING_OWNER_CONFIRM
           </button>
+
+          <LiquidToggle
+            size={34}
+            tone={tone}
+            checked={isGateApproved}
+            disabled={isTogglingGate}
+            onCheckedChange={(nextApproved) =>
+              handleToggleConfirmGate(
+                nextApproved
+                  ? CONFIRM_GATE_STATUSES.APPROVED
+                  : CONFIRM_GATE_STATUSES.WAITING
+              )
+            }
+            icons={{ off: NimbusToggleIcons.close, on: NimbusToggleIcons.check }}
+            label="สลับด่านยืนยันเจ้าของงาน WAITING_OWNER_CONFIRM หรือ APPROVED"
+          />
 
           <button
             type="button"
             disabled={isTogglingGate}
             onClick={() => handleToggleConfirmGate(CONFIRM_GATE_STATUSES.APPROVED)}
-            className={`h-8 px-3.5 rounded-full text-xs font-mono font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 ${
+            className={`text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
               isGateApproved
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'text-emerald-600 dark:text-emerald-400'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>APPROVED</span>
+            APPROVED
           </button>
         </div>
       </div>
