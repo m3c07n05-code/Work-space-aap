@@ -15,6 +15,8 @@
    - **`App.html`**: กดปุ่ม `+` → เลือก **HTML** → ตั้งชื่อว่า `App` → วางเนื้อหาจาก `branch-portal/gas/App.html`
 3. กด **Save (Ctrl+S)**
 
+> **อัปเกรดจากเวอร์ชันก่อนหน้า (ฟอร์ม 7 หมวดใหม่):** วางไฟล์ `Code.gs`, `Index.html`, `App.html`, `Styles.html` ทับของเดิม → รัน `setupDatabase()` อีกครั้ง (ข้อมูลเดิมไม่หาย ระบบเพิ่มคอลัมน์ `category_notes_json` ให้อัตโนมัติ) → Deploy → Manage deployments → New version
+
 ### 2. รัน `setupDatabase()` ครั้งเดียวเพื่อสร้างฐานข้อมูล Private Google Sheet (5 แท็บ)
 1. บนแถบเครื่องมือด้านบนของ Apps Script Editor เลือกฟังก์ชัน **`setupDatabase`** จากเมนู Dropdown
 2. กดปุ่ม **Run (เรียกใช้)** → กดอนุญาตสิทธิ์ (Review Permissions → Allow)

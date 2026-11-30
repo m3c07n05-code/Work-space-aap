@@ -28,7 +28,11 @@ var PORTAL_CONFIG = {
     DETAILS: 'Submission_Details',
     AUDIT: 'Audit_Log'
   },
+  NOTE_MAX_LEN: 500,
   DETAIL_CATEGORIES: [
+    '01_DEBT',
+    '02_Z100',
+    '03_STOP_REV',
     '04_INTEREST',
     '05_1_PM',
     '05_2_PM_OTHER',
@@ -190,8 +194,13 @@ function setupDatabase() {
     'revision_no',
     'submitted_by',
     'submitted_at',
-    'updated_at'
+    'updated_at',
+    'category_notes_json'
   ]);
+  // Migration: older deployments lack the trailing category_notes_json column
+  if (shSummary.getRange(1, 18).getValue() !== 'category_notes_json') {
+    shSummary.getRange(1, 18).setValue('category_notes_json');
+  }
   shSummary.getRange('A:C').setNumberFormat('@');
 
   // 4. Submission_Details (Format mem_id Col F and contract_ref Col H as @ Plain Text)
@@ -676,6 +685,7 @@ function getBranchDashboard(token, reportMonth) {
       submitted_by: row.submitted_by,
       submitted_at: row.submitted_at,
       updated_at: row.updated_at,
+      category_notes: row.category_notes,
       is_locked: periodLock.is_locked,
       details_by_category: readActiveDetailsRows_(ss, row.report_month, branchCode)
     };
@@ -706,8 +716,9 @@ function getBranchDashboard(token, reportMonth) {
  * - Enforces session.branch_code (ignores client branch_code)
  * - Blocks if Period_Control.is_locked is TRUE
  * - Auto-pads Mem_ID to 5 digits and writes forced text ('00123)
- * - Verifies count === rows.length for list categories (04, 05.1, 05.2, 06, 07)
- * - Rejects member rows on 03_STOP_REV (count-only category)
+ * - Verifies count === rows.length for all list categories (01-04, 05.1, 05.2, 06, 07)
+ * - Categories 01/02/03 now carry member rows (count must equal rows)
+ * - Stores optional per-category notes as JSON in Submissions_Summary col 18
  * - Blocks duplicate Mem_ID within the same category
  * - Blocks overlapping Mem_ID between 05_1_PM and 05_2_PM_OTHER
  * - Marks ZERO_CONFIRMED if all counts === 0
@@ -745,16 +756,25 @@ function saveBranchSubmission(token, payload) {
     }
   }
 
-  // Category 03_STOP_REV must NEVER contain member rows
   var rawDetails = payload.details || {};
-  if (Array.isArray(rawDetails['03_STOP_REV']) && rawDetails['03_STOP_REV'].length > 0) {
-    return {
-      ok: false,
-      error: 'หมวด 3 (งดหมุนเวียน) ให้ระบุเฉพาะจำนวนรายเท่านั้น ห้ามส่งรายชื่อสมาชิก'
-    };
+
+  // Per-category optional notes (keyed by category code; plain text, capped)
+  var noteKeys = ['01_DEBT','02_Z100','03_STOP_REV','04_INTEREST','05_1_PM','05_2_PM_OTHER','06_CANCEL_DEFER','07_LEGAL'];
+  var rawNotes = (payload.notes && typeof payload.notes === 'object') ? payload.notes : {};
+  var cleanNotes = {};
+  for (var nk = 0; nk < noteKeys.length; nk++) {
+    var nv = String(rawNotes[noteKeys[nk]] || '').replace(/\s+/g, ' ').trim();
+    if (nv.length > PORTAL_CONFIG.NOTE_MAX_LEN) {
+      return { ok: false, error: 'หมายเหตุหมวด ' + noteKeys[nk] + ' ยาวเกิน ' + PORTAL_CONFIG.NOTE_MAX_LEN + ' ตัวอักษร' };
+    }
+    if (nv) cleanNotes[noteKeys[nk]] = nv;
   }
+  var notesJson = JSON.stringify(cleanNotes);
 
   var categoryCountMap = {
+    '01_DEBT': counts.c01_debt,
+    '02_Z100': counts.c02_z100,
+    '03_STOP_REV': counts.c03_stop_rev,
     '04_INTEREST': counts.c04_interest_cnt,
     '05_1_PM': counts.c05_1_pm_cnt,
     '05_2_PM_OTHER': counts.c05_2_pm_other_cnt,
@@ -901,7 +921,8 @@ function saveBranchSubmission(token, payload) {
       nextRevisionNo,
       session.email,
       submittedAtIso,
-      nowIso
+      nowIso,
+      notesJson
     ];
 
     if (existingRowIdx > 0) {
@@ -1062,6 +1083,7 @@ function getAdminDashboard(token, reportMonth) {
         submitted_by: sub.submitted_by,
         submitted_at: sub.submitted_at,
         updated_at: sub.updated_at,
+        category_notes: sub.category_notes,
         details_by_category: branchDetails
       });
     } else {
@@ -1202,7 +1224,8 @@ function exportPeriodData(token, reportMonth) {
     'revision_no',
     'submitted_by',
     'submitted_at',
-    'updated_at'
+    'updated_at',
+    'category_notes_json'
   ];
 
   var summaryCsvLines = [summaryHeaders.join(',')];
@@ -1227,7 +1250,8 @@ function exportPeriodData(token, reportMonth) {
       revision_no: m.revision_no,
       submitted_by: m.submitted_by,
       submitted_at: m.submitted_at,
-      updated_at: m.updated_at
+      updated_at: m.updated_at,
+      category_notes_json: JSON.stringify(m.category_notes || {})
     };
     summaryJsonList.push(sObj);
 
@@ -1248,7 +1272,8 @@ function exportPeriodData(token, reportMonth) {
       sObj.revision_no,
       csvEscape_(sObj.submitted_by),
       csvEscape_(sObj.submitted_at),
-      csvEscape_(sObj.updated_at)
+      csvEscape_(sObj.updated_at),
+      csvEscape_(sObj.category_notes_json)
     ].join(','));
   }
 
@@ -1563,14 +1588,27 @@ function readSubmissionsSummaryRows_(ss) {
       revision_no: parseInt(r[13] || '1', 10) || 1,
       submitted_by: String(r[14] || ''),
       submitted_at: String(r[15] || ''),
-      updated_at: String(r[16] || '')
+      updated_at: String(r[16] || ''),
+      category_notes: parseNotesJson_(r[17])
     });
   }
   return list;
 }
 
+function parseNotesJson_(raw) {
+  try {
+    var o = JSON.parse(String(raw || '{}'));
+    return (o && typeof o === 'object') ? o : {};
+  } catch (e) {
+    return {};
+  }
+}
+
 function readActiveDetailsRows_(ss, reportMonth, branchCode) {
   var grouped = {
+    '01_DEBT': [],
+    '02_Z100': [],
+    '03_STOP_REV': [],
     '04_INTEREST': [],
     '05_1_PM': [],
     '05_2_PM_OTHER': [],

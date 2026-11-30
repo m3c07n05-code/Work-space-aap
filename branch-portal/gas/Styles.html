@@ -391,4 +391,23 @@
   .hidden {
     display: none !important;
   }
+
+  /* ===== Branch form spec (banner, typography, yes/no toggle) ===== */
+  .form-banner { margin-bottom: 14px; border-radius: 18px; overflow: hidden; border: 1px solid var(--glass-border); }
+  .form-banner img { display: block; width: 100%; height: auto; }
+  .form-title { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+  .hint-text { font-size: 13.5px; color: var(--text-muted); margin: 2px 0; }
+  .hint-inline { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+  .field-label { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .locked-field { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--glass-border); background: rgba(15, 23, 42, 0.55); font-weight: 700; font-size: 16px; }
+  .locked-field .lock-icon { margin-left: auto; }
+  .cat-title { margin: 6px 0 2px; font-size: 19px; font-weight: 700; line-height: 1.3; }
+  .cat-sub { font-size: 13.5px; color: var(--text-muted); }
+  .group-heading { margin: 18px 0 4px; font-size: 20px; font-weight: 700; }
+  .yn-toggle { display: inline-flex; border: 1px solid var(--glass-border); border-radius: 12px; overflow: hidden; }
+  .yn-toggle button { min-height: 40px; padding: 6px 18px; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14.5px; cursor: pointer; }
+  .yn-toggle button.on-yes { background: var(--accent-emerald); color: #04130D; font-weight: 700; }
+  .yn-toggle button.on-no { background: rgba(148, 163, 184, 0.32); color: var(--text-primary); font-weight: 700; }
+  .cat-body.hidden { display: none; }
+  .cat-note-label { font-size: 13.5px; color: var(--text-muted); margin: 10px 0 4px; display: block; }
 </style>

@@ -3,6 +3,22 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-30 11:49:19 Asia/Bangkok] — Branch Portal: ฟอร์มรายงาน 7 หมวด (มี/ไม่มี + จำนวนเปิดแถว + หมายเหตุรายหมวด + แบนเนอร์ FTC)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- `REQ-BRANCH-FORM-7CAT-SPEC-BANNER-NOTES-20261130` (ข้อกำหนดใหม่ทับ SOP เดิมที่ให้หมวด 3 เป็น count-only)
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after) — เฉพาะ `branch-portal/`
+- `gas/Code.gs`: หมวด 01/02/03 จากนับจำนวนอย่างเดียว → มีรายชื่อสมาชิก (count ต้องเท่ากับจำนวนแถว), ลบการปฏิเสธรายชื่อหมวด 3, เพิ่มคอลัมน์ท้าย `category_notes_json` (Submissions_Summary คอลัมน์ 18, migrate อัตโนมัติเมื่อรัน `setupDatabase()` ซ้ำ), ตรวจหมายเหตุ ≤500 ตัวอักษร, ส่งหมายเหตุผ่าน dashboard/admin matrix/export
+- `gas/Index.html`: หัวฟอร์มเป็นแบนเนอร์ FTC (base64 18KB) + ชื่อฟอร์ม + ศูนย์ (ล็อก) + รอบเดือน เดือน/พ.ศ.; ย้ายการ์ดหมวด 1–3 แบบ static ไปเรนเดอร์แบบไดนามิก; เอาอีเมลส่วนตัวออกจาก placeholder
+- `gas/App.html`: 8 การ์ด (หมวด 1–7, 5.1/5.2) ปุ่ม มี/ไม่มี + จำนวนเปิดแถว + หมายเหตุรายหมวด; ตัดคอลัมน์หมายเหตุรายแถว; วางด่วนเก็บชื่อเต็ม
+- `gas/Styles.html`: สไตล์หัวข้อ 19–20px ตัวหนา / ข้อความในวงเล็บ 13–14px เทา
+- `tests/mock_gas_test.cjs`: เทสต์ mock-GAS (ข้อมูลสมมติ)
+
+### การตรวจสอบ
+- `node branch-portal/tests/mock_gas_test.cjs` → ALL PASSED; jsdom client test → ALL PASSED; `test_crosscheck_synthetic.py` exit 0; สแกนไม่พบ `no-cors`/PII/secret
+- ยังไม่ commit/push (รออนุมัติ) และเจ้าของต้อง re-paste + `setupDatabase()` + Deploy เวอร์ชันใหม่
+
 ## [2026-11-30 08:30:00 Asia/Bangkok] — Build Isolated CRD Branch Reporting Portal (1-Link LINE-Ready) + CMS-2 Cross-Check Engine (`branch-portal/`)
 
 ### ข้อกำหนดที่เกี่ยวข้อง

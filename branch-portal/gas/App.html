@@ -12,51 +12,41 @@
   var SESSION_STORAGE_KEY = 'FTC_CRD_BRANCH_PORTAL_TOKEN_V1';
 
   var DETAIL_CATEGORY_SPECS = [
-    {
-      code: '04_INTEREST',
-      countField: 'c04_interest_cnt',
-      title: '4. ปรับอัตราดอกเบี้ยผิดนัด (Primary Focus)',
-      subtitle: 'ระบุจำนวนราย + รายชื่อสมาชิก (Mem_ID 5 หลัก, ชื่อ-นามสกุล, เลขที่สัญญา/หมายเหตุ ถ้ามี)',
-      primaryFocus: true,
-      hasContractRef: true,
-      placeholder: 'ตัวอย่างการวางจาก Excel หรือ LINE (1 บรรทัด = 1 ราย):\n00001 สมมติ ทดสอบหนึ่ง LN68001 ขอปรับอัตราดอกเบี้ย\n00002 สมมติ ทดสอบสอง'
-    },
-    {
-      code: '05_1_PM',
-      countField: 'c05_1_pm_cnt',
-      title: '5.1 พ้นสมาชิกภาพ — พม. ล้วน (Primary Focus)',
-      subtitle: 'เฉพาะสมาชิกที่มีเฉพาะสัญญา พม. เท่านั้น (หมายเหตุ: มีมติพ้น ≠ พ้นจริง)',
-      primaryFocus: true,
-      hasContractRef: false,
-      placeholder: 'ตัวอย่างการวาง (รหัส 5 หลัก + ชื่อ-นามสกุล):\n00003 สมมติ ทดสอบสาม มติพ้นงวดนี้'
-    },
-    {
-      code: '05_2_PM_OTHER',
-      countField: 'c05_2_pm_other_cnt',
-      title: '5.2 พ้นสมาชิกภาพ — พม. + สัญญาอื่น (Primary Focus)',
-      subtitle: 'สมาชิกที่มีสัญญา พม. และมีสัญญาเงินกู้อื่นคงค้างร่วมด้วย (ห้ามซ้ำกับข้อ 5.1 · มีมติพ้น ≠ พ้นจริง)',
-      primaryFocus: true,
-      hasContractRef: false,
-      placeholder: 'ตัวอย่างการวาง (รหัส 5 หลัก + ชื่อ-นามสกุล):\n00004 สมมติ ทดสอบสี่ มีสัญญาสามัญพ่วง'
-    },
-    {
-      code: '06_CANCEL_DEFER',
-      countField: 'c06_cancel_defer_cnt',
-      title: '6. ขอยกเลิกการผ่อนผัน',
-      subtitle: 'ระบุจำนวนราย + รายชื่อสมาชิกที่ขอยกเลิกการผ่อนผัน (Mem_ID 5 หลัก, ชื่อ-นามสกุล)',
-      primaryFocus: false,
-      hasContractRef: false,
-      placeholder: 'ตัวอย่างการวาง:\n00005 สมมติ ทดสอบห้า'
-    },
-    {
-      code: '07_LEGAL',
-      countField: 'c07_legal_cnt',
-      title: '7. ส่งดำเนินคดี',
-      subtitle: 'ระบุจำนวนราย + รายชื่อสมาชิกที่ส่งดำเนินคดี (Mem_ID 5 หลัก, ชื่อ-นามสกุล)',
-      primaryFocus: false,
-      hasContractRef: false,
-      placeholder: 'ตัวอย่างการวาง:\n00006 สมมติ ทดสอบหก'
-    }
+    { code: '01_DEBT', countField: 'c01_debt', title: '1. ติดตามหนี้',
+      subtitle: '(เลือก มี/ไม่มี — หากมี ให้ระบุจำนวนรายการ ระบบจะเปิดช่องกรอกตามจำนวน: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล)',
+      primaryFocus: false, hasContractRef: false,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 ราย):\n00001 สมมติ ทดสอบหนึ่ง' },
+    { code: '02_Z100', countField: 'c02_z100', title: '2. ติดตามหนี้ Z100 (01)',
+      subtitle: '(หมวดย่อย Z100 แยกจากหมวดติดตามหนี้ปกติ — หากมี ให้ระบุจำนวนรายการ: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล)',
+      primaryFocus: false, hasContractRef: false,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 ราย):\n00002 สมมติ ทดสอบสอง' },
+    { code: '03_STOP_REV', countField: 'c03_stop_rev', title: '3. งดหมุนเวียน',
+      subtitle: '(เลือก มี/ไม่มี — หากมี ให้ระบุจำนวนรายการ: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล)',
+      primaryFocus: false, hasContractRef: false,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 ราย):\n00003 สมมติ ทดสอบสาม' },
+    { code: '04_INTEREST', countField: 'c04_interest_cnt', title: '4. ปรับอัตราดอกเบี้ยผิดนัด',
+      subtitle: '(เลือก มี/ไม่มี — หากมี ให้ระบุจำนวนสัญญา แยก 1 สัญญาต่อ 1 แถว: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล | เลขสัญญาที่ปรับ)',
+      primaryFocus: true, hasContractRef: true,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 สัญญา):\n00004 สมมติ ทดสอบสี่ LN68001' },
+    { code: '05_1_PM', countField: 'c05_1_pm_cnt', group: '5. พ้นสมาชิกภาพ',
+      groupHint: '(แยกกรอกเป็น 2 กลุ่มย่อย — หากรอบเดือนนี้ไม่มี ให้เลือก "ไม่มี" หรือระบุ 0 ทั้งสองกลุ่ม · มีมติพ้น ≠ พ้นจริง)',
+      title: '5.1 พม.',
+      subtitle: '(เฉพาะสมาชิกที่พ้นสมาชิกภาพ พม. เท่านั้น — ระบุจำนวนรายการ: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล)',
+      primaryFocus: true, hasContractRef: false,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 ราย):\n00005 สมมติ ทดสอบห้า' },
+    { code: '05_2_PM_OTHER', countField: 'c05_2_pm_other_cnt',
+      title: '5.2 พม. + สัญญาอื่น',
+      subtitle: '(พม. พร้อมสัญญาเงินกู้อื่นคงค้าง — ห้ามซ้ำกับ 5.1 · ระบุจำนวนรายการ: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล)',
+      primaryFocus: true, hasContractRef: false,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 ราย):\n00006 สมมติ ทดสอบหก' },
+    { code: '06_CANCEL_DEFER', countField: 'c06_cancel_defer_cnt', title: '6. ขอยกเลิกการผ่อนผัน',
+      subtitle: '(เลือก มี/ไม่มี — หากมี ให้ระบุจำนวนรายการ: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล)',
+      primaryFocus: false, hasContractRef: false,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 ราย):\n00007 สมมติ ทดสอบเจ็ด' },
+    { code: '07_LEGAL', countField: 'c07_legal_cnt', title: '7. ส่งดำเนินคดี',
+      subtitle: '(เลือก มี/ไม่มี — หากมี ให้ระบุจำนวนรายการ: รหัสสมาชิก 5 หลัก | ชื่อ-สกุล)',
+      primaryFocus: false, hasContractRef: false,
+      placeholder: 'วางจาก Excel / LINE (1 บรรทัด = 1 ราย):\n00008 สมมติ ทดสอบแปด' }
   ];
 
   var APP_STATE = {
@@ -64,7 +54,11 @@
     session: null,
     activeReportMonth: window.__INITIAL_REPORT_MONTH__ || '2026-11',
     branchPeriod: null,
+    branchNotes: {},
     branchRowsByCat: {
+      '01_DEBT': [],
+      '02_Z100': [],
+      '03_STOP_REV': [],
       '04_INTEREST': [],
       '05_1_PM': [],
       '05_2_PM_OTHER': [],
@@ -304,7 +298,7 @@
       document.getElementById('branchWorkspace').classList.remove('hidden');
       document.getElementById('branchHeaderCode').textContent = s.branch_code;
       document.getElementById('branchHeaderName').textContent = s.branch_name;
-      document.getElementById('branchReportMonthSelect').value = APP_STATE.activeReportMonth;
+      syncMonthSelectsFromValue();
       loadBranchDashboard();
     }
   }
@@ -314,14 +308,45 @@
    * ======================================================================== */
 
   function bindStaticCountListeners() {
-    ['cnt_01_DEBT', 'cnt_02_Z100', 'cnt_03_STOP_REV'].forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) {
-        el.addEventListener('input', function() {
-          runLiveBranchValidation();
-        });
-      }
-    });
+    // Counts are rendered dynamically per category card (see renderDetailCategoryCards)
+  }
+
+  var MONTH_NAMES_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+  /** Builds เดือน / พ.ศ. selects once; internal value stays YYYY-MM (CE). */
+  function initMonthSelects() {
+    var mSel = document.getElementById('branchMonthPart');
+    var ySel = document.getElementById('branchYearPart');
+    if (!mSel || !ySel || mSel.options.length) return;
+    for (var m = 0; m < 12; m++) {
+      mSel.add(new Option(MONTH_NAMES_TH[m], (m < 9 ? '0' : '') + (m + 1)));
+    }
+    var nowCe = new Date().getFullYear();
+    for (var y = nowCe - 2; y <= nowCe + 1; y++) {
+      ySel.add(new Option('พ.ศ. ' + (y + 543), String(y)));
+    }
+  }
+
+  function syncMonthSelectsFromValue() {
+    initMonthSelects();
+    var v = String(APP_STATE.activeReportMonth || '');
+    var mm = v.match(/^(\d{4})-(\d{2})$/);
+    if (!mm) return;
+    var ySel = document.getElementById('branchYearPart');
+    var hasYear = false;
+    for (var i = 0; i < ySel.options.length; i++) { if (ySel.options[i].value === mm[1]) hasYear = true; }
+    if (!hasYear) ySel.add(new Option('พ.ศ. ' + (parseInt(mm[1], 10) + 543), mm[1]));
+    ySel.value = mm[1];
+    document.getElementById('branchMonthPart').value = mm[2];
+    document.getElementById('branchReportMonthSelect').value = v;
+  }
+
+  function handleMonthPartsChange() {
+    var y = document.getElementById('branchYearPart').value;
+    var m = document.getElementById('branchMonthPart').value;
+    if (!y || !m) return;
+    document.getElementById('branchReportMonthSelect').value = y + '-' + m;
+    handleBranchMonthChange();
   }
 
   function renderDetailCategoryCards() {
@@ -331,51 +356,64 @@
 
     for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
       var spec = DETAIL_CATEGORY_SPECS[i];
+      var c = spec.code;
       var focusClass = spec.primaryFocus ? 'cat-card primary-focus' : 'cat-card';
+      if (spec.group) {
+        htmlParts.push(
+          '<div class="group-heading">' + escapeHtml(spec.group) + '</div>' +
+          '<div class="cat-sub" style="margin-bottom: 8px;">' + escapeHtml(spec.groupHint || '') + '</div>'
+        );
+      }
       htmlParts.push(
-        '<div class="' + focusClass + '" id="card_' + spec.code + '">' +
+        '<div class="' + focusClass + '" id="card_' + c + '">' +
           '<div class="cat-header">' +
             '<div>' +
-              '<span class="brand-badge">' + spec.code + (spec.primaryFocus ? ' · PRIMARY FOCUS' : '') + '</span>' +
-              '<h3 style="margin: 6px 0 2px; font-size: 16px;">' + escapeHtml(spec.title) + '</h3>' +
-              '<div style="font-size: 12.5px; color: var(--text-muted);">' + escapeHtml(spec.subtitle) + '</div>' +
+              '<h3 class="cat-title">' + escapeHtml(spec.title) + '</h3>' +
+              '<div class="cat-sub">' + escapeHtml(spec.subtitle) + '</div>' +
             '</div>' +
-            '<div class="count-stepper">' +
-              '<label for="cnt_' + spec.code + '" style="font-size: 12.5px; color: var(--text-secondary);">จำนวน (ราย):</label>' +
-              '<input type="number" id="cnt_' + spec.code + '" min="0" value="0" class="input-field count-input" oninput="runLiveBranchValidation()" />' +
+            '<div class="yn-toggle" role="group" aria-label="มี/ไม่มี ' + escapeHtml(spec.title) + '">' +
+              '<button type="button" id="yes_' + c + '" onclick="setCategoryHas(\'' + c + '\', true)">มี</button>' +
+              '<button type="button" id="no_' + c + '" onclick="setCategoryHas(\'' + c + '\', false)">ไม่มี</button>' +
             '</div>' +
           '</div>' +
 
-          '<!-- Smart Quick-Paste Box -->' +
-          '<div class="glass-card-compact" style="margin-top: 8px;">' +
-            '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">' +
-              '<span style="font-size: 12.5px; font-weight: 600; color: #C7D2FE;">ช่องวางรายชื่อด่วน (Smart Quick-Paste จาก Excel / LINE · เติม 0 นำหน้า 5 หลักอัตโนมัติ)</span>' +
-              '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
-                '<button type="button" class="btn btn-secondary btn-sm" onclick="handleParseQuickPaste(\'' + spec.code + '\')">แปลงรายชื่อเข้าตาราง + ซิงก์จำนวน</button>' +
-                '<button type="button" class="btn btn-secondary btn-sm" onclick="handleAddEmptyRow(\'' + spec.code + '\')">+ เพิ่มแถว</button>' +
-                '<button type="button" class="btn btn-danger btn-sm" onclick="handleClearCategoryRows(\'' + spec.code + '\')">ล้างหมวดนี้</button>' +
+          '<div class="cat-body hidden" id="body_' + c + '">' +
+            '<div class="count-stepper" style="margin-top: 10px;">' +
+              '<label for="cnt_' + c + '" class="cat-sub" style="color: var(--text-secondary);">จำนวน' + (spec.hasContractRef ? 'สัญญา' : 'รายการ') + ':</label>' +
+              '<input type="number" id="cnt_' + c + '" min="0" max="200" value="0" class="input-field count-input" onchange="handleCountChange(\'' + c + '\')" />' +
+            '</div>' +
+
+            '<div class="glass-card-compact" style="margin-top: 8px;">' +
+              '<details>' +
+                '<summary class="cat-sub" style="cursor: pointer; color: #C7D2FE;">วางรายชื่อด่วนจาก Excel / LINE (เติม 0 นำหน้า 5 หลักอัตโนมัติ)</summary>' +
+                '<div style="display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0;">' +
+                  '<button type="button" class="btn btn-secondary btn-sm" onclick="handleParseQuickPaste(\'' + c + '\')">แปลงรายชื่อเข้าตาราง</button>' +
+                '</div>' +
+                '<textarea id="paste_' + c + '" class="textarea-field" placeholder="' + escapeHtml(spec.placeholder) + '"></textarea>' +
+              '</details>' +
+
+              '<div id="status_' + c + '" style="font-size: 13px; margin-top: 6px;"></div>' +
+
+              '<div class="table-scroll" style="margin-top: 8px;">' +
+                '<table class="portal-table">' +
+                  '<thead><tr>' +
+                    '<th style="width: 44px;">#</th>' +
+                    '<th style="width: 120px;">รหัสสมาชิก (5 หลัก)</th>' +
+                    '<th>ชื่อ - สกุล</th>' +
+                    (spec.hasContractRef ? '<th style="width: 160px;">เลขสัญญาที่ปรับ</th>' : '') +
+                    '<th style="width: 60px;">ลบ</th>' +
+                  '</tr></thead>' +
+                  '<tbody id="tbody_' + c + '"></tbody>' +
+                '</table>' +
+              '</div>' +
+              '<div style="margin-top: 8px;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="handleAddEmptyRow(\'' + c + '\')">+ เพิ่มแถว</button>' +
               '</div>' +
             '</div>' +
-            '<textarea id="paste_' + spec.code + '" class="textarea-field" placeholder="' + escapeHtml(spec.placeholder) + '"></textarea>' +
-
-            '<div id="status_' + spec.code + '" style="font-size: 12.5px; margin-top: 6px;"></div>' +
-
-            '<div class="table-scroll" style="margin-top: 8px;">' +
-              '<table class="portal-table">' +
-                '<thead>' +
-                  '<tr>' +
-                    '<th style="width: 48px;">#</th>' +
-                    '<th style="width: 120px;">Mem_ID (5 หลัก)</th>' +
-                    '<th>ชื่อ - นามสกุล</th>' +
-                    (spec.hasContractRef ? '<th style="width: 145px;">เลขสัญญา (ถ้ามี)</th>' : '') +
-                    '<th style="width: 180px;">หมายเหตุ</th>' +
-                    '<th style="width: 64px;">ลบ</th>' +
-                  '</tr>' +
-                '</thead>' +
-                '<tbody id="tbody_' + spec.code + '"></tbody>' +
-              '</table>' +
-            '</div>' +
           '</div>' +
+
+          '<label class="cat-note-label" for="note_' + c + '">• หมายเหตุ <span class="hint-inline">(ระบุรายละเอียดเพิ่มเติมของหมวดนี้ ถ้ามี)</span></label>' +
+          '<textarea id="note_' + c + '" class="textarea-field" style="min-height: 56px;" maxlength="500" oninput="handleCategoryNoteInput(\'' + c + '\', this.value)"></textarea>' +
         '</div>'
       );
     }
@@ -384,6 +422,52 @@
     for (var j = 0; j < DETAIL_CATEGORY_SPECS.length; j++) {
       renderCategoryTableRows(DETAIL_CATEGORY_SPECS[j].code);
     }
+  }
+
+  /** Show/hide count + rows body and highlight มี / ไม่มี from the current row list. */
+  function applyCategoryUi(catCode) {
+    var rows = APP_STATE.branchRowsByCat[catCode] || [];
+    var has = rows.length > 0;
+    var body = document.getElementById('body_' + catCode);
+    var yes = document.getElementById('yes_' + catCode);
+    var no = document.getElementById('no_' + catCode);
+    if (body) body.classList.toggle('hidden', !has);
+    if (yes) yes.className = has ? 'on-yes' : '';
+    if (no) no.className = has ? '' : 'on-no';
+    var cntEl = document.getElementById('cnt_' + catCode);
+    if (cntEl) cntEl.value = String(rows.length);
+  }
+
+  function setCategoryHas(catCode, has) {
+    if (has) {
+      if (!(APP_STATE.branchRowsByCat[catCode] || []).length) {
+        APP_STATE.branchRowsByCat[catCode] = [{ mem_id: '', member_name: '', contract_ref: '', note: '' }];
+      }
+    } else {
+      APP_STATE.branchRowsByCat[catCode] = [];
+      var ta = document.getElementById('paste_' + catCode);
+      if (ta) ta.value = '';
+    }
+    renderCategoryTableRows(catCode);
+    runLiveBranchValidation();
+  }
+
+  /** Count input spawns exactly N editable rows (keeps existing rows, trims from the end). */
+  function handleCountChange(catCode) {
+    var cntEl = document.getElementById('cnt_' + catCode);
+    var n = parseInt((cntEl && cntEl.value) || '0', 10);
+    if (isNaN(n) || n < 0) n = 0;
+    if (n > 200) n = 200;
+    var rows = APP_STATE.branchRowsByCat[catCode] || [];
+    while (rows.length < n) rows.push({ mem_id: '', member_name: '', contract_ref: '', note: '' });
+    if (rows.length > n) rows.length = n;
+    APP_STATE.branchRowsByCat[catCode] = rows;
+    renderCategoryTableRows(catCode);
+    runLiveBranchValidation();
+  }
+
+  function handleCategoryNoteInput(catCode, val) {
+    APP_STATE.branchNotes[catCode] = String(val || '');
   }
 
   /**
@@ -425,13 +509,10 @@
           memId = pad5DigitMemId(m[1]);
           var rest = String(m[2] || '').trim();
           var tokens = rest.split(/\s+/);
-          if (tokens.length >= 3 && hasContractRef && /^[A-Za-z0-9\-\/]{4,}$/.test(tokens[2]) && /\d/.test(tokens[2])) {
-            memberName = tokens[0] + ' ' + tokens[1];
-            contractRef = tokens[2];
-            note = tokens.slice(3).join(' ');
-          } else if (tokens.length >= 3) {
-            memberName = tokens[0] + ' ' + tokens[1];
-            note = tokens.slice(2).join(' ');
+          var last = tokens[tokens.length - 1];
+          if (hasContractRef && tokens.length >= 2 && /^[A-Za-z0-9\-\/]{4,}$/.test(last) && /\d/.test(last)) {
+            contractRef = last;
+            memberName = tokens.slice(0, -1).join(' ');
           } else {
             memberName = rest;
           }
@@ -543,12 +624,13 @@
     var tbody = document.getElementById('tbody_' + catCode);
     if (!tbody || !spec) return;
     var rows = APP_STATE.branchRowsByCat[catCode] || [];
+    applyCategoryUi(catCode);
 
     if (rows.length === 0) {
-      var colSpan = spec.hasContractRef ? 6 : 5;
+      var colSpan = spec.hasContractRef ? 5 : 4;
       tbody.innerHTML =
         '<tr><td colspan="' + colSpan + '" style="text-align: center; color: var(--text-muted); padding: 14px;">' +
-        'ไม่มีรายชื่อในหมวดนี้ (0 ราย)' +
+        'ไม่มี (0 ราย)' +
         '</td></tr>';
       return;
     }
@@ -579,12 +661,6 @@
                   'oninput="handleCellEdit(\'' + catCode + '\',' + i + ',\'contract_ref\',this.value)" />' +
               '</td>'
             : '') +
-          '<td>' +
-            '<input type="text" class="input-field" style="min-height: 36px; padding: 4px 8px;" ' +
-              'value="' + escapeHtml(r.note || '') + '" ' +
-              'placeholder="หมายเหตุ" ' +
-              'oninput="handleCellEdit(\'' + catCode + '\',' + i + ',\'note\',this.value)" />' +
-          '</td>' +
           '<td>' +
             '<button type="button" class="btn btn-danger btn-sm" onclick="handleRemoveRow(\'' + catCode + '\',' + i + ')">ลบ</button>' +
           '</td>' +
@@ -669,14 +745,11 @@
   }
 
   function resetAllCategoriesToZero() {
-    document.getElementById('cnt_01_DEBT').value = '0';
-    document.getElementById('cnt_02_Z100').value = '0';
-    document.getElementById('cnt_03_STOP_REV').value = '0';
     for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
       var code = DETAIL_CATEGORY_SPECS[i].code;
       APP_STATE.branchRowsByCat[code] = [];
-      document.getElementById('cnt_' + code).value = '0';
-      document.getElementById('paste_' + code).value = '';
+      var ta = document.getElementById('paste_' + code);
+      if (ta) ta.value = '';
       renderCategoryTableRows(code);
     }
     runLiveBranchValidation();
@@ -711,6 +784,7 @@
   }
 
   function loadBranchDashboard() {
+    syncMonthSelectsFromValue();
     callServer('getBranchDashboard', [APP_STATE.token, APP_STATE.activeReportMonth], function(res) {
       if (!res || !res.ok) {
         showGlobalAlert((res && res.error) || 'ไม่สามารถโหลดข้อมูลสาขาได้', 'error');
@@ -738,9 +812,8 @@
       var cur = res.currentSubmission;
       var dets = res.currentDetailsByCategory || {};
 
-      document.getElementById('cnt_01_DEBT').value = cur ? String(cur.c01_debt) : '0';
-      document.getElementById('cnt_02_Z100').value = cur ? String(cur.c02_z100) : '0';
-      document.getElementById('cnt_03_STOP_REV').value = cur ? String(cur.c03_stop_rev) : '0';
+      var curNotes = (cur && cur.category_notes) || {};
+      APP_STATE.branchNotes = {};
 
       for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
         var spec = DETAIL_CATEGORY_SPECS[i];
@@ -753,8 +826,10 @@
             note: r.note || ''
           };
         });
-        var cntVal = cur ? cur[spec.countField] : catRows.length;
-        document.getElementById('cnt_' + spec.code).value = String(cntVal || 0);
+        var noteVal = String(curNotes[spec.code] || '');
+        APP_STATE.branchNotes[spec.code] = noteVal;
+        var noteEl = document.getElementById('note_' + spec.code);
+        if (noteEl) noteEl.value = noteVal;
         renderCategoryTableRows(spec.code);
       }
 
@@ -772,16 +847,13 @@
 
     var payload = {
       reportMonth: APP_STATE.activeReportMonth,
-      c01_debt: parseInt(document.getElementById('cnt_01_DEBT').value || '0', 10) || 0,
-      c02_z100: parseInt(document.getElementById('cnt_02_Z100').value || '0', 10) || 0,
-      c03_stop_rev: parseInt(document.getElementById('cnt_03_STOP_REV').value || '0', 10) || 0,
-      c04_interest_cnt: parseInt(document.getElementById('cnt_04_INTEREST').value || '0', 10) || 0,
-      c05_1_pm_cnt: parseInt(document.getElementById('cnt_05_1_PM').value || '0', 10) || 0,
-      c05_2_pm_other_cnt: parseInt(document.getElementById('cnt_05_2_PM_OTHER').value || '0', 10) || 0,
-      c06_cancel_defer_cnt: parseInt(document.getElementById('cnt_06_CANCEL_DEFER').value || '0', 10) || 0,
-      c07_legal_cnt: parseInt(document.getElementById('cnt_07_LEGAL').value || '0', 10) || 0,
-      details: APP_STATE.branchRowsByCat
+      details: APP_STATE.branchRowsByCat,
+      notes: APP_STATE.branchNotes
     };
+    for (var pi = 0; pi < DETAIL_CATEGORY_SPECS.length; pi++) {
+      var ps = DETAIL_CATEGORY_SPECS[pi];
+      payload[ps.countField] = (APP_STATE.branchRowsByCat[ps.code] || []).length;
+    }
 
     var btn = document.getElementById('btnSubmitBranchReport');
     btn.disabled = true;
@@ -886,7 +958,7 @@
 
   function loadHistoryMonthIntoEditor(reportMonth) {
     APP_STATE.activeReportMonth = reportMonth;
-    document.getElementById('branchReportMonthSelect').value = reportMonth;
+    syncMonthSelectsFromValue();
     switchBranchTab('FORM');
     loadBranchDashboard();
   }
@@ -894,7 +966,7 @@
   function openHistoryDrillModal(historyIdx) {
     var item = (APP_STATE.branchHistory || [])[historyIdx];
     if (!item) return;
-    openDrillModalForRecord(item.branch_code + ' · ' + item.branch_name + ' (งวด ' + item.report_month + ')', item.details_by_category);
+    openDrillModalForRecord(item.branch_code + ' · ' + item.branch_name + ' (งวด ' + item.report_month + ')', item.details_by_category, item.category_notes);
   }
 
   /* ========================================================================
@@ -1045,7 +1117,8 @@
     var m = dash.matrix[matrixIdx];
     openDrillModalForRecord(
       m.branch_code + ' · ' + m.branch_name + ' (งวด ' + m.report_month + ' · ' + m.status + ')',
-      m.details_by_category
+      m.details_by_category,
+      m.category_notes
     );
   }
 
@@ -1053,10 +1126,11 @@
    * 5. DRILL-DOWN MODAL & UTILITIES
    * ======================================================================== */
 
-  function openDrillModalForRecord(titleText, detailsByCat) {
+  function openDrillModalForRecord(titleText, detailsByCat, notesByCat) {
     document.getElementById('drillModalTitle').textContent = titleText;
     var body = document.getElementById('drillModalBody');
     var dets = detailsByCat || {};
+    var notes = notesByCat || {};
     var blocks = [];
 
     for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
@@ -1068,7 +1142,7 @@
       if (rows.length === 0) {
         blocks.push('<div style="font-size: 12.5px; color: var(--text-muted);">ไม่มีรายการในหมวดนี้</div>');
       } else {
-        blocks.push('<div class="table-scroll"><table class="portal-table"><thead><tr><th>#</th><th>Mem_ID</th><th>ชื่อ-นามสกุล</th><th>เลขสัญญา</th><th>หมายเหตุ</th></tr></thead><tbody>');
+        blocks.push('<div class="table-scroll"><table class="portal-table"><thead><tr><th>#</th><th>Mem_ID</th><th>ชื่อ-นามสกุล</th><th>เลขสัญญา</th></tr></thead><tbody>');
         for (var r = 0; r < rows.length; r++) {
           blocks.push(
             '<tr>' +
@@ -1076,11 +1150,13 @@
               '<td class="mono" style="font-weight: 700; color: #67E8F9;">' + escapeHtml(rows[r].mem_id) + '</td>' +
               '<td>' + escapeHtml(rows[r].member_name) + '</td>' +
               '<td class="mono">' + escapeHtml(rows[r].contract_ref || '-') + '</td>' +
-              '<td>' + escapeHtml(rows[r].note || '-') + '</td>' +
             '</tr>'
           );
         }
         blocks.push('</tbody></table></div>');
+      }
+      if (notes[spec.code]) {
+        blocks.push('<div style="font-size: 13.5px; margin-top: 6px; color: var(--text-secondary);">• หมายเหตุ: ' + escapeHtml(notes[spec.code]) + '</div>');
       }
       blocks.push('</div>');
     }
