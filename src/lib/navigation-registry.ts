@@ -97,6 +97,13 @@ export const FRONT_OFFICE_NAV_ITEMS: FrontOfficeNavItem[] = [
     description: 'เลื่อนไปยังแผงควบคุมสายงานหลัก WORK 1–9',
   },
   {
+    id: 'branch-onedrive',
+    name: '10 สาขา & OneDrive',
+    mode: 'anchor',
+    target: 'crd-branch-onedrive-hub',
+    description: 'เลื่อนไปยังศูนย์ติดตาม 10 สาขา และแผนผังโครงสร้าง OneDrive (Zero-PII)',
+  },
+  {
     id: 'workspace-hub',
     name: 'Workspace',
     mode: 'anchor',

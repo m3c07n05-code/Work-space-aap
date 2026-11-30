@@ -29,6 +29,7 @@ import CooperativeAnalyticsDashboard from '@/components/crd/CooperativeAnalytics
 import CrdLiveOperationsPanel from '@/components/crd/CrdLiveOperationsPanel';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
 import GoogleWorkspaceHubBento from '@/components/crd/GoogleWorkspaceHubBento';
+import BranchAndOneDriveHub from '@/components/crd/BranchAndOneDriveHub';
 import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
@@ -929,6 +930,7 @@ export default function WorkProcessSection() {
         </div>
 
         {/* 4. Daily Collaboration Suite: 11-App Google Workspace Hub & Gemini AI Copilot */}
+        <BranchAndOneDriveHub />
         <GoogleWorkspaceHubBento selectedWorkId={selectedWorkId} />
         <GeminiCopilotBento selectedWorkId={selectedWorkId} />
 

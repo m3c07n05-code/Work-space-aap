@@ -13,6 +13,7 @@ import {
   BookOpen,
   Smartphone,
   ExternalLink,
+  Building2,
 } from 'lucide-react';
 import CrdLiveOperationsPanel, {
   CRD_LIVE_OPERATIONS,
@@ -38,8 +39,9 @@ import {
   useBackendGatewayState,
 } from '@/lib/user-backend-service';
 import BackOfficeAdminHub from '@/components/BackOfficeAdminHub';
+import BranchAndOneDriveHub from '@/components/crd/BranchAndOneDriveHub';
 
-type BackendSectionFilter = 'all' | 'admin-hub' | 'live-ops' | 'gateway' | 'script' | 'pipeline';
+type BackendSectionFilter = 'all' | 'branches-onedrive' | 'admin-hub' | 'live-ops' | 'gateway' | 'script' | 'pipeline';
 
 export default function BackendControlPage() {
   const navigate = useNavigate();
@@ -101,6 +103,7 @@ export default function BackendControlPage() {
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     { key: 'all', label: 'ทั้งหมด (ครบทุกแผง)', icon: LayoutGrid },
+    { key: 'branches-onedrive', label: '10 สาขา & OneDrive', icon: Building2 },
     { key: 'admin-hub', label: 'ศูนย์บัญชาการ 4 หมวด', icon: ServerCog },
     { key: 'live-ops', label: 'CRD Live Operations', icon: Activity },
     { key: 'gateway', label: 'Gateway & Manifest', icon: Wifi },
@@ -400,6 +403,10 @@ export default function BackendControlPage() {
         )}
 
         {/* Technical Control Modules (Kept mounted via CSS visibility so code editor & pipeline state never reset) */}
+        <div className={sectionFilter === 'all' || sectionFilter === 'branches-onedrive' ? 'block' : 'hidden'}>
+          <BranchAndOneDriveHub compactHeader />
+        </div>
+
         <div className={sectionFilter === 'all' || sectionFilter === 'admin-hub' ? 'block' : 'hidden'}>
           <BackOfficeAdminHub defaultActiveView="ai-studio" />
         </div>

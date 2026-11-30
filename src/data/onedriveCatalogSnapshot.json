@@ -1,0 +1,505 @@
+{
+  "schemaVersion": "crd-onedrive-web-catalog-v1",
+  "generatedAt": "2026-11-30T15:01:24.198031+00:00",
+  "host": "CMS-2",
+  "zeroPiiVerified": true,
+  "zeroSecretsVerified": true,
+  "work4RptCount": 27,
+  "works1To9": [
+    {
+      "workId": "WORK1",
+      "name": "WORK 1 — รายงานผู้มีมติ/คำขอพ้นสมาชิกภาพ",
+      "stream": "สายที่ 1: กระบวนการพ้นสมาชิกภาพ",
+      "handoffTo": "WORK2",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-11-16 17:42"
+    },
+    {
+      "workId": "WORK2",
+      "name": "WORK 2 — สรุปรายงานพ้น / ติดตามหลังมีมติพ้นสมาชิกภาพ",
+      "stream": "สายที่ 1: กระบวนการพ้นสมาชิกภาพ",
+      "handoffTo": "ปิดขั้นตอน / ประวัติการส่งฝ่ายสินเชื่อ",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-11-16 15:10"
+    },
+    {
+      "workId": "WORK3",
+      "name": "WORK 3 — รายงานติดตามหนี้และเคส",
+      "stream": "สายที่ 2: กระบวนการติดตามหนี้",
+      "handoffTo": "WORK4 (เมื่อต้องออกหนังสือบอกกล่าว/EMS) และรับผลกลับเข้า Timeline",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-10-29 14:41"
+    },
+    {
+      "workId": "WORK4",
+      "name": "WORK 4 — ระบบพิมพ์จดหมายบอกกล่าว (2, 4, 5 งวด & แจ้งพ้น) / ใบฟ้า EMS A6 / ใบนำส่ง A4",
+      "stream": "สายที่ 2: กระบวนการติดตามหนี้",
+      "handoffTo": "WORK3 (ส่งสถานะและเลข EMS กลับ Timeline)",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-11-20 15:47"
+    },
+    {
+      "workId": "WORK5",
+      "name": "WORK 5 — รายงานส่งออก / บันทึกส่งงานและประวัติ",
+      "stream": "งานสนับสนุนและงานเฉพาะทาง",
+      "handoffTo": "ประวัติการส่งงานย้อนหลัง",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-11-24 16:59"
+    },
+    {
+      "workId": "WORK6",
+      "name": "WORK 6 — สแกนเช็คลิสเอกสารผ่อนผัน / AI ตรวจ PDF",
+      "stream": "งานสนับสนุนและงานเฉพาะทาง",
+      "handoffTo": "ผลตรวจและรายการเอกสารที่ขาดให้เจ้าหน้าที่ยืนยัน",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-11-16 14:48"
+    },
+    {
+      "workId": "WORK7",
+      "name": "WORK 7 — สรุปอนุมัติผ่อนผัน / ปรับค่างวด",
+      "stream": "งานสนับสนุนและงานเฉพาะทาง",
+      "handoffTo": "แบบฟอร์มส่งปรับค่างวด / แจ้งเตือนสมาชิก (WORK_7_LOCAL_STAGING)",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-11-16 15:19"
+    },
+    {
+      "workId": "WORK8",
+      "name": "WORK 8 — รายการจ่ายเงิน / ส่งหักธนาคารนอกระบบ",
+      "stream": "งานสนับสนุนและงานเฉพาะทาง",
+      "handoffTo": "สร้างไฟล์ Excel ใหม่สำหรับส่งหักธนาคาร",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2026-09-23 14:23"
+    },
+    {
+      "workId": "WORK9",
+      "name": "WORK 9 — พิมพ์จดหมายเฉพาะราย",
+      "stream": "งานสนับสนุนและงานเฉพาะทาง",
+      "handoffTo": "จดหมายเฉพาะสัญญา (Preview / Save Draft)",
+      "destinationExists": true,
+      "activeFileExists": true,
+      "activeFileUpdated": "2025-10-03 10:42"
+    }
+  ],
+  "reviewHub00": {
+    "exists": true,
+    "fileCount": 28,
+    "dirCount": 6,
+    "folders": [
+      {
+        "name": "01_งานพ้นสมาชิกภาพ_และ_ดึงเมลสาขา",
+        "fileCount": 13,
+        "lastModified": "2026-11-30 16:26"
+      },
+      {
+        "name": "02_สรุปรายงานพ้น_หลังมีมติ",
+        "fileCount": 2,
+        "lastModified": "2026-11-24 20:02"
+      },
+      {
+        "name": "03_งานติดตามหนี้",
+        "fileCount": 3,
+        "lastModified": "2026-11-30 16:23"
+      },
+      {
+        "name": "04_งานพิมพ์จดหมาย_ตรวจMapping",
+        "fileCount": 1,
+        "lastModified": "2026-11-24 20:02"
+      },
+      {
+        "name": "05_งานส่งออก_สั่งงานนธี",
+        "fileCount": 2,
+        "lastModified": "2026-11-30 19:56"
+      },
+      {
+        "name": "06_งานผ่อนผัน_เช็คลิสต์และปรับค่างวด",
+        "fileCount": 5,
+        "lastModified": "2026-11-26 17:30"
+      }
+    ]
+  },
+  "folder2026": {
+    "exists": true,
+    "fileCount": 1073,
+    "dirCount": 18,
+    "folders": [
+      {
+        "name": "#วิธีการชำระเงิน",
+        "fileCount": 12,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "2026 ขอวาระ+รายงานที่ประชุม คณง",
+        "fileCount": 27,
+        "lastModified": "2026-11-17 10:39"
+      },
+      {
+        "name": "2026 ค้นสัญญา",
+        "fileCount": 2,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "2026 งานตามหนี้ ศปง.+สนง.ใหญ่",
+        "fileCount": 207,
+        "lastModified": "2026-11-18 10:37"
+      },
+      {
+        "name": "2026 งานผ่อนผันทั้งหมด",
+        "fileCount": 207,
+        "lastModified": "2026-11-26 16:17"
+      },
+      {
+        "name": "2026 จดหมายตามหนี้",
+        "fileCount": 472,
+        "lastModified": "2026-11-18 14:05"
+      },
+      {
+        "name": "2026 ปรับอัตราดอกเบี้ย",
+        "fileCount": 11,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "2026 พ้นสมาชิกภาพ",
+        "fileCount": 29,
+        "lastModified": "2026-11-24 18:55"
+      },
+      {
+        "name": "2026 มาตรการ 1 ช่วยสมาชิกผู้ประสบภัยพิบัติ (อุทกภัย)",
+        "fileCount": 10,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "2026 มาตรการ 1 ช่วยเหลือภาคใต้",
+        "fileCount": 8,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "2026 ส่งงานฝ่าย",
+        "fileCount": 5,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "2026 ส่งหักนอกระบบ",
+        "fileCount": 2,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "งานพิมพ์ สันแฟ้ม+อินเด็กซ์",
+        "fileCount": 3,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "งานอื่นๆ",
+        "fileCount": 8,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "ถอดวาระ คณก_ส่งฟ้อง",
+        "fileCount": 18,
+        "lastModified": "2026-11-09 17:53"
+      },
+      {
+        "name": "บันทึกภายใน",
+        "fileCount": 2,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "พิมพ์จดหมาย",
+        "fileCount": 23,
+        "lastModified": "2026-11-09 11:16"
+      },
+      {
+        "name": "เอกสารคู่มือ+สอนงาน",
+        "fileCount": 20,
+        "lastModified": "2026-11-09 11:16"
+      }
+    ]
+  },
+  "coordinationCenter202611": {
+    "folderStats": {
+      "exists": true,
+      "fileCount": 21,
+      "dirCount": 5,
+      "folders": [
+        {
+          "name": "01_ติดตามหนี้",
+          "fileCount": 6,
+          "lastModified": "2026-11-27 09:23"
+        },
+        {
+          "name": "03_งดหมุนเวียน",
+          "fileCount": 7,
+          "lastModified": "2026-11-27 09:23"
+        },
+        {
+          "name": "04_ปรับอัตราดอกเบี้ยผิดนัด",
+          "fileCount": 5,
+          "lastModified": "2026-11-27 09:23"
+        },
+        {
+          "name": "05_พ้นสมาชิกภาพ",
+          "fileCount": 2,
+          "lastModified": "2026-11-27 09:23"
+        },
+        {
+          "name": "07_ส่งดำเนินคดี",
+          "fileCount": 1,
+          "lastModified": "2026-11-27 09:23"
+        }
+      ]
+    },
+    "receiptSummary": {
+      "reportMonth": "2026-11",
+      "totalBranches": 10,
+      "receivedBranches": 9,
+      "missingBranches": [
+        "BR-10"
+      ],
+      "generatedAtUtc": "2026-11-30T09:23:17.787436+00:00",
+      "branches": [
+        {
+          "branchId": "BR-01",
+          "branchName": "ภูเก็ต",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 2,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 1,
+            "02": 0,
+            "03": 0,
+            "04": 0,
+            "05": 0,
+            "06": 0,
+            "07": 1
+          }
+        },
+        {
+          "branchId": "BR-02",
+          "branchName": "ชลบุรี",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 3,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 0,
+            "02": 0,
+            "03": 3,
+            "04": 0,
+            "05": 0,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-03",
+          "branchName": "สงขลา",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 3,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 1,
+            "02": 0,
+            "03": 0,
+            "04": 1,
+            "05": 1,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-04",
+          "branchName": "ยโสธร",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 3,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 0,
+            "02": 0,
+            "03": 3,
+            "04": 0,
+            "05": 0,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-05",
+          "branchName": "นครราชสีมา",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 1,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 1,
+            "02": 0,
+            "03": 0,
+            "04": 0,
+            "05": 0,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-06",
+          "branchName": "เชียงใหม่",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 1,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 1,
+            "02": 0,
+            "03": 0,
+            "04": 0,
+            "05": 0,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-07",
+          "branchName": "สุราษฎร์ธานี",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 3,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 0,
+            "02": 0,
+            "03": 0,
+            "04": 3,
+            "05": 0,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-08",
+          "branchName": "ขอนแก่น",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 4,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 1,
+            "02": 0,
+            "03": 1,
+            "04": 1,
+            "05": 1,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-09",
+          "branchName": "กาญจนาภิเษก",
+          "status": "CONFIRMED",
+          "received": true,
+          "totalFiles": 1,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 1,
+            "02": 0,
+            "03": 0,
+            "04": 0,
+            "05": 0,
+            "06": 0,
+            "07": 0
+          }
+        },
+        {
+          "branchId": "BR-10",
+          "branchName": "นครศรีธรรมราช_รอตรวจยืนยัน",
+          "status": "CANDIDATE",
+          "received": false,
+          "totalFiles": 0,
+          "formResponseCount": 0,
+          "categories": {
+            "01": 0,
+            "02": 0,
+            "03": 0,
+            "04": 0,
+            "05": 0,
+            "06": 0,
+            "07": 0
+          }
+        }
+      ]
+    }
+  },
+  "uncompletedWork2569Aggregate": {
+    "totalAudited": 200,
+    "totalCompleted": 193,
+    "totalUncompleted": 7,
+    "completionRatePercent": 96.5,
+    "monthlyBreakdown": {
+      "พ.ค.": {
+        "total": 32,
+        "completed": 32,
+        "pending_hourglass": 0,
+        "pending_blank": 0,
+        "uncompleted": 0
+      },
+      "มิ.ย": {
+        "total": 20,
+        "completed": 20,
+        "pending_hourglass": 0,
+        "pending_blank": 0,
+        "uncompleted": 0
+      },
+      "ก.ค.": {
+        "total": 40,
+        "completed": 40,
+        "pending_hourglass": 0,
+        "pending_blank": 0,
+        "uncompleted": 0
+      },
+      "ส.ค.": {
+        "total": 19,
+        "completed": 19,
+        "pending_hourglass": 0,
+        "pending_blank": 0,
+        "uncompleted": 0
+      },
+      "ก.ย": {
+        "total": 43,
+        "completed": 42,
+        "pending_hourglass": 1,
+        "pending_blank": 0,
+        "uncompleted": 1
+      },
+      "ต.ค.": {
+        "total": 26,
+        "completed": 21,
+        "pending_hourglass": 0,
+        "pending_blank": 5,
+        "uncompleted": 5
+      },
+      "พ.ย.": {
+        "total": 20,
+        "completed": 19,
+        "pending_hourglass": 0,
+        "pending_blank": 1,
+        "uncompleted": 1
+      }
+    },
+    "novCrosscheck": {
+      "total_nov_items": 20,
+      "matched_in_work1_meeting_14": 9,
+      "prior_meeting_13": 6,
+      "new_cycle_pending": 1,
+      "installment_adjustment": 2,
+      "payment_received_hold": 1
+    }
+  }
+}
