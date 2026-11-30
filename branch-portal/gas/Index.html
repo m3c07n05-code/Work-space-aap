@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>CRD Branch Reporting Portal · ศูนย์ประสานงาน 10 แห่ง (FTC)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <div class="portal-shell">
+    <!-- ================================================================== -->
+    <!-- TOP BAR                                                            -->
+    <!-- ================================================================== -->
+    <header class="top-header">
+      <div>
+        <div class="brand-badge">
+          <span>FTC · CRD BRANCH PORTAL</span>
+          <span class="mono">1-LINK LINE READY</span>
+        </div>
+        <h1 style="margin: 8px 0 2px; font-size: 20px; font-weight: 700;">
+          ระบบส่งรายงานประจำเดือน ศูนย์ประสานงาน 10 แห่ง
+        </h1>
+        <div style="font-size: 12.5px; color: var(--text-muted);">
+          สหกรณ์เครดิตยูเนี่ยนฟรีเทรด จำกัด (FTC) · ตัดรอบวันที่ 20 (ส่งวันที่ 21 – 5 ของเดือนถัดไป)
+        </div>
+      </div>
+
+      <div id="userSessionBar" class="hidden" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span id="sessionBadgeText" class="status-pill status-open"></span>
+        <button type="button" id="btnLogout" class="btn btn-secondary btn-sm" onclick="handleLogout()">
+          ออกจากระบบ
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Status / Alert Banner -->
+    <div id="globalAlertBox" class="alert-box hidden"></div>
+
+    <!-- ================================================================== -->
+    <!-- 1. LOGIN SCREEN (Server-Side 6-Digit Email OTP + Fallback PIN)     -->
+    <!-- ================================================================== -->
+    <section id="loginSection" class="glass-card" style="max-width: 520px; margin: 24px auto;">
+      <div style="margin-bottom: 14px;">
+        <span class="brand-badge">ยืนยันตัวตนเข้าใช้งาน (รองรับ LINE Browser 100%)</span>
+        <h2 style="margin: 10px 0 4px; font-size: 18px;">เข้าสู่ระบบด้วยอีเมลศูนย์ประสานงาน</h2>
+        <p style="margin: 0; font-size: 13px; color: var(--text-secondary);">
+          กรอกอีเมลประจำศูนย์ประสานงาน (10 แห่ง) หรืออีเมลผู้ดูแลระบบ เพื่อรับรหัส OTP 6 หลักทางอีเมล
+        </p>
+      </div>
+
+      <!-- Auth Mode Switcher -->
+      <div class="tab-bar" style="margin-bottom: 14px;">
+        <button type="button" id="tabAuthOtp" class="tab-btn active" onclick="switchAuthMode('OTP')">
+          รหัส OTP ทางอีเมล (6 หลัก)
+        </button>
+        <button type="button" id="tabAuthPin" class="tab-btn" onclick="switchAuthMode('PIN')">
+          รหัส PIN สาขา (สำรอง)
+        </button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label for="loginEmailInput" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">
+            อีเมลศูนย์ประสานงาน / ผู้ดูแลระบบ
+          </label>
+          <input
+            type="email"
+            id="loginEmailInput"
+            class="input-field mono"
+            placeholder="เช่น pk@ftccoop.com หรือ ftc.txm@gmail.com"
+            autocomplete="email"
+          />
+        </div>
+
+        <!-- OTP Mode Box -->
+        <div id="authOtpPanel" style="display: flex; flex-direction: column; gap: 12px;">
+          <button type="button" id="btnRequestOtp" class="btn btn-primary" onclick="handleRequestOtp()">
+            ขอรหัส OTP 6 หลักทางอีเมล
+          </button>
+
+          <div id="otpVerifyBox" class="glass-card-compact hidden" style="display: flex; flex-direction: column; gap: 10px;">
+            <label for="loginOtpInput" style="font-size: 13px; font-weight: 600;">
+              กรอกรหัส OTP 6 หลักที่ได้รับทางอีเมล (อายุ 10 นาที)
+            </label>
+            <input
+              type="text"
+              id="loginOtpInput"
+              inputmode="numeric"
+              maxlength="6"
+              class="input-field mono"
+              style="text-align: center; font-size: 20px; letter-spacing: 6px; font-weight: 700;"
+              placeholder="000000"
+            />
+            <button type="button" id="btnVerifyOtp" class="btn btn-emerald" onclick="handleVerifyOtp()">
+              ยืนยันรหัส OTP เข้าสู่ระบบ
+            </button>
+          </div>
+        </div>
+
+        <!-- PIN Fallback Mode Box -->
+        <div id="authPinPanel" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <label for="loginPinInput" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">
+              รหัส PIN ประจำศูนย์ประสานงาน
+            </label>
+            <input
+              type="password"
+              id="loginPinInput"
+              class="input-field mono"
+              placeholder="กรอกรหัส PIN สาขาที่ตั้งไว้"
+            />
+          </div>
+          <button type="button" id="btnVerifyPin" class="btn btn-primary" onclick="handleVerifyPin()">
+            เข้าสู่ระบบด้วยรหัส PIN
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 2. BRANCH WORKSPACE (Self-Service & Isolated to session.branch_code) -->
+    <!-- ================================================================== -->
+    <section id="branchWorkspace" class="hidden">
+      <!-- Locked Branch Header -->
+      <div class="glass-card" style="margin-bottom: 16px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <div style="font-size: 12px; color: var(--text-muted);">ศูนย์ประสานงานที่กำลังปฏิบัติงาน (จำกัดสิทธิ์เฉพาะสาขา)</div>
+            <div style="font-size: 19px; font-weight: 700; margin-top: 2px;">
+              <span id="branchHeaderCode" class="mono" style="color: #818CF8;"></span> ·
+              <span id="branchHeaderName"></span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <div>
+              <label for="branchReportMonthSelect" style="font-size: 11.5px; color: var(--text-muted); display: block;">
+                งวดรายงาน (ReportMonth)
+              </label>
+              <input
+                type="month"
+                id="branchReportMonthSelect"
+                class="input-field mono"
+                style="min-height: 38px; padding: 6px 10px; width: 155px;"
+                onchange="handleBranchMonthChange()"
+              />
+            </div>
+            <div>
+              <div style="font-size: 11.5px; color: var(--text-muted);">วันตัดรอบ (Cutoff)</div>
+              <div id="branchCutoffText" class="mono" style="font-size: 13.5px; font-weight: 700;">-</div>
+            </div>
+            <span id="branchPeriodLockBadge" class="status-pill status-open">เปิดรับรายงาน</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Branch Tabs -->
+      <div class="tab-bar">
+        <button type="button" id="tabBranchForm" class="tab-btn active" onclick="switchBranchTab('FORM')">
+          1. ส่ง / แก้ไขรายงานประจำงวด (7 หมวดมาตรฐาน)
+        </button>
+        <button type="button" id="tabBranchHistory" class="tab-btn" onclick="switchBranchTab('HISTORY')">
+          2. ประวัติการส่งรายงานของสาขา
+        </button>
+      </div>
+
+      <!-- Verified Server ACK Confirmation Card (Shown ONLY after verified server response) -->
+      <div id="branchAckCard" class="glass-card hidden" style="margin-bottom: 16px; border-color: rgba(16, 185, 129, 0.55);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <span class="status-pill status-submitted">บันทึกข้อมูลและรับ Server ACK สำเร็จ</span>
+            <h3 style="margin: 8px 0 4px; font-size: 16.5px;" id="ackTitleText"></h3>
+            <div class="mono" style="font-size: 12.5px; color: var(--text-secondary);" id="ackMetaText"></div>
+          </div>
+          <button type="button" class="btn btn-emerald" onclick="copyBranchZeroPiiLineSummary()">
+            คัดลอกสรุปส่ง LINE (Zero-PII)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: Submit / Edit Report -->
+      <div id="branchTabFormPanel">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+          <div style="font-size: 13px; color: var(--text-secondary);">
+            หากงวดนี้ไม่มีรายการทั้ง 7 หมวด สามารถคงค่า <strong>0</strong> ทุกหมวดแล้วกดยืนยันส่งรายงาน (ระบบจะบันทึกสถานะ <span class="mono">ZERO_CONFIRMED</span>)
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetAllCategoriesToZero()">
+            ตั้งค่าเป็น 0 ทุกหมวด (ไม่มีรายการ)
+          </button>
+        </div>
+
+        <div class="cat-grid">
+          <!-- Category 01: ติดตามหนี้ -->
+          <div class="cat-card">
+            <div class="cat-header">
+              <div>
+                <span class="brand-badge">01_DEBT</span>
+                <h3 style="margin: 6px 0 2px; font-size: 16px;">1. ติดตามหนี้</h3>
+                <div style="font-size: 12.5px; color: var(--text-muted);">ระบุจำนวนรายการติดตามหนี้ปกติในงวด (0 = ไม่มีรายการ)</div>
+              </div>
+              <div class="count-stepper">
+                <label for="cnt_01_DEBT" style="font-size: 12.5px; color: var(--text-secondary);">จำนวน (ราย):</label>
+                <input type="number" id="cnt_01_DEBT" min="0" value="0" class="input-field count-input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 02: ติดตามหนี้ Z100 (01) -->
+          <div class="cat-card">
+            <div class="cat-header">
+              <div>
+                <span class="brand-badge">02_Z100</span>
+                <h3 style="margin: 6px 0 2px; font-size: 16px;">2. ติดตามหนี้ Z100 (01)</h3>
+                <div style="font-size: 12.5px; color: var(--text-muted);">แยกจากข้อ 1 อย่างชัดเจน · ระบุจำนวนรายการ Z100 (0 = ไม่มีรายการ)</div>
+              </div>
+              <div class="count-stepper">
+                <label for="cnt_02_Z100" style="font-size: 12.5px; color: var(--text-secondary);">จำนวน (ราย):</label>
+                <input type="number" id="cnt_02_Z100" min="0" value="0" class="input-field count-input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 03: งดหมุนเวียน (Count >= 0 ONLY — NO member list input box) -->
+          <div class="cat-card">
+            <div class="cat-header">
+              <div>
+                <span class="brand-badge">03_STOP_REV</span>
+                <h3 style="margin: 6px 0 2px; font-size: 16px;">3. งดหมุนเวียน (ระบุเฉพาะจำนวนราย)</h3>
+                <div style="font-size: 12.5px; color: var(--text-muted);">ตาม SOP 29 พ.ย. 2026: กรอกเฉพาะตัวเลขจำนวนรายเท่านั้น (ไม่ต้องกรอกรายชื่อสมาชิก)</div>
+              </div>
+              <div class="count-stepper">
+                <label for="cnt_03_STOP_REV" style="font-size: 12.5px; color: var(--text-secondary);">จำนวน (ราย):</label>
+                <input type="number" id="cnt_03_STOP_REV" min="0" value="0" class="input-field count-input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Detail Categories Container (04, 05.1, 05.2, 06, 07) rendered with Smart Quick-Paste -->
+          <div id="detailCategoriesContainer" class="cat-grid"></div>
+        </div>
+
+        <!-- Live Pre-Submit Validation Summary -->
+        <div id="liveValidationBanner" class="alert-box hidden" style="margin-top: 16px;"></div>
+
+        <!-- Submit Button Bar -->
+        <div class="glass-card" style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="font-size: 13px; color: var(--text-secondary);">
+            ระบบตรวจสอบรหัสสมาชิก 5 หลัก (<span class="mono">00123</span>) และตรวจความตรงกันของจำนวนรายชื่อก่อนบันทึกจริงทุกครั้ง
+          </div>
+          <button type="button" id="btnSubmitBranchReport" class="btn btn-primary" onclick="handleSaveBranchSubmission()">
+            ยืนยันส่งรายงานประจำเดือน
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: My Submission History -->
+      <div id="branchTabHistoryPanel" class="glass-card hidden">
+        <h3 style="margin: 0 0 12px; font-size: 17px;">ประวัติการส่งรายงานของสาขา (เฉพาะสาขาของท่าน)</h3>
+        <div class="table-scroll">
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>งวดรายงาน</th>
+                <th>สถานะ</th>
+                <th>Rev.</th>
+                <th>1.หนี้</th>
+                <th>2.Z100</th>
+                <th>3.งดหมุน</th>
+                <th>4.ดอกเบี้ย</th>
+                <th>5.1 พม.</th>
+                <th>5.2 พม.+อื่น</th>
+                <th>6.ยกเลิกผ่อน</th>
+                <th>7.คดี</th>
+                <th>อัปเดตล่าสุด</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="branchHistoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 3. ADMIN BACKOFFICE WORKSPACE (Same URL, Auto-Routed for ADMIN)    -->
+    <!-- ================================================================== -->
+    <section id="adminWorkspace" class="hidden">
+      <div class="glass-card" style="margin-bottom: 16px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div>
+            <span class="brand-badge">ADMIN BACKOFFICE · 10 COORDINATION CENTERS</span>
+            <h2 style="margin: 6px 0 2px; font-size: 19px;">ศูนย์ควบคุมและตรวจสอบรายงาน 10 ศูนย์ประสานงาน</h2>
+            <div style="font-size: 12.5px; color: var(--text-muted);">
+              ตรวจสอบสถานะเรียลไทม์ · ล็อกงวดรายงาน · ส่งออกไฟล์ CSV / JSON (รักษาเลข 0 นำหน้า Mem_ID 5 หลัก) สำหรับ CMS-2
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <div>
+              <label for="adminReportMonthSelect" style="font-size: 11.5px; color: var(--text-muted); display: block;">
+                งวดรายงาน (ReportMonth)
+              </label>
+              <input
+                type="month"
+                id="adminReportMonthSelect"
+                class="input-field mono"
+                style="min-height: 38px; padding: 6px 10px; width: 155px;"
+                onchange="loadAdminDashboard()"
+              />
+            </div>
+            <span id="adminPeriodLockBadge" class="status-pill status-open"></span>
+            <button type="button" id="btnTogglePeriodLock" class="btn btn-secondary btn-sm" onclick="handleTogglePeriodLock()">
+              สลับสถานะล็อกงวด
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadAdminDashboard()">
+              รีเฟรชข้อมูล
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div style="font-size: 12px; color: var(--text-muted);">ส่งรายงานแล้ว (Submitted / Zero)</div>
+          <div id="kpiSubmitted" class="kpi-value" style="color: #6EE7B7;">0 / 10</div>
+        </div>
+        <div class="kpi-card">
+          <div style="font-size: 12px; color: var(--text-muted);">รอส่งรายงาน (Pending)</div>
+          <div id="kpiPending" class="kpi-value" style="color: #FCD34D;">10</div>
+        </div>
+        <div class="kpi-card">
+          <div style="font-size: 12px; color: var(--text-muted);">รวมข้อ 4 ปรับดอกเบี้ยผิดนัด</div>
+          <div id="kpi04Interest" class="kpi-value" style="color: #818CF8;">0</div>
+        </div>
+        <div class="kpi-card">
+          <div style="font-size: 12px; color: var(--text-muted);">รวมข้อ 5.1 พ้นสมาชิกภาพ (พม.)</div>
+          <div id="kpi05_1Pm" class="kpi-value" style="color: #67E8F9;">0</div>
+        </div>
+        <div class="kpi-card">
+          <div style="font-size: 12px; color: var(--text-muted);">รวมข้อ 5.2 พม. + สัญญาอื่น</div>
+          <div id="kpi05_2PmOther" class="kpi-value" style="color: #F472B6;">0</div>
+        </div>
+      </div>
+
+      <!-- One-Click Export & Zero-PII LINE Summary Toolbar -->
+      <div class="glass-card" style="margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600;">
+          เครื่องมือส่งออกข้อมูลเข้า CMS-2 (`coord_form_crosscheck.py`) และสรุปสถานะส่ง LINE:
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="handleAdminExport('SUMMARY_CSV')">
+            Download Summary CSV
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="handleAdminExport('DETAILS_CSV')">
+            Download Details CSV (CMS-2 Ready)
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="handleAdminExport('JSON')">
+            Download JSON
+          </button>
+          <button type="button" class="btn btn-emerald btn-sm" onclick="copyAdminZeroPiiLineSummary()">
+            Copy 10-Center Zero-PII LINE Summary
+          </button>
+        </div>
+      </div>
+
+      <!-- 10-Center x 7-Category Interactive Matrix -->
+      <div class="glass-card">
+        <h3 style="margin: 0 0 12px; font-size: 17px;">ตารางสถานะ 10 ศูนย์ประสานงาน × 7 หมวดรายงาน</h3>
+        <div class="table-scroll">
+          <table class="portal-table">
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ศูนย์ประสานงาน (10 แห่ง)</th>
+                <th>สถานะ</th>
+                <th>Rev.</th>
+                <th>1.หนี้</th>
+                <th>2.Z100</th>
+                <th>3.งดหมุน</th>
+                <th>4.ดอกเบี้ย*</th>
+                <th>5.1 พม.*</th>
+                <th>5.2 พม.+อื่น*</th>
+                <th>6.ยกเลิกผ่อน</th>
+                <th>7.คดี</th>
+                <th>อัปเดตล่าสุด</th>
+                <th>รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="adminMatrixTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DRILL-DOWN MODAL (View Branch Detail Rows)                         -->
+    <!-- ================================================================== -->
+    <div id="detailDrillModal" class="modal-backdrop hidden">
+      <div class="modal-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+          <h3 id="drillModalTitle" style="margin: 0; font-size: 17px;">รายละเอียดรายชื่อสมาชิก</h3>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeDrillModal()">ปิดหน้าต่าง</button>
+        </div>
+        <div id="drillModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__INITIAL_REPORT_MONTH__ = "<?= initialReportMonth ?>";
+  </script>
+  <?!= include('App'); ?>
+</body>
+</html>

@@ -1,0 +1,1153 @@
+<script>
+  /**
+   * ==========================================================================
+   * CRD Branch Reporting Portal — Client Application Logic (App.html)
+   * ==========================================================================
+   * Invariants:
+   * - Zero-PII in LINE summary templates (counts & metadata only).
+   * - Never displays success UI before verified server ACK ({ ok: true, submissionId, revisionNo, updatedAt }).
+   * - Auto-pads Mem_ID to 5 digits ('00123') and validates count === rows.length + duplicate checks.
+   */
+
+  var SESSION_STORAGE_KEY = 'FTC_CRD_BRANCH_PORTAL_TOKEN_V1';
+
+  var DETAIL_CATEGORY_SPECS = [
+    {
+      code: '04_INTEREST',
+      countField: 'c04_interest_cnt',
+      title: '4. ปรับอัตราดอกเบี้ยผิดนัด (Primary Focus)',
+      subtitle: 'ระบุจำนวนราย + รายชื่อสมาชิก (Mem_ID 5 หลัก, ชื่อ-นามสกุล, เลขที่สัญญา/หมายเหตุ ถ้ามี)',
+      primaryFocus: true,
+      hasContractRef: true,
+      placeholder: 'ตัวอย่างการวางจาก Excel หรือ LINE (1 บรรทัด = 1 ราย):\n00001 สมมติ ทดสอบหนึ่ง LN68001 ขอปรับอัตราดอกเบี้ย\n00002 สมมติ ทดสอบสอง'
+    },
+    {
+      code: '05_1_PM',
+      countField: 'c05_1_pm_cnt',
+      title: '5.1 พ้นสมาชิกภาพ — พม. ล้วน (Primary Focus)',
+      subtitle: 'เฉพาะสมาชิกที่มีเฉพาะสัญญา พม. เท่านั้น (หมายเหตุ: มีมติพ้น ≠ พ้นจริง)',
+      primaryFocus: true,
+      hasContractRef: false,
+      placeholder: 'ตัวอย่างการวาง (รหัส 5 หลัก + ชื่อ-นามสกุล):\n00003 สมมติ ทดสอบสาม มติพ้นงวดนี้'
+    },
+    {
+      code: '05_2_PM_OTHER',
+      countField: 'c05_2_pm_other_cnt',
+      title: '5.2 พ้นสมาชิกภาพ — พม. + สัญญาอื่น (Primary Focus)',
+      subtitle: 'สมาชิกที่มีสัญญา พม. และมีสัญญาเงินกู้อื่นคงค้างร่วมด้วย (ห้ามซ้ำกับข้อ 5.1 · มีมติพ้น ≠ พ้นจริง)',
+      primaryFocus: true,
+      hasContractRef: false,
+      placeholder: 'ตัวอย่างการวาง (รหัส 5 หลัก + ชื่อ-นามสกุล):\n00004 สมมติ ทดสอบสี่ มีสัญญาสามัญพ่วง'
+    },
+    {
+      code: '06_CANCEL_DEFER',
+      countField: 'c06_cancel_defer_cnt',
+      title: '6. ขอยกเลิกการผ่อนผัน',
+      subtitle: 'ระบุจำนวนราย + รายชื่อสมาชิกที่ขอยกเลิกการผ่อนผัน (Mem_ID 5 หลัก, ชื่อ-นามสกุล)',
+      primaryFocus: false,
+      hasContractRef: false,
+      placeholder: 'ตัวอย่างการวาง:\n00005 สมมติ ทดสอบห้า'
+    },
+    {
+      code: '07_LEGAL',
+      countField: 'c07_legal_cnt',
+      title: '7. ส่งดำเนินคดี',
+      subtitle: 'ระบุจำนวนราย + รายชื่อสมาชิกที่ส่งดำเนินคดี (Mem_ID 5 หลัก, ชื่อ-นามสกุล)',
+      primaryFocus: false,
+      hasContractRef: false,
+      placeholder: 'ตัวอย่างการวาง:\n00006 สมมติ ทดสอบหก'
+    }
+  ];
+
+  var APP_STATE = {
+    token: '',
+    session: null,
+    activeReportMonth: window.__INITIAL_REPORT_MONTH__ || '2026-11',
+    branchPeriod: null,
+    branchRowsByCat: {
+      '04_INTEREST': [],
+      '05_1_PM': [],
+      '05_2_PM_OTHER': [],
+      '06_CANCEL_DEFER': [],
+      '07_LEGAL': []
+    },
+    branchHistory: [],
+    lastVerifiedAck: null,
+    adminDashboard: null
+  };
+
+  /* ========================================================================
+   * 1. INITIALIZATION & RPC BRIDGE
+   * ======================================================================== */
+
+  window.addEventListener('DOMContentLoaded', function() {
+    renderDetailCategoryCards();
+    bindStaticCountListeners();
+
+    var savedToken = '';
+    try {
+      savedToken = localStorage.getItem(SESSION_STORAGE_KEY) || '';
+    } catch (e) {
+      savedToken = '';
+    }
+
+    if (savedToken) {
+      callServer('getSession', [savedToken], function(res) {
+        if (res && res.ok && res.session) {
+          APP_STATE.token = savedToken;
+          APP_STATE.session = res.session;
+          if (res.activeReportMonth) {
+            APP_STATE.activeReportMonth = res.activeReportMonth;
+          }
+          enterAuthenticatedWorkspace();
+        } else {
+          clearStoredToken();
+        }
+      }, function() {
+        clearStoredToken();
+      });
+    }
+  });
+
+  function callServer(methodName, args, onSuccess, onError) {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      var runner = google.script.run
+        .withSuccessHandler(function(res) {
+          if (onSuccess) onSuccess(res);
+        })
+        .withFailureHandler(function(err) {
+          var msg = (err && err.message) ? err.message : String(err || 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+          showGlobalAlert(msg, 'error');
+          if (onError) onError(err);
+        });
+      runner[methodName].apply(runner, args || []);
+      return;
+    }
+    showGlobalAlert('ไม่พบสภาพแวดล้อม Google Apps Script (google.script.run)', 'error');
+  }
+
+  function showGlobalAlert(message, type) {
+    var box = document.getElementById('globalAlertBox');
+    if (!box) return;
+    if (!message) {
+      box.className = 'alert-box hidden';
+      box.textContent = '';
+      return;
+    }
+    var cls = 'alert-box ';
+    if (type === 'error') cls += 'alert-error';
+    else if (type === 'warn') cls += 'alert-warn';
+    else cls += 'alert-success';
+    box.className = cls;
+    box.textContent = message;
+  }
+
+  function clearStoredToken() {
+    APP_STATE.token = '';
+    APP_STATE.session = null;
+    try {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  /* ========================================================================
+   * 2. AUTHENTICATION FLOW (Email OTP + PIN Fallback)
+   * ======================================================================== */
+
+  function switchAuthMode(mode) {
+    var otpTab = document.getElementById('tabAuthOtp');
+    var pinTab = document.getElementById('tabAuthPin');
+    var otpPanel = document.getElementById('authOtpPanel');
+    var pinPanel = document.getElementById('authPinPanel');
+
+    if (mode === 'PIN') {
+      otpTab.classList.remove('active');
+      pinTab.classList.add('active');
+      otpPanel.classList.add('hidden');
+      pinPanel.classList.remove('hidden');
+    } else {
+      pinTab.classList.remove('active');
+      otpTab.classList.add('active');
+      pinPanel.classList.add('hidden');
+      otpPanel.classList.remove('hidden');
+    }
+    showGlobalAlert('', '');
+  }
+
+  function handleRequestOtp() {
+    var emailInput = document.getElementById('loginEmailInput');
+    var email = String(emailInput.value || '').trim().toLowerCase();
+    if (!email || email.indexOf('@') === -1) {
+      showGlobalAlert('กรุณากรอกอีเมลศูนย์ประสานงานให้ถูกต้อง', 'error');
+      return;
+    }
+
+    var btn = document.getElementById('btnRequestOtp');
+    btn.disabled = true;
+    btn.textContent = 'กำลังส่งรหัส OTP 6 หลัก...';
+    showGlobalAlert('', '');
+
+    callServer('requestOtp', [email], function(res) {
+      btn.disabled = false;
+      btn.textContent = 'ขอรหัส OTP 6 หลักทางอีเมลอีกครั้ง';
+      if (!res || !res.ok) {
+        showGlobalAlert((res && res.error) || 'ไม่สามารถส่งรหัส OTP ได้', 'error');
+        return;
+      }
+      document.getElementById('otpVerifyBox').classList.remove('hidden');
+      showGlobalAlert(res.message || 'ส่งรหัส OTP 6 หลักไปยังอีเมลเรียบร้อยแล้ว', 'success');
+      document.getElementById('loginOtpInput').focus();
+    }, function() {
+      btn.disabled = false;
+      btn.textContent = 'ขอรหัส OTP 6 หลักทางอีเมล';
+    });
+  }
+
+  function handleVerifyOtp() {
+    var email = String(document.getElementById('loginEmailInput').value || '').trim().toLowerCase();
+    var otp = String(document.getElementById('loginOtpInput').value || '').trim();
+    if (!email || !/^\d{6}$/.test(otp)) {
+      showGlobalAlert('กรุณากรอกรหัส OTP ตัวเลข 6 หลักให้ครบถ้วน', 'error');
+      return;
+    }
+
+    var btn = document.getElementById('btnVerifyOtp');
+    btn.disabled = true;
+    btn.textContent = 'กำลังตรวจสอบรหัส OTP...';
+
+    callServer('verifyOtp', [email, otp], function(res) {
+      btn.disabled = false;
+      btn.textContent = 'ยืนยันรหัส OTP เข้าสู่ระบบ';
+      if (!res || !res.ok) {
+        showGlobalAlert((res && res.error) || 'รหัส OTP ไม่ถูกต้อง', 'error');
+        return;
+      }
+      completeLoginSuccess(res);
+    }, function() {
+      btn.disabled = false;
+      btn.textContent = 'ยืนยันรหัส OTP เข้าสู่ระบบ';
+    });
+  }
+
+  function handleVerifyPin() {
+    var email = String(document.getElementById('loginEmailInput').value || '').trim().toLowerCase();
+    var pin = String(document.getElementById('loginPinInput').value || '').trim();
+    if (!email || !pin) {
+      showGlobalAlert('กรุณากรอกอีเมลสาขาและรหัส PIN ให้ครบถ้วน', 'error');
+      return;
+    }
+
+    var btn = document.getElementById('btnVerifyPin');
+    btn.disabled = true;
+    btn.textContent = 'กำลังตรวจสอบรหัส PIN...';
+
+    callServer('verifyPin', [email, pin], function(res) {
+      btn.disabled = false;
+      btn.textContent = 'เข้าสู่ระบบด้วยรหัส PIN';
+      if (!res || !res.ok) {
+        showGlobalAlert((res && res.error) || 'รหัส PIN ไม่ถูกต้อง', 'error');
+        return;
+      }
+      completeLoginSuccess(res);
+    }, function() {
+      btn.disabled = false;
+      btn.textContent = 'เข้าสู่ระบบด้วยรหัส PIN';
+    });
+  }
+
+  function completeLoginSuccess(res) {
+    APP_STATE.token = res.token;
+    APP_STATE.session = res.session;
+    if (res.activeReportMonth) {
+      APP_STATE.activeReportMonth = res.activeReportMonth;
+    }
+    try {
+      localStorage.setItem(SESSION_STORAGE_KEY, res.token);
+    } catch (e) {}
+    showGlobalAlert('', '');
+    enterAuthenticatedWorkspace();
+  }
+
+  function handleLogout() {
+    var tok = APP_STATE.token;
+    clearStoredToken();
+    document.getElementById('userSessionBar').classList.add('hidden');
+    document.getElementById('branchWorkspace').classList.add('hidden');
+    document.getElementById('adminWorkspace').classList.add('hidden');
+    document.getElementById('loginSection').classList.remove('hidden');
+    document.getElementById('otpVerifyBox').classList.add('hidden');
+    document.getElementById('loginOtpInput').value = '';
+    document.getElementById('loginPinInput').value = '';
+    showGlobalAlert('ออกจากระบบเรียบร้อยแล้ว', 'success');
+    if (tok) {
+      callServer('logout', [tok], function() {}, function() {});
+    }
+  }
+
+  function enterAuthenticatedWorkspace() {
+    var s = APP_STATE.session;
+    if (!s) return;
+
+    document.getElementById('loginSection').classList.add('hidden');
+    var sessionBar = document.getElementById('userSessionBar');
+    sessionBar.classList.remove('hidden');
+    document.getElementById('sessionBadgeText').textContent =
+      s.branch_code + ' · ' + s.branch_name + ' (' + s.role + ')';
+
+    if (s.role === 'ADMIN') {
+      document.getElementById('branchWorkspace').classList.add('hidden');
+      document.getElementById('adminWorkspace').classList.remove('hidden');
+      document.getElementById('adminReportMonthSelect').value = APP_STATE.activeReportMonth;
+      loadAdminDashboard();
+    } else {
+      document.getElementById('adminWorkspace').classList.add('hidden');
+      document.getElementById('branchWorkspace').classList.remove('hidden');
+      document.getElementById('branchHeaderCode').textContent = s.branch_code;
+      document.getElementById('branchHeaderName').textContent = s.branch_name;
+      document.getElementById('branchReportMonthSelect').value = APP_STATE.activeReportMonth;
+      loadBranchDashboard();
+    }
+  }
+
+  /* ========================================================================
+   * 3. BRANCH WORKSPACE & SMART QUICK-PASTE PARSER
+   * ======================================================================== */
+
+  function bindStaticCountListeners() {
+    ['cnt_01_DEBT', 'cnt_02_Z100', 'cnt_03_STOP_REV'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', function() {
+          runLiveBranchValidation();
+        });
+      }
+    });
+  }
+
+  function renderDetailCategoryCards() {
+    var container = document.getElementById('detailCategoriesContainer');
+    if (!container) return;
+    var htmlParts = [];
+
+    for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
+      var spec = DETAIL_CATEGORY_SPECS[i];
+      var focusClass = spec.primaryFocus ? 'cat-card primary-focus' : 'cat-card';
+      htmlParts.push(
+        '<div class="' + focusClass + '" id="card_' + spec.code + '">' +
+          '<div class="cat-header">' +
+            '<div>' +
+              '<span class="brand-badge">' + spec.code + (spec.primaryFocus ? ' · PRIMARY FOCUS' : '') + '</span>' +
+              '<h3 style="margin: 6px 0 2px; font-size: 16px;">' + escapeHtml(spec.title) + '</h3>' +
+              '<div style="font-size: 12.5px; color: var(--text-muted);">' + escapeHtml(spec.subtitle) + '</div>' +
+            '</div>' +
+            '<div class="count-stepper">' +
+              '<label for="cnt_' + spec.code + '" style="font-size: 12.5px; color: var(--text-secondary);">จำนวน (ราย):</label>' +
+              '<input type="number" id="cnt_' + spec.code + '" min="0" value="0" class="input-field count-input" oninput="runLiveBranchValidation()" />' +
+            '</div>' +
+          '</div>' +
+
+          '<!-- Smart Quick-Paste Box -->' +
+          '<div class="glass-card-compact" style="margin-top: 8px;">' +
+            '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">' +
+              '<span style="font-size: 12.5px; font-weight: 600; color: #C7D2FE;">ช่องวางรายชื่อด่วน (Smart Quick-Paste จาก Excel / LINE · เติม 0 นำหน้า 5 หลักอัตโนมัติ)</span>' +
+              '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="handleParseQuickPaste(\'' + spec.code + '\')">แปลงรายชื่อเข้าตาราง + ซิงก์จำนวน</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="handleAddEmptyRow(\'' + spec.code + '\')">+ เพิ่มแถว</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" onclick="handleClearCategoryRows(\'' + spec.code + '\')">ล้างหมวดนี้</button>' +
+              '</div>' +
+            '</div>' +
+            '<textarea id="paste_' + spec.code + '" class="textarea-field" placeholder="' + escapeHtml(spec.placeholder) + '"></textarea>' +
+
+            '<div id="status_' + spec.code + '" style="font-size: 12.5px; margin-top: 6px;"></div>' +
+
+            '<div class="table-scroll" style="margin-top: 8px;">' +
+              '<table class="portal-table">' +
+                '<thead>' +
+                  '<tr>' +
+                    '<th style="width: 48px;">#</th>' +
+                    '<th style="width: 120px;">Mem_ID (5 หลัก)</th>' +
+                    '<th>ชื่อ - นามสกุล</th>' +
+                    (spec.hasContractRef ? '<th style="width: 145px;">เลขสัญญา (ถ้ามี)</th>' : '') +
+                    '<th style="width: 180px;">หมายเหตุ</th>' +
+                    '<th style="width: 64px;">ลบ</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody id="tbody_' + spec.code + '"></tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    container.innerHTML = htmlParts.join('');
+    for (var j = 0; j < DETAIL_CATEGORY_SPECS.length; j++) {
+      renderCategoryTableRows(DETAIL_CATEGORY_SPECS[j].code);
+    }
+  }
+
+  /**
+   * Smart Multi-Line Copy-Paste Parser:
+   * Accepts rows from Excel (tab-separated) or LINE (space/comma/pipe-separated),
+   * strips optional leading numbering like "1." or "1)", extracts 1-5 digit Mem_ID,
+   * auto-pads to 5 digits ("123" -> "00123"), extracts Full Name, optional contract_ref & note.
+   */
+  function parseMultiLineMemberText(rawText, hasContractRef) {
+    var lines = String(rawText || '').split(/\r?\n/);
+    var parsedRows = [];
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = String(lines[i] || '').trim();
+      if (!line) continue;
+
+      // Strip leading bullet or row index e.g. "1. 00123 สมมติ" -> "00123 สมมติ" ONLY if followed by another number
+      line = line.replace(/^\d+[\.\)]\s*(?=['"]?\d{1,5}\b)/, '');
+
+      var memId = '';
+      var memberName = '';
+      var contractRef = '';
+      var note = '';
+
+      if (line.indexOf('\t') !== -1) {
+        var cols = line.split('\t').map(function(c) { return String(c || '').trim(); });
+        memId = pad5DigitMemId(cols[0]);
+        memberName = cols[1] || '';
+        if (hasContractRef) {
+          contractRef = cols[2] || '';
+          note = cols.slice(3).join(' ');
+        } else {
+          note = cols.slice(2).join(' ');
+        }
+      } else {
+        // Match leading 1-5 digit member ID followed by name
+        var m = line.match(/^['"]?(\d{1,5})['"]?[\s,\-|]+(.+)$/);
+        if (m) {
+          memId = pad5DigitMemId(m[1]);
+          var rest = String(m[2] || '').trim();
+          var tokens = rest.split(/\s+/);
+          if (tokens.length >= 3 && hasContractRef && /^[A-Za-z0-9\-\/]{4,}$/.test(tokens[2]) && /\d/.test(tokens[2])) {
+            memberName = tokens[0] + ' ' + tokens[1];
+            contractRef = tokens[2];
+            note = tokens.slice(3).join(' ');
+          } else if (tokens.length >= 3) {
+            memberName = tokens[0] + ' ' + tokens[1];
+            note = tokens.slice(2).join(' ');
+          } else {
+            memberName = rest;
+          }
+        } else {
+          memId = pad5DigitMemId(line);
+          memberName = '';
+        }
+      }
+
+      parsedRows.push({
+        mem_id: memId,
+        member_name: memberName,
+        contract_ref: contractRef,
+        note: note
+      });
+    }
+
+    return parsedRows;
+  }
+
+  function pad5DigitMemId(raw) {
+    var clean = String(raw === null || raw === undefined ? '' : raw)
+      .replace(/^'+/, '')
+      .trim();
+    if (/^\d{1,5}$/.test(clean)) {
+      return clean.padStart(5, '0');
+    }
+    return clean;
+  }
+
+  function handleParseQuickPaste(catCode) {
+    var spec = getDetailSpec(catCode);
+    var ta = document.getElementById('paste_' + catCode);
+    if (!ta) return;
+    var rawText = String(ta.value || '').trim();
+    if (!rawText) {
+      showGlobalAlert('กรุณาวางข้อความรายชื่อสมาชิกในช่องวางด่วนก่อนกดแปลงรายชื่อ', 'warn');
+      return;
+    }
+
+    var newRows = parseMultiLineMemberText(rawText, spec.hasContractRef);
+    var existing = APP_STATE.branchRowsByCat[catCode] || [];
+    APP_STATE.branchRowsByCat[catCode] = existing.concat(newRows);
+    ta.value = '';
+
+    // Auto-sync declared count to match parsed rows
+    var cntEl = document.getElementById('cnt_' + catCode);
+    if (cntEl) {
+      cntEl.value = String(APP_STATE.branchRowsByCat[catCode].length);
+    }
+
+    renderCategoryTableRows(catCode);
+    runLiveBranchValidation();
+  }
+
+  function handleAddEmptyRow(catCode) {
+    if (!APP_STATE.branchRowsByCat[catCode]) {
+      APP_STATE.branchRowsByCat[catCode] = [];
+    }
+    APP_STATE.branchRowsByCat[catCode].push({
+      mem_id: '',
+      member_name: '',
+      contract_ref: '',
+      note: ''
+    });
+    var cntEl = document.getElementById('cnt_' + catCode);
+    if (cntEl) {
+      cntEl.value = String(APP_STATE.branchRowsByCat[catCode].length);
+    }
+    renderCategoryTableRows(catCode);
+    runLiveBranchValidation();
+  }
+
+  function handleRemoveRow(catCode, rowIdx) {
+    var list = APP_STATE.branchRowsByCat[catCode] || [];
+    list.splice(rowIdx, 1);
+    var cntEl = document.getElementById('cnt_' + catCode);
+    if (cntEl) {
+      cntEl.value = String(list.length);
+    }
+    renderCategoryTableRows(catCode);
+    runLiveBranchValidation();
+  }
+
+  function handleClearCategoryRows(catCode) {
+    APP_STATE.branchRowsByCat[catCode] = [];
+    var cntEl = document.getElementById('cnt_' + catCode);
+    if (cntEl) cntEl.value = '0';
+    var ta = document.getElementById('paste_' + catCode);
+    if (ta) ta.value = '';
+    renderCategoryTableRows(catCode);
+    runLiveBranchValidation();
+  }
+
+  function handleCellEdit(catCode, rowIdx, field, val) {
+    var list = APP_STATE.branchRowsByCat[catCode] || [];
+    if (!list[rowIdx]) return;
+    if (field === 'mem_id') {
+      list[rowIdx].mem_id = pad5DigitMemId(val);
+      renderCategoryTableRows(catCode);
+    } else {
+      list[rowIdx][field] = val;
+    }
+    runLiveBranchValidation();
+  }
+
+  function renderCategoryTableRows(catCode) {
+    var spec = getDetailSpec(catCode);
+    var tbody = document.getElementById('tbody_' + catCode);
+    if (!tbody || !spec) return;
+    var rows = APP_STATE.branchRowsByCat[catCode] || [];
+
+    if (rows.length === 0) {
+      var colSpan = spec.hasContractRef ? 6 : 5;
+      tbody.innerHTML =
+        '<tr><td colspan="' + colSpan + '" style="text-align: center; color: var(--text-muted); padding: 14px;">' +
+        'ไม่มีรายชื่อในหมวดนี้ (0 ราย)' +
+        '</td></tr>';
+      return;
+    }
+
+    var html = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      html.push(
+        '<tr>' +
+          '<td class="mono">' + (i + 1) + '</td>' +
+          '<td>' +
+            '<input type="text" maxlength="5" class="input-field mono" style="min-height: 36px; padding: 4px 8px;" ' +
+              'value="' + escapeHtml(r.mem_id || '') + '" ' +
+              'placeholder="00123" ' +
+              'onchange="handleCellEdit(\'' + catCode + '\',' + i + ',\'mem_id\',this.value)" />' +
+          '</td>' +
+          '<td>' +
+            '<input type="text" class="input-field" style="min-height: 36px; padding: 4px 8px;" ' +
+              'value="' + escapeHtml(r.member_name || '') + '" ' +
+              'placeholder="ชื่อ นามสกุล" ' +
+              'oninput="handleCellEdit(\'' + catCode + '\',' + i + ',\'member_name\',this.value)" />' +
+          '</td>' +
+          (spec.hasContractRef
+            ? '<td>' +
+                '<input type="text" class="input-field mono" style="min-height: 36px; padding: 4px 8px;" ' +
+                  'value="' + escapeHtml(r.contract_ref || '') + '" ' +
+                  'placeholder="เลขสัญญา" ' +
+                  'oninput="handleCellEdit(\'' + catCode + '\',' + i + ',\'contract_ref\',this.value)" />' +
+              '</td>'
+            : '') +
+          '<td>' +
+            '<input type="text" class="input-field" style="min-height: 36px; padding: 4px 8px;" ' +
+              'value="' + escapeHtml(r.note || '') + '" ' +
+              'placeholder="หมายเหตุ" ' +
+              'oninput="handleCellEdit(\'' + catCode + '\',' + i + ',\'note\',this.value)" />' +
+          '</td>' +
+          '<td>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="handleRemoveRow(\'' + catCode + '\',' + i + ')">ลบ</button>' +
+          '</td>' +
+        '</tr>'
+      );
+    }
+    tbody.innerHTML = html.join('');
+  }
+
+  function runLiveBranchValidation() {
+    var errors = [];
+    var seenByCat = {};
+
+    for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
+      var spec = DETAIL_CATEGORY_SPECS[i];
+      var cntEl = document.getElementById('cnt_' + spec.code);
+      var declaredCount = parseInt((cntEl && cntEl.value) || '0', 10);
+      if (isNaN(declaredCount) || declaredCount < 0) declaredCount = 0;
+
+      var rows = APP_STATE.branchRowsByCat[spec.code] || [];
+      var statusEl = document.getElementById('status_' + spec.code);
+      var catErrors = [];
+      seenByCat[spec.code] = {};
+
+      if (declaredCount !== rows.length) {
+        catErrors.push('จำนวนที่ระบุ (' + declaredCount + ') ไม่ตรงกับจำนวนรายชื่อในตาราง (' + rows.length + ')');
+      }
+
+      for (var r = 0; r < rows.length; r++) {
+        var memId = String(rows[r].mem_id || '').trim();
+        var memName = String(rows[r].member_name || '').trim();
+        if (!/^\d{5}$/.test(memId) || memId === '00000') {
+          catErrors.push('แถวที่ ' + (r + 1) + ': รหัสสมาชิกต้องเป็นตัวเลข 5 หลัก (เช่น 00123)');
+        } else if (seenByCat[spec.code][memId]) {
+          catErrors.push('พบรหัสสมาชิกซ้ำในหมวดเดียวกัน: ' + memId);
+        } else {
+          seenByCat[spec.code][memId] = true;
+        }
+        if (!memName) {
+          catErrors.push('แถวที่ ' + (r + 1) + ': กรุณากรอกชื่อ-นามสกุล');
+        }
+      }
+
+      if (statusEl) {
+        if (catErrors.length > 0) {
+          statusEl.style.color = '#FDA4AF';
+          statusEl.textContent = '⚠ ' + catErrors.join(' · ');
+        } else {
+          statusEl.style.color = '#6EE7B7';
+          statusEl.textContent = '✓ ข้อมูลหมวด ' + spec.code + ' ครบถ้วน (' + rows.length + ' ราย)';
+        }
+      }
+
+      for (var e = 0; e < catErrors.length; e++) {
+        errors.push('[' + spec.code + '] ' + catErrors[e]);
+      }
+    }
+
+    // Check cross-category overlap between 05_1_PM and 05_2_PM_OTHER
+    var pm1 = seenByCat['05_1_PM'] || {};
+    var pm2 = seenByCat['05_2_PM_OTHER'] || {};
+    var overlaps = [];
+    for (var k in pm1) {
+      if (pm2[k]) overlaps.push(k);
+    }
+    if (overlaps.length > 0) {
+      errors.push('[05_1_PM vs 05_2_PM_OTHER] ห้ามระบุรหัสสมาชิกซ้ำกันระหว่าง 5.1 (พม. ล้วน) และ 5.2 (พม.+สัญญาอื่น): ' + overlaps.join(', '));
+    }
+
+    var banner = document.getElementById('liveValidationBanner');
+    if (banner) {
+      if (errors.length > 0) {
+        banner.className = 'alert-box alert-error';
+        banner.textContent = 'พบข้อผิดพลาดที่ต้องแก้ไขก่อนส่งรายงาน: ' + errors.join(' | ');
+      } else {
+        banner.className = 'alert-box hidden';
+        banner.textContent = '';
+      }
+    }
+
+    return errors;
+  }
+
+  function resetAllCategoriesToZero() {
+    document.getElementById('cnt_01_DEBT').value = '0';
+    document.getElementById('cnt_02_Z100').value = '0';
+    document.getElementById('cnt_03_STOP_REV').value = '0';
+    for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
+      var code = DETAIL_CATEGORY_SPECS[i].code;
+      APP_STATE.branchRowsByCat[code] = [];
+      document.getElementById('cnt_' + code).value = '0';
+      document.getElementById('paste_' + code).value = '';
+      renderCategoryTableRows(code);
+    }
+    runLiveBranchValidation();
+  }
+
+  function handleBranchMonthChange() {
+    var val = document.getElementById('branchReportMonthSelect').value;
+    if (val) {
+      APP_STATE.activeReportMonth = val;
+      document.getElementById('branchAckCard').classList.add('hidden');
+      loadBranchDashboard();
+    }
+  }
+
+  function switchBranchTab(tab) {
+    var btnForm = document.getElementById('tabBranchForm');
+    var btnHist = document.getElementById('tabBranchHistory');
+    var panelForm = document.getElementById('branchTabFormPanel');
+    var panelHist = document.getElementById('branchTabHistoryPanel');
+
+    if (tab === 'HISTORY') {
+      btnForm.classList.remove('active');
+      btnHist.classList.add('active');
+      panelForm.classList.add('hidden');
+      panelHist.classList.remove('hidden');
+    } else {
+      btnHist.classList.remove('active');
+      btnForm.classList.add('active');
+      panelHist.classList.add('hidden');
+      panelForm.classList.remove('hidden');
+    }
+  }
+
+  function loadBranchDashboard() {
+    callServer('getBranchDashboard', [APP_STATE.token, APP_STATE.activeReportMonth], function(res) {
+      if (!res || !res.ok) {
+        showGlobalAlert((res && res.error) || 'ไม่สามารถโหลดข้อมูลสาขาได้', 'error');
+        return;
+      }
+
+      APP_STATE.branchPeriod = res.period;
+      APP_STATE.branchHistory = res.history || [];
+
+      document.getElementById('branchCutoffText').textContent = (res.period && res.period.cutoff_date) || '-';
+      var lockBadge = document.getElementById('branchPeriodLockBadge');
+      var submitBtn = document.getElementById('btnSubmitBranchReport');
+
+      if (res.period && res.period.is_locked) {
+        lockBadge.className = 'status-pill status-locked';
+        lockBadge.textContent = 'ปิดล็อกงวดแล้ว';
+        submitBtn.disabled = true;
+      } else {
+        lockBadge.className = 'status-pill status-open';
+        lockBadge.textContent = 'เปิดรับรายงาน';
+        submitBtn.disabled = false;
+      }
+
+      // Populate form with currentSubmission if present
+      var cur = res.currentSubmission;
+      var dets = res.currentDetailsByCategory || {};
+
+      document.getElementById('cnt_01_DEBT').value = cur ? String(cur.c01_debt) : '0';
+      document.getElementById('cnt_02_Z100').value = cur ? String(cur.c02_z100) : '0';
+      document.getElementById('cnt_03_STOP_REV').value = cur ? String(cur.c03_stop_rev) : '0';
+
+      for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
+        var spec = DETAIL_CATEGORY_SPECS[i];
+        var catRows = Array.isArray(dets[spec.code]) ? dets[spec.code] : [];
+        APP_STATE.branchRowsByCat[spec.code] = catRows.map(function(r) {
+          return {
+            mem_id: pad5DigitMemId(r.mem_id),
+            member_name: r.member_name || '',
+            contract_ref: r.contract_ref || '',
+            note: r.note || ''
+          };
+        });
+        var cntVal = cur ? cur[spec.countField] : catRows.length;
+        document.getElementById('cnt_' + spec.code).value = String(cntVal || 0);
+        renderCategoryTableRows(spec.code);
+      }
+
+      runLiveBranchValidation();
+      renderBranchHistoryTable();
+    });
+  }
+
+  function handleSaveBranchSubmission() {
+    var validationErrors = runLiveBranchValidation();
+    if (validationErrors.length > 0) {
+      showGlobalAlert('กรุณาแก้ไขข้อมูลให้ถูกต้องครบถ้วนก่อนกดยืนยันส่งรายงาน', 'error');
+      return;
+    }
+
+    var payload = {
+      reportMonth: APP_STATE.activeReportMonth,
+      c01_debt: parseInt(document.getElementById('cnt_01_DEBT').value || '0', 10) || 0,
+      c02_z100: parseInt(document.getElementById('cnt_02_Z100').value || '0', 10) || 0,
+      c03_stop_rev: parseInt(document.getElementById('cnt_03_STOP_REV').value || '0', 10) || 0,
+      c04_interest_cnt: parseInt(document.getElementById('cnt_04_INTEREST').value || '0', 10) || 0,
+      c05_1_pm_cnt: parseInt(document.getElementById('cnt_05_1_PM').value || '0', 10) || 0,
+      c05_2_pm_other_cnt: parseInt(document.getElementById('cnt_05_2_PM_OTHER').value || '0', 10) || 0,
+      c06_cancel_defer_cnt: parseInt(document.getElementById('cnt_06_CANCEL_DEFER').value || '0', 10) || 0,
+      c07_legal_cnt: parseInt(document.getElementById('cnt_07_LEGAL').value || '0', 10) || 0,
+      details: APP_STATE.branchRowsByCat
+    };
+
+    var btn = document.getElementById('btnSubmitBranchReport');
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึกข้อมูลและรอ Server ACK...';
+    showGlobalAlert('', '');
+
+    callServer('saveBranchSubmission', [APP_STATE.token, payload], function(res) {
+      btn.disabled = false;
+      btn.textContent = 'ยืนยันส่งรายงานประจำเดือน';
+
+      // STRICT FAIL-CLOSED ACK CHECK: require { ok: true, submissionId, revisionNo, updatedAt }
+      if (!res || !res.ok || !res.submissionId || !res.revisionNo || !res.updatedAt) {
+        showGlobalAlert((res && res.error) || 'ไม่ได้รับการยืนยัน (Server ACK) จากฐานข้อมูล กรุณาลองใหม่อีกครั้ง', 'error');
+        return;
+      }
+
+      APP_STATE.lastVerifiedAck = res;
+      var ackCard = document.getElementById('branchAckCard');
+      ackCard.classList.remove('hidden');
+      document.getElementById('ackTitleText').textContent =
+        res.branchCode + ' · ' + res.branchName + ' (งวด ' + res.reportMonth + ' · สถานะ ' + res.status + ')';
+      document.getElementById('ackMetaText').textContent =
+        'Submission ID: ' + res.submissionId + ' · Revision #' + res.revisionNo + ' · บันทึกเมื่อ ' + res.updatedAt;
+
+      showGlobalAlert('บันทึกรายงานประจำงวด ' + res.reportMonth + ' สำเร็จ (Revision #' + res.revisionNo + ')', 'success');
+      loadBranchDashboard();
+    }, function() {
+      btn.disabled = false;
+      btn.textContent = 'ยืนยันส่งรายงานประจำเดือน';
+    });
+  }
+
+  /**
+   * Generates & copies a strictly Zero-PII LINE Summary for the branch
+   * (Branch name, ReportMonth, 7 category counts, revision number, timestamp — ZERO member names or IDs).
+   */
+  function copyBranchZeroPiiLineSummary() {
+    var ack = APP_STATE.lastVerifiedAck;
+    if (!ack) return;
+    var c = ack.counts || {};
+    var lines = [
+      '📋 [CRD รายงานศูนย์ประสานงาน — Zero-PII]',
+      'ศูนย์: ' + ack.branchCode + ' (' + ack.branchName + ')',
+      'งวดรายงาน: ' + ack.reportMonth,
+      'สถานะ: ' + ack.status + ' (แก้ไขครั้งที่ ' + ack.revisionNo + ')',
+      '------------------------',
+      '1. ติดตามหนี้: ' + (c.c01_debt || 0) + ' ราย',
+      '2. ติดตามหนี้ Z100 (01): ' + (c.c02_z100 || 0) + ' ราย',
+      '3. งดหมุนเวียน: ' + (c.c03_stop_rev || 0) + ' ราย',
+      '4. ปรับอัตราดอกเบี้ยผิดนัด: ' + (c.c04_interest_cnt || 0) + ' ราย',
+      '5.1 พ้นสมาชิกภาพ (พม.): ' + (c.c05_1_pm_cnt || 0) + ' ราย',
+      '5.2 พ้นสมาชิกภาพ (พม.+สัญญาอื่น): ' + (c.c05_2_pm_other_cnt || 0) + ' ราย',
+      '6. ขอยกเลิกการผ่อนผัน: ' + (c.c06_cancel_defer_cnt || 0) + ' ราย',
+      '7. ส่งดำเนินคดี: ' + (c.c07_legal_cnt || 0) + ' ราย',
+      '------------------------',
+      'รหัสอ้างอิง: ' + ack.submissionId,
+      'เวลาบันทึก: ' + ack.updatedAt
+    ];
+    copyTextToClipboard(lines.join('\n'), 'คัดลอกข้อความสรุปส่ง LINE (Zero-PII 100%) เรียบร้อยแล้ว');
+  }
+
+  function renderBranchHistoryTable() {
+    var tbody = document.getElementById('branchHistoryTableBody');
+    if (!tbody) return;
+    var list = APP_STATE.branchHistory || [];
+
+    if (list.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="13" style="text-align: center; color: var(--text-muted); padding: 16px;">ยังไม่มีประวัติการส่งรายงานของสาขานี้</td></tr>';
+      return;
+    }
+
+    var html = [];
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i];
+      var statusCls = h.status === 'ZERO_CONFIRMED' ? 'status-zero' : 'status-submitted';
+      html.push(
+        '<tr>' +
+          '<td class="mono" style="font-weight: 700;">' + escapeHtml(h.report_month) + '</td>' +
+          '<td><span class="status-pill ' + statusCls + '">' + escapeHtml(h.status) + '</span></td>' +
+          '<td class="mono">R' + h.revision_no + '</td>' +
+          '<td class="mono">' + h.c01_debt + '</td>' +
+          '<td class="mono">' + h.c02_z100 + '</td>' +
+          '<td class="mono">' + h.c03_stop_rev + '</td>' +
+          '<td class="mono">' + h.c04_interest_cnt + '</td>' +
+          '<td class="mono">' + h.c05_1_pm_cnt + '</td>' +
+          '<td class="mono">' + h.c05_2_pm_other_cnt + '</td>' +
+          '<td class="mono">' + h.c06_cancel_defer_cnt + '</td>' +
+          '<td class="mono">' + h.c07_legal_cnt + '</td>' +
+          '<td class="mono" style="font-size: 12px;">' + escapeHtml(h.updated_at) + '</td>' +
+          '<td style="white-space: nowrap;">' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="openHistoryDrillModal(' + i + ')">ดูรายละเอียด</button> ' +
+            '<button type="button" class="btn btn-primary btn-sm" ' + (h.is_locked ? 'disabled' : '') + ' onclick="loadHistoryMonthIntoEditor(\'' + escapeHtml(h.report_month) + '\')">' +
+              (h.is_locked ? 'ล็อกแล้ว' : 'แก้ไข') +
+            '</button>' +
+          '</td>' +
+        '</tr>'
+      );
+    }
+    tbody.innerHTML = html.join('');
+  }
+
+  function loadHistoryMonthIntoEditor(reportMonth) {
+    APP_STATE.activeReportMonth = reportMonth;
+    document.getElementById('branchReportMonthSelect').value = reportMonth;
+    switchBranchTab('FORM');
+    loadBranchDashboard();
+  }
+
+  function openHistoryDrillModal(historyIdx) {
+    var item = (APP_STATE.branchHistory || [])[historyIdx];
+    if (!item) return;
+    openDrillModalForRecord(item.branch_code + ' · ' + item.branch_name + ' (งวด ' + item.report_month + ')', item.details_by_category);
+  }
+
+  /* ========================================================================
+   * 4. ADMIN WORKSPACE (10-Center Matrix, Lock Toggle, CSV/JSON Export)
+   * ======================================================================== */
+
+  function loadAdminDashboard() {
+    var monthVal = document.getElementById('adminReportMonthSelect').value || APP_STATE.activeReportMonth;
+    APP_STATE.activeReportMonth = monthVal;
+
+    callServer('getAdminDashboard', [APP_STATE.token, monthVal], function(res) {
+      if (!res || !res.ok) {
+        showGlobalAlert((res && res.error) || 'ไม่สามารถโหลดข้อมูลผู้ดูแลระบบได้', 'error');
+        return;
+      }
+
+      APP_STATE.adminDashboard = res;
+      var k = res.kpis || {};
+      var submittedTotal = (k.submittedCount || 0) + (k.zeroConfirmedCount || 0);
+      document.getElementById('kpiSubmitted').textContent = submittedTotal + ' / ' + (k.totalCenters || 10);
+      document.getElementById('kpiPending').textContent = String(k.pendingCount || 0);
+      document.getElementById('kpi04Interest').textContent = String(k.total04Interest || 0);
+      document.getElementById('kpi05_1Pm').textContent = String(k.total05_1Pm || 0);
+      document.getElementById('kpi05_2PmOther').textContent = String(k.total05_2PmOther || 0);
+
+      var lockBadge = document.getElementById('adminPeriodLockBadge');
+      var lockBtn = document.getElementById('btnTogglePeriodLock');
+      if (res.period && res.period.is_locked) {
+        lockBadge.className = 'status-pill status-locked';
+        lockBadge.textContent = 'สถานะงวด: ปิดล็อกแล้ว';
+        lockBtn.textContent = 'ปลดล็อกงวดรายงาน';
+      } else {
+        lockBadge.className = 'status-pill status-open';
+        lockBadge.textContent = 'สถานะงวด: เปิดรับรายงาน (Cutoff ' + ((res.period && res.period.cutoff_date) || '-') + ')';
+        lockBtn.textContent = 'ล็อกงวดรายงานนี้';
+      }
+
+      renderAdminMatrixTable(res.matrix || []);
+    });
+  }
+
+  function renderAdminMatrixTable(matrix) {
+    var tbody = document.getElementById('adminMatrixTableBody');
+    if (!tbody) return;
+    var html = [];
+
+    for (var i = 0; i < matrix.length; i++) {
+      var m = matrix[i];
+      var pillClass = 'status-pending';
+      if (m.status === 'SUBMITTED') pillClass = 'status-submitted';
+      else if (m.status === 'ZERO_CONFIRMED') pillClass = 'status-zero';
+
+      html.push(
+        '<tr>' +
+          '<td class="mono" style="font-weight: 700; color: #818CF8;">' + escapeHtml(m.branch_code) + '</td>' +
+          '<td>' + escapeHtml(m.branch_name) + '</td>' +
+          '<td><span class="status-pill ' + pillClass + '">' + escapeHtml(m.status) + '</span></td>' +
+          '<td class="mono">' + (m.revision_no > 0 ? 'R' + m.revision_no : '-') + '</td>' +
+          '<td class="mono">' + m.c01_debt + '</td>' +
+          '<td class="mono">' + m.c02_z100 + '</td>' +
+          '<td class="mono">' + m.c03_stop_rev + '</td>' +
+          '<td class="mono" style="font-weight: 700;">' + m.c04_interest_cnt + '</td>' +
+          '<td class="mono" style="font-weight: 700;">' + m.c05_1_pm_cnt + '</td>' +
+          '<td class="mono" style="font-weight: 700;">' + m.c05_2_pm_other_cnt + '</td>' +
+          '<td class="mono">' + m.c06_cancel_defer_cnt + '</td>' +
+          '<td class="mono">' + m.c07_legal_cnt + '</td>' +
+          '<td class="mono" style="font-size: 12px;">' + escapeHtml(m.updated_at || '-') + '</td>' +
+          '<td>' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="openAdminBranchDrillModal(' + i + ')">ดูรายชื่อ</button>' +
+          '</td>' +
+        '</tr>'
+      );
+    }
+
+    tbody.innerHTML = html.join('');
+  }
+
+  function handleTogglePeriodLock() {
+    var dash = APP_STATE.adminDashboard;
+    if (!dash || !dash.period) return;
+    var nextLock = !dash.period.is_locked;
+
+    callServer('togglePeriodLock', [APP_STATE.token, APP_STATE.activeReportMonth, nextLock], function(res) {
+      if (!res || !res.ok) {
+        showGlobalAlert((res && res.error) || 'ไม่สามารถเปลี่ยนสถานะล็อกงวดได้', 'error');
+        return;
+      }
+      showGlobalAlert(
+        nextLock
+          ? 'ล็อกงวดรายงาน ' + APP_STATE.activeReportMonth + ' เรียบร้อยแล้ว'
+          : 'ปลดล็อกงวดรายงาน ' + APP_STATE.activeReportMonth + ' เรียบร้อยแล้ว',
+        'success'
+      );
+      loadAdminDashboard();
+    });
+  }
+
+  function handleAdminExport(exportType) {
+    callServer('exportPeriodData', [APP_STATE.token, APP_STATE.activeReportMonth], function(res) {
+      if (!res || !res.ok) {
+        showGlobalAlert((res && res.error) || 'ไม่สามารถส่งออกข้อมูลได้', 'error');
+        return;
+      }
+      if (exportType === 'SUMMARY_CSV') {
+        triggerBrowserDownload(res.summaryCsvFilename, res.summaryCsv, 'text/csv;charset=utf-8;');
+      } else if (exportType === 'DETAILS_CSV') {
+        triggerBrowserDownload(res.detailsCsvFilename, res.detailsCsv, 'text/csv;charset=utf-8;');
+      } else if (exportType === 'JSON') {
+        triggerBrowserDownload(res.jsonFilename, res.jsonBundle, 'application/json;charset=utf-8;');
+      }
+      showGlobalAlert('ดาวน์โหลดไฟล์สำหรับ CMS-2 เรียบร้อยแล้ว (รักษาเลข 0 นำหน้า Mem_ID 5 หลัก)', 'success');
+    });
+  }
+
+  function copyAdminZeroPiiLineSummary() {
+    var dash = APP_STATE.adminDashboard;
+    if (!dash) return;
+    var k = dash.kpis || {};
+    var matrix = dash.matrix || [];
+    var submittedTotal = (k.submittedCount || 0) + (k.zeroConfirmedCount || 0);
+
+    var lines = [
+      '📊 [สรุปสถานะรายงาน 10 ศูนย์ประสานงาน FTC — Zero-PII]',
+      'งวดรายงาน: ' + dash.reportMonth + ' (ส่งแล้ว ' + submittedTotal + '/10 ศูนย์ · รอส่ง ' + (k.pendingCount || 0) + ' ศูนย์)',
+      'รวมข้อ 4 ปรับดอกเบี้ยผิดนัด: ' + (k.total04Interest || 0) + ' ราย',
+      'รวมข้อ 5.1 พ้นสมาชิกภาพ (พม.): ' + (k.total05_1Pm || 0) + ' ราย',
+      'รวมข้อ 5.2 พม.+สัญญาอื่น: ' + (k.total05_2PmOther || 0) + ' ราย',
+      '------------------------'
+    ];
+
+    for (var i = 0; i < matrix.length; i++) {
+      var m = matrix[i];
+      var icon = m.status === 'SUBMITTED' ? '✅' : (m.status === 'ZERO_CONFIRMED' ? '🟦' : '⏳');
+      lines.push(
+        icon + ' ' + m.branch_code + ' (' + m.branch_name + '): ' + m.status +
+        (m.status !== 'NOT_SUBMITTED'
+          ? ' [ข้อ4=' + m.c04_interest_cnt + ', 5.1=' + m.c05_1_pm_cnt + ', 5.2=' + m.c05_2_pm_other_cnt + ']'
+          : '')
+      );
+    }
+
+    copyTextToClipboard(lines.join('\n'), 'คัดลอกสรุป 10 ศูนย์ประสานงานส่ง LINE (Zero-PII 100%) เรียบร้อยแล้ว');
+  }
+
+  function openAdminBranchDrillModal(matrixIdx) {
+    var dash = APP_STATE.adminDashboard;
+    if (!dash || !dash.matrix || !dash.matrix[matrixIdx]) return;
+    var m = dash.matrix[matrixIdx];
+    openDrillModalForRecord(
+      m.branch_code + ' · ' + m.branch_name + ' (งวด ' + m.report_month + ' · ' + m.status + ')',
+      m.details_by_category
+    );
+  }
+
+  /* ========================================================================
+   * 5. DRILL-DOWN MODAL & UTILITIES
+   * ======================================================================== */
+
+  function openDrillModalForRecord(titleText, detailsByCat) {
+    document.getElementById('drillModalTitle').textContent = titleText;
+    var body = document.getElementById('drillModalBody');
+    var dets = detailsByCat || {};
+    var blocks = [];
+
+    for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
+      var spec = DETAIL_CATEGORY_SPECS[i];
+      var rows = Array.isArray(dets[spec.code]) ? dets[spec.code] : [];
+      blocks.push('<div style="margin-bottom: 14px;">');
+      blocks.push('<div style="font-weight: 700; font-size: 14px; margin-bottom: 6px; color: #C7D2FE;">' + escapeHtml(spec.title) + ' (' + rows.length + ' ราย)</div>');
+
+      if (rows.length === 0) {
+        blocks.push('<div style="font-size: 12.5px; color: var(--text-muted);">ไม่มีรายการในหมวดนี้</div>');
+      } else {
+        blocks.push('<div class="table-scroll"><table class="portal-table"><thead><tr><th>#</th><th>Mem_ID</th><th>ชื่อ-นามสกุล</th><th>เลขสัญญา</th><th>หมายเหตุ</th></tr></thead><tbody>');
+        for (var r = 0; r < rows.length; r++) {
+          blocks.push(
+            '<tr>' +
+              '<td class="mono">' + (r + 1) + '</td>' +
+              '<td class="mono" style="font-weight: 700; color: #67E8F9;">' + escapeHtml(rows[r].mem_id) + '</td>' +
+              '<td>' + escapeHtml(rows[r].member_name) + '</td>' +
+              '<td class="mono">' + escapeHtml(rows[r].contract_ref || '-') + '</td>' +
+              '<td>' + escapeHtml(rows[r].note || '-') + '</td>' +
+            '</tr>'
+          );
+        }
+        blocks.push('</tbody></table></div>');
+      }
+      blocks.push('</div>');
+    }
+
+    body.innerHTML = blocks.join('');
+    document.getElementById('detailDrillModal').classList.remove('hidden');
+  }
+
+  function closeDrillModal() {
+    document.getElementById('detailDrillModal').classList.add('hidden');
+  }
+
+  function getDetailSpec(catCode) {
+    for (var i = 0; i < DETAIL_CATEGORY_SPECS.length; i++) {
+      if (DETAIL_CATEGORY_SPECS[i].code === catCode) return DETAIL_CATEGORY_SPECS[i];
+    }
+    return null;
+  }
+
+  function triggerBrowserDownload(filename, content, mimeType) {
+    var blob = new Blob([content], { type: mimeType });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  function copyTextToClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        showGlobalAlert(successMsg, 'success');
+      }).catch(function() {
+        fallbackCopyText(text, successMsg);
+      });
+    } else {
+      fallbackCopyText(text, successMsg);
+    }
+  }
+
+  function fallbackCopyText(text, successMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showGlobalAlert(successMsg, 'success');
+    } catch (e) {
+      showGlobalAlert('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง', 'warn');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function escapeHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+</script>

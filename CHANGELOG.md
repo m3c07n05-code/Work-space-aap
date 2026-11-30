@@ -3,6 +3,24 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-11-30 08:30:00 Asia/Bangkok] — Build Isolated CRD Branch Reporting Portal (1-Link LINE-Ready) + CMS-2 Cross-Check Engine (`branch-portal/`)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **คำสั่งผู้ใช้ (MASTER BUILD ORDER)**: สร้างระบบ **CRD Branch Reporting Portal (1-Link LINE-Ready)** สำหรับศูนย์ประสานงาน 10 แห่งของสหกรณ์เครดิตยูเนี่ยนฟรีเทรด จำกัด (FTC) คู่กับ **CMS-2 Cross-Check Engine (`coord_form_crosscheck.py`)** แยกไว้ในโฟลเดอร์อิสระ `branch-portal/` โดยไม่เขียนทับไฟล์ Production ของ `CRD-WEB`
+- **Requirement ID**: `REQ-BRANCH-REPORTING-PORTAL-10CENTERS-AND-CMS2-CROSSCHECK-20261130`
+
+### ไฟล์ที่สร้างใหม่ (Isolated under `branch-portal/`)
+- `branch-portal/gas/appsscript.json`, `branch-portal/gas/Code.gs`, `branch-portal/gas/Index.html`, `branch-portal/gas/Styles.html`, `branch-portal/gas/App.html`:
+  - **Database Bootstrap (`setupDatabase()`)**: สร้าง Private Google Sheet 5 แท็บ (`Branches_Master`, `Period_Control`, `Submissions_Summary`, `Submission_Details`, `Audit_Log`) บังคับ `@` Plain Text บนคอลัมน์ `mem_id` ลงทะเบียนครบ 10 ศูนย์ประสานงาน (`PK, CB, SK, YST, NK, CM, SR, KK, KJP, NST` พร้อมรองรับ alias `ftctxm@gmail.com`) และดึงอีเมล `ADMIN` เริ่มต้นแบบไดนามิกผ่าน `Session.getEffectiveUser().getEmail()` (Zero Hardcoded Personal Email)
+  - **LINE In-App Browser Auth**: ยืนยันตัวตนด้วยรหัส OTP 6 หลักทางอีเมลฝั่งเซิร์ฟเวอร์ (`MailApp.sendEmail`, เก็บ Salted SHA-256 Hash ใน `CacheService` อายุ 10 นาที จำกัด 5 ครั้ง/15 นาที + PIN สาขาสำรอง) ออก Session Token อายุ 12 ชั่วโมง (`NO_AUTO_SEND_EMAIL`)
+  - **Fail-Closed Branch Isolation & Atomic Revision Audit**: บังคับ `session.branch_code` ฝั่งเซิร์ฟเวอร์ทุกครั้ง ล็อกการเขียนด้วย `LockService.getScriptLock()` ปิดแถวเดิมด้วย `is_active = FALSE` และเพิ่มแถวใหม่เป็น `revision_no + 1` พร้อมตรวจสอบ `Mem_ID` 5 หลัก (`'00123`), ห้ามส่งรายชื่อในหมวด `03_STOP_REV`, บล็อกรหัสซ้ำในหมวดเดิม และบล็อกรหัสซ้ำข้ามหมวด `05_1_PM` กับ `05_2_PM_OTHER`
+  - **Branch & Admin UI (`#0B1021` Deep Navy + Liquid Glass)**: ช่องวางรายชื่อด่วน **Smart Quick-Paste** จาก Excel/LINE, ปุ่มคัดลอกสรุปส่ง LINE แบบ Zero-PII 100%, ตารางสถานะ 10 ศูนย์ × 7 หมวด, สวิตช์ล็อกงวด และปุ่มส่งออกไฟล์ CSV/JSON สำหรับ CMS-2
+- `branch-portal/cms2_crosscheck/requirements.txt`, `branch-portal/cms2_crosscheck/coord_form_crosscheck.py`, `branch-portal/cms2_crosscheck/test_crosscheck_synthetic.py`:
+  - เปิดไฟล์ `FTCPrg_TK_01*.xlsm` แบบ Read-Only 100% (`openpyxl.load_workbook(..., read_only=True, data_only=True)`), บังคับด่าน Write-Gate (`STAGING_WAIT_REVIEW` เท่านั้น), ตรวจสอบหมวด `05_1_PM`/`05_2_PM_OTHER` และ `04_INTEREST` (Lookup `S_Data_Loan!I` เทียบ `Ref!BC`) พร้อมชุดทดสอบสังเคราะห์ `test_crosscheck_synthetic.py` ครบทุก Flag ผ่าน 100%
+- `branch-portal/README_DEPLOY.md`: คู่มือติดตั้ง GAS Web App หน้าเดียว + คำสั่ง PowerShell บรรทัดเดียวสำหรับรันบน CMS-2
+
+---
+
 ## [2026-11-30 02:15:00 Asia/Bangkok] — Deploy Full CRD CENTER V2 Liquid Glass UI (`3985255`) + Fix WORK 1–9 Cartoon Images on Vercel (`crd.nateework.cloud`)
 
 ### ข้อกำหนดที่เกี่ยวข้อง
