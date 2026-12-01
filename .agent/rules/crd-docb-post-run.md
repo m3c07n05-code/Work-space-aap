@@ -1,6 +1,6 @@
 # Rule: CRD Doc B Post-Run Logger & Conditional Dual-Sync
 
-At the end of every conversation run, inspection, or implementation task in `CRD WEB` (`Work-space-aap`), invoke the `crd-docb-status-logger` skill before concluding:
+At the end of every conversation run, inspection, or implementation task in canonical `CRD WEB` repository (`m3c07n05-code/Work-space-aap`, branch `main`), invoke the `crd-docb-status-logger` skill before concluding:
 
 1. **Target & Layout**: Append-only bottom logging to **Doc B** (`CRD — Task Inbox & Remote Communication`, File ID `1UL_maGIJiMm8N6f0sUIYwAkFsqpHLz4HrZbkQZTZn7Q`, `--tab t.0`). Keep the clean `STATUS: IDLE` dispatch header above the first horizontal rule (`---`) intact and append all reports strictly below `---`.
 2. **Prevent Read-Only Log Bloat**:

@@ -1,3 +1,9 @@
+/**
+ * [PARKED / LEGACY COMPONENT — NOT MOUNTED IN ACTIVE APP]
+ * Superseded by active `PendulumWipeHero` + `LiquidGlassNavbar.tsx` + `liquid-glass-navbar.tsx`
+ * in canonical repo `m3c07n05-code/Work-space-aap` (branch `main`).
+ * Preserved solely for archival/historical reference without active runtime imports.
+ */
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {

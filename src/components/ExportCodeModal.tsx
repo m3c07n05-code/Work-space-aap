@@ -40,7 +40,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
               วิธีนำโค้ดและโปรเจกต์ออกไปใช้งาน (Export &amp; Run)
             </h3>
             <p className="text-xs text-muted-foreground">
-              เลือกวิธีที่สะดวกที่สุดในการนำโค้ด m3c07n05-code/CRD-WEB ไปเปิดบนคอมพิวเตอร์ของคุณ
+              เลือกวิธีที่สะดวกที่สุดในการนำโค้ด m3c07n05-code/Work-space-aap ไปเปิดบนคอมพิวเตอร์ของคุณ
             </p>
           </div>
         </div>
@@ -48,7 +48,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
       footer={
         <>
           <span className="text-muted-foreground text-[11px]">
-            Repository หลัก: <strong>m3c07n05-code/CRD-WEB</strong> (branch <code>main</code>)
+            Repository หลัก: <strong>m3c07n05-code/Work-space-aap</strong> (branch <code>main</code>) · Mirror Refs: njnatee99-ops/Work-space-aap, m3c07n05-code/CRD-WEB
           </span>
           <LiquidButton
             size="default"
@@ -110,15 +110,15 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
               <Github className="w-6 h-6 text-foreground shrink-0 mt-0.5" />
               <div className="space-y-1.5">
                 <h4 className="text-sm font-bold text-foreground">
-                  วิธีที่ 1: โคลนหรือส่งออกผ่าน GitHub (m3c07n05-code/CRD-WEB)
+                  วิธีที่ 1: โคลนหรือส่งออกผ่าน GitHub (m3c07n05-code/Work-space-aap)
                 </h4>
                 <p className="text-muted-foreground">
-                  ซอร์สโค้ดทั้งหมดถูกรวมไว้ใน Repository หลักเดียว <code className="font-mono font-bold text-foreground">m3c07n05-code/CRD-WEB</code>
+                  ซอร์สโค้ดหลักรวมศูนย์ไว้ที่ Repository <code className="font-mono font-bold text-foreground">m3c07n05-code/Work-space-aap</code> (Mirror/Reference: <code>njnatee99-ops/Work-space-aap</code>, <code>m3c07n05-code/CRD-WEB</code>)
                 </p>
                 <ol className="list-decimal pl-4 space-y-1 text-foreground font-medium">
-                  <li>เปิด GitHub Repository <strong>m3c07n05-code/CRD-WEB</strong> (branch <code>main</code>)</li>
+                  <li>เปิด GitHub Repository <strong>m3c07n05-code/Work-space-aap</strong> (branch <code>main</code>)</li>
                   <li>สามารถกด <strong>Code → Download ZIP</strong> หรือรัน <code>git clone</code> ลงเครื่องได้ทันที</li>
-                  <li>รองรับทั้งส่วนหน้าบ้าน WORK 1–9 และศูนย์ควบคุมหลังบ้าน 4 หมวดหมู่ในชั้นเดียว</li>
+                  <li>รองรับทั้ง Front-End, Back-End และ Security &amp; Others ครบจบใน Gateway เดียว</li>
                 </ol>
               </div>
             </div>

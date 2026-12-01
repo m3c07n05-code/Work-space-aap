@@ -1,3 +1,7 @@
+> **[PARKED / HISTORICAL REFERENCE ONLY — DO NOT USE AS ACTIVE SPEC]**  
+> เอกสารฉบับนี้เป็นผังโครงสร้างยุคเก่า (`Nexora V2`, ต.ค. 2026) ของระบบเดิมก่อนการรวมศูนย์และปรับสถาปัตยกรรม  
+> **Active Canonical Repository**: `m3c07n05-code/Work-space-aap` (`branch: main`) · ดูสถานะจริงล่าสุดใน `STATUS.md`, `CHANGELOG.md` และ `PendulumWipeHero` (`src/components/ui/pendulum-wipe-hero.tsx` + `src/components/gateway/CrdCategoryWorkspace.tsx`)
+
 # โครงสร้างและสถาปัตยกรรมเว็บไซต์ Nexora CRD Center Platform (V2)
 
 **วันเวลาที่จัดทำเอกสาร**: 2026-10-23 03:00:00 Asia/Bangkok (GMT+7)  

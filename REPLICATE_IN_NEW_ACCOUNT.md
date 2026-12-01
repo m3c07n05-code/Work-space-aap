@@ -1,3 +1,7 @@
+> **[PARKED / HISTORICAL REFERENCE ONLY]**  
+> คู่มือฉบับนี้เป็นเอกสารย้ายโปรเจกต์ยุคเก่า (ต.ค. 2026 · อ้างถึงเมนูกิจกรรมและตะกร้าสินค้าเดิมที่ถูกลบแล้ว)  
+> สำหรับระบบปฏิบัติการปัจจุบัน ให้ใช้ Repository หลัก **`m3c07n05-code/Work-space-aap` (`branch: main`)** (Mirror/Reference: `njnatee99-ops/Work-space-aap`, `m3c07n05-code/CRD-WEB`)
+
 # คู่มือการย้ายโปรเจกต์ Nexora CRD Center ไปยัง Google AI Studio บัญชีใหม่ (Gemini Pro)
 
 **วันเวลาที่จัดทำ**: 2026-10-23 03:00:00 Asia/Bangkok (GMT+7)  

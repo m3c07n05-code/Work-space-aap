@@ -9,7 +9,7 @@ export interface GlassBoxProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * GlassBox — Minimal 3D Bento-Card container harmonized with m3c07n05-code/CRD-WEB theme tokens.
+ * GlassBox — Minimal 3D Bento-Card container for canonical `m3c07n05-code/Work-space-aap` (harmonized with CRD-WEB theme tokens).
  */
 export const GlassBox = React.forwardRef<HTMLDivElement, GlassBoxProps>(
   ({ children, variant = 'default', interactive = false, className, ...props }, ref) => {

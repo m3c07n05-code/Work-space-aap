@@ -3,12 +3,13 @@ import { applyWork4ManifestData } from '@/lib/crd-work-store';
 
 /**
  * NATEE / CRD WEB Backend Gateway Service
- * Aligned with GitHub repo `njnatee99-ops/Work-space-aap` (branch `main`, commit `d2afdb7`)
+ * Canonical Repository: `m3c07n05-code/Work-space-aap` (branch `main`)
+ * Reference Mirrors: `njnatee99-ops/Work-space-aap` (upstream @ `d2afdb7`), `m3c07n05-code/CRD-WEB`
  *
  * กฎการทำงาน (Strict Real-Server Verification & Zero-PII 100%):
- * 1. ตั้งค่าเริ่มต้น Google Apps Script Web App URL (/exec) อัตโนมัติ
+ * 1. ตั้งค่าเริ่มต้น Google Apps Script Web App URL (/exec) ผ่านผู้ใช้/Env เท่านั้น
  * 2. ยกเลิกโหมดจำลอง (no-cors / fake status 200) ทั้งหมด ใช้ CORS-safe `text/plain;charset=utf-8`
- * 3. รองรับคำสั่งจริงตาม Code.gs (commit d2afdb7):
+ * 3. รองรับคำสั่งจริงตาม Code.gs:
  *    - GET_MANIFEST / READ_MANIFEST
  *    - SET_CONFIRM_GATE (WAITING_OWNER_CONFIRM / APPROVED)
  *    - DEVICE_HEARTBEAT
@@ -22,9 +23,11 @@ export const DEFAULT_GAS_WEB_APP_URL = '';
 export const WORKSPACE_FOLDER_ID = '';
 export const MANIFEST_FILE_NAME = '00_Project_Manifest.json';
 export const SYNCED_REPO_META = {
-  repo: 'm3c07n05-code/CRD-WEB',
+  repo: 'm3c07n05-code/Work-space-aap',
   branch: 'main',
-  commit: 'latest',
+  commit: 'main',
+  canonicalUrl: 'https://github.com/m3c07n05-code/Work-space-aap',
+  mirrorRefs: ['njnatee99-ops/Work-space-aap', 'm3c07n05-code/CRD-WEB'],
 };
 
 export const CONFIRM_GATE_STATUSES = {

@@ -1,3 +1,7 @@
+> **[PARKED / HISTORICAL CYCLE]**  
+> แผนงาน `CRD-SYNC-20261019` ด้านล่างเป็นบันทึกประวัติยุคเริ่มต้น (ยังอ้างถึง `src/lib/store.js` และ events เดิม)  
+> สถานะจริงและข้อกำหนดปัจจุบันทั้งหมดให้ยึด **`m3c07n05-code/Work-space-aap` (`main`)** และ [STATUS.md](./STATUS.md) เป็นหลัก (ยังคงกฎ Phase 3 Guardrail & Zero-PII/No-Push ตาม `AGENTS.md`)
+
 # PLAN.md — CRD CENTER V2 Synchronization & Audit Architecture
 
 **Current Cycle**: CRD-SYNC-20261019  

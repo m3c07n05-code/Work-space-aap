@@ -1,10 +1,10 @@
 ---
 name: crd-docb-status-logger
-description: 'Permanent post-run logger and conditional dual-sync workflow for CRD WEB (njnatee99-ops/Work-space-aap & m3c07n05-code/Work-space-aap): safely appends [EXECUTION REPORT] entries to the bottom of Google Doc B (CRD — Task Inbox & Remote Communication), uses compact 2-line logs on read-only runs, protects pollDocBToQueue/isDocBTopBlockActive_, performs read-back verification or fail-closed queue fallback, enforces 100% Zero-PII/Zero-Secrets, and syncs STATUS.md + CHANGELOG.md only on verified code/architecture changes.'
+description: 'Permanent post-run logger and conditional dual-sync workflow for canonical CRD WEB repository m3c07n05-code/Work-space-aap (mirror refs: njnatee99-ops/Work-space-aap & m3c07n05-code/CRD-WEB): safely appends [EXECUTION REPORT] entries to the bottom of Google Doc B (CRD — Task Inbox & Remote Communication), uses compact 2-line logs on read-only runs, protects pollDocBToQueue/isDocBTopBlockActive_, performs read-back verification or fail-closed queue fallback, enforces 100% Zero-PII/Zero-Secrets, and syncs STATUS.md + CHANGELOG.md only on verified code/architecture changes.'
 ---
 # CRD WEB — Permanent Doc B Execution Logger & Conditional Dual-Sync
 
-Run this procedure at the end of every session, diagnostic check, or implementation run in the CRD WEB workspace before sending the final response.
+Run this procedure at the end of every session, diagnostic check, or implementation run in the canonical CRD WEB workspace (`m3c07n05-code/Work-space-aap`, branch `main`; mirror/reference targets: `njnatee99-ops/Work-space-aap`, `m3c07n05-code/CRD-WEB`) before sending the final response.
 
 ---
 

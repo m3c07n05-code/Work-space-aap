@@ -1,3 +1,6 @@
+> **[PARKED / STANDALONE REFERENCE TEMPLATE]**  
+> โฟลเดอร์นี้เป็นแม่แบบ Dark Mode แยกอิสระ ไม่ได้ถูก import หรือคอมไพล์ในแอปหลัก **CRD WEB (`m3c07n05-code/Work-space-aap` · `main`)** เก็บไว้เพื่อการอ้างอิงเท่านั้น
+
 # Modern Dark Mode Showcase & User Backend Gateway
 
 ชุดโค้ดสำหรับนำไปสร้างโปรเจกต์ใหม่ (Standalone Project) หรือรันแยกต่างหาก:

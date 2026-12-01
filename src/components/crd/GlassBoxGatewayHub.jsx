@@ -454,7 +454,7 @@ export default function GlassBoxGatewayHub({ onSelectWork }) {
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-foreground/80">
                 <GitBranch className="h-3 w-3 text-indigo-500" />
-                {SYNCED_REPO_META.repo} ({SYNCED_REPO_META.branch} · {SYNCED_REPO_META.commit})
+                Canonical: {SYNCED_REPO_META.repo} ({SYNCED_REPO_META.branch})
               </span>
               <span aria-hidden="true">·</span>
               <span>ซิงค์ล่าสุด: {syncTimeDisplay}</span>

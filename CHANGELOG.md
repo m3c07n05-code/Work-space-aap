@@ -3,6 +3,24 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-02 02:57:13 Asia/Bangkok] — Canonical Repository Consolidation (`m3c07n05-code/Work-space-aap`) & Parked/Legacy Markers
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-CONSOLIDATE-CANONICAL-REPO-REFS-HYGIENE-20261202`
+- จัดระเบียบอ้างอิง Repository หลักให้รวมศูนย์ที่ **`m3c07n05-code/Work-space-aap` (`branch: main`)** เพียงแห่งเดียวโดยคง `njnatee99-ops/Work-space-aap` และ `m3c07n05-code/CRD-WEB` ไว้ในฐานะ Mirror/Reference, ติดป้าย `[PARKED / HISTORICAL / LEGACY]` ให้เอกสาร/คอมโพเนนต์ยุคเก่าโดยไม่ลบประวัติ, ไม่แก้ `branch-portal/gas/Code.gs`, และยืนยัน Zero-PII / Zero-Secrets 100%
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/lib/user-backend-service.js`: ปรับ `SYNCED_REPO_META` (`repo: 'm3c07n05-code/Work-space-aap'`, `branch: 'main'`, `commit: 'main'`, `canonicalUrl`, `mirrorRefs: ['njnatee99-ops/Work-space-aap', 'm3c07n05-code/CRD-WEB']`) โดยคง `localStorage` keys และ Gateway contract เดิม 100%
+- `src/components/ExportCodeModal.tsx`, `src/components/crd/GlassBoxGatewayHub.jsx`, `src/components/ui/glass-box.tsx`: ปรับข้อความและป้าย Gateway จาก `m3c07n05-code/CRD-WEB` → `m3c07n05-code/Work-space-aap` (`main`) พร้อมระบุ Mirror Refs ชัดเจน
+- `src/components/layout/Navbar.jsx`, `PROJECT_STRUCTURE.md`, `REPLICATE_IN_NEW_ACCOUNT.md`, `PLAN.md`, `standalone_modern_showcase/README.md`: เพิ่มส่วนหัว `[PARKED / LEGACY / HISTORICAL REFERENCE]` ชี้กลับมายังรีโปหลัก `m3c07n05-code/Work-space-aap` โดยคงเนื้อหาประวัติเดิม 100%
+- `.agent/skills/crd-docb-status-logger/SKILL.md` & `.agent/rules/crd-docb-post-run.md`: ระบุ `m3c07n05-code/Work-space-aap` (`main`) เป็น canonical workspace และ `njnatee99-ops/Work-space-aap` / `m3c07n05-code/CRD-WEB` เป็น mirror refs
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`) → **PASS** (0 errors)
+- `npx eslint eslint.config.js` → **PASS** (0 errors)
+- `npm run build` (`vite build`) → **PASS** (`2,242` modules, `3.42s`, Zero-Secrets in `dist/`)
+- Contract Tests: `work1_cloudflare_prep.test.ts` (**4/4**), `backend_gateway_robustness.test.ts` (**10/10**), `work4_contract.test.ts` (**5/5**), `mock_gas_test.cjs` (**ALL PASSED**)
+
 ## [2026-12-02 02:02:31 Asia/Bangkok] — Deduplicate Component Paths, Contract Test Suites (19/19 + GAS Mock) & Doc B Compact Read-Only Upgrade
 
 ### ข้อกำหนดที่เกี่ยวข้อง
