@@ -3,6 +3,73 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-02 02:02:31 Asia/Bangkok] — Deduplicate Component Paths, Contract Test Suites (19/19 + GAS Mock) & Doc B Compact Read-Only Upgrade
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-CLEAN-DUPLICATES-CONTRACT-TESTS-DOCB-HYGIENE-PUSH-20261202`
+- ลบไฟล์ซ้ำซ้อน `components/ui/pendulum-wipe-hero.tsx` ให้เหลือ `src/components/ui/pendulum-wipe-hero.tsx` เป็นต้นทางเดียว, ปรับปรุง `crd-docb-status-logger` ให้ใช้รูปแบบ 2 บรรทัดสำหรับ Read-Only ป้องกัน Log Bloat, จัดโครงสร้าง Doc B ให้มี `STATUS: IDLE` เหนือ `---` และรักษาประวัติครบถ้วน, รัน Contract Test Suites ครบทุกชุด, และเตรียม Commit/Push ขึ้น `origin/main`
+
+### ไฟล์ที่สร้างใหม่และเปลี่ยนแปลง (before → after)
+- ลบ `components/ui/pendulum-wipe-hero.tsx` *(Deduplicate)*: คง `src/components/ui/pendulum-wipe-hero.tsx` เป็นโมดูลหลักจุดเดียวทั้งโปรเจกต์
+- `tests/work1_cloudflare_prep.test.ts`, `tests/backend_gateway_robustness.test.ts`, `tests/work4_contract.test.ts` *(สร้าง/กู้คืนและปรับให้ตรงกับเซอร์วิสปัจจุบัน)*: ทดสอบสัญญา 13 คอลัมน์ WORK 1, CSV BOM & formula defense, Cloudflare `dist/_redirects` & Zero-Secrets, ความทนทาน Gateway HTTP 500/404 & placeholder stripping & CMS-2 manifest sync, และ A6 preview / `BLOCKED_CMS2_OFFLINE` / idempotency key
+- `.agent/skills/crd-docb-status-logger/SKILL.md` & `.agent/rules/crd-docb-post-run.md`: เพิ่ม Format A (2-line `[EXECUTION REPORT — READ-ONLY]`) และระบุมาตรฐานจัดวาง `STATUS: IDLE` เหนือ `---` บน Doc B
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`) → **PASS** (0 errors)
+- `npx eslint eslint.config.js` → **PASS** (0 errors)
+- `npm run build` (`vite build`) → **PASS** (2,242 modules, 0 errors, Zero-Secrets in `dist/`)
+- `npx tsx tests/work1_cloudflare_prep.test.ts` → **PASS (4/4)**
+- `npx tsx tests/backend_gateway_robustness.test.ts` → **PASS (10/10)**
+- `npx tsx tests/work4_contract.test.ts` → **PASS (5/5)**
+- `node branch-portal/tests/mock_gas_test.cjs` → **PASS (ALL PASSED)**
+
+## [2026-12-02 01:39:51 Asia/Bangkok] — Permanent Doc B Execution Logger Skill & Conditional Dual-Sync Rule
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-CRD-DOCB-STATUS-LOGGER-DUAL-SYNC-20261202`
+- สร้าง Skill ถาวร `crd-docb-status-logger` และ Post-Run Rule สำหรับบันทึก `[EXECUTION REPORT]` ต่อท้ายเอกสาร Doc B (`CRD — Task Inbox & Remote Communication`) พร้อมตัวป้องกัน `pollDocBToQueue`/`isDocBTopBlockActive_`, Read-Back Verification / Fail-Closed Fallback (`docs/DOC_B_SYNC_QUEUE.md`), Zero-PII/Zero-Secrets 100%, และกฎ Conditional Dual-Sync สำหรับ `STATUS.md` และ `CHANGELOG.md`
+
+### ไฟล์ที่สร้างใหม่และเปลี่ยนแปลง (before → after)
+- `.agent/skills/crd-docb-status-logger/SKILL.md` *(สร้างใหม่ + ลงทะเบียนเข้าคลัง Custom Skill ระบบทุกแชทผ่าน `save_skill`)*:
+  - ระบุสเปกเป้าหมาย Doc B (`CRD — Task Inbox & Remote Communication`, `--tab t.0`), รูปแบบ `[EXECUTION REPORT]` เวลา `ICT`, การป้องกันตัวคั่น `---` เหนือประวัติเพื่อไม่กระทบ `pollDocBToQueue`, Read-Back verification, Fail-Closed `docs/DOC_B_SYNC_QUEUE.md` fallback, และกฎ Conditional Dual-Sync (`Condition A` อ่านอย่างเดียว/Q&A/ล้มเหลว → ลงเฉพาะ Doc B; `Condition B` แก้โค้ด/โครงสร้างที่ผ่าน `typecheck`/`lint`/`build` → ลง Doc B + อัปเดต `CHANGELOG.md` & `STATUS.md`)
+- `.agent/rules/crd-docb-post-run.md` *(สร้างใหม่)*:
+  - กฎ Post-Run อัตโนมัติอ้างอิง `crd-docb-status-logger` พร้อม `REPO_DOCS_SYNC: UPDATED (STATUS.md, CHANGELOG.md) | SKIPPED_NO_VERIFIED_CODE_CHANGE`
+- `AGENTS.md`:
+  - เพิ่มข้อ 8 (`Doc B Post-Run Execution Logging`) ต่อท้ายโดยคงข้อ 1–7 เดิมครบ 100% ไม่ขัดแย้งกัน
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`) → **PASS** (0 errors)
+- `npm run build` (`vite build`) → **PASS** (0 errors)
+- `npx eslint eslint.config.js` → **PASS** (0 errors)
+- Markdown & Dual-Sync validation + Read-Back verification บน Doc B → **Verified**
+
+## [2026-12-02 00:56:35 Asia/Bangkok] — PendulumWipeHero Gateway & Real 3-Category Split (Front-End / Back-End / Security & Others)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-PENDULUM-WIPE-GATEWAY-AND-CATEGORY-SPLIT-20261202`
+- แปลง `PendulumWipeHero` (`#141414` Ink Black / `#ece7dd` Bone Off-White + Condensed/Heavy Typography) เป็น Entry Gateway พร้อมระบบ Double-Pendulum RK4 + Clip-Path Wipe สลับ 3 หมวดหมู่หลักแบบไม่ปน State, แยกฟีเจอร์จริงออกจากกันอย่างชัดเจน, เชื่อม Smart First Script Flow (วิเคราะห์อินพุตก่อนสร้าง/อัปเดตโดยไม่โหลดสคริปต์ตัวอย่างแข็งหน้าแรก), คงล็อก Zero-PII / Fail-Closed / `NO_AUTO_PRINT` / `NO_AUTO_SEND`, และจัดวางให้ Responsive 100% บน Desktop และ Mobile
+
+### ไฟล์ที่สร้างใหม่และเปลี่ยนแปลง (before → after)
+- `src/components/ui/pendulum-wipe-hero.tsx` & `components/ui/pendulum-wipe-hero.tsx` *(สร้างใหม่)*:
+  - พัฒนา `PendulumWipeHero` พร้อมเครื่องยนต์ Double Pendulum RK4 60fps บน `<canvas>`, รองรับ Pointer Impulse / `SWING`, และ `clip-path: circle(...)` wipe ระหว่างโทน `#141414` ↔ `#ece7dd` พร้อม Typography `.crd-display-condensed` (`Anton`) และ `prefers-reduced-motion`, ฝังแถบ `LiquidNavbar` ที่ใช้หมวดหมู่ CRD WEB เท่านั้น
+- `src/components/crd/Work4A6PreviewPanel.tsx` *(สร้างใหม่)*:
+  - เชื่อมตรงกับ `src/services/work4Service.ts` (`getStatus`, `getPreview`, `sendPrint`, `DEFAULT_OFFLINE_MOCK_DATA`) แสดงหมวดจดหมาย `C01`–`C09`, ปรับระยะขอบ A6 (`105x148mm`) top/left mm, และล็อก `NO_AUTO_PRINT` (`Paper = 0`, บล็อกการสั่งพิมพ์จริงเมื่อ `OFFLINE_MOCK` เป็น `BLOCKED_CMS2_OFFLINE`) รวมถึงแสดงแผงตรวจสอบกติกา `NO_AUTO_SEND` (Draft-Only ใน `GoogleWorkspaceHubBento` & `NO_AUTO_SEND_EMAIL` ใน Branch Portal; ระบุชัดตามความจริงว่าไม่พบคิว `SC4MSG` ในโค้ดเบส)
+- `src/components/crd/SmartFirstScriptFlow.tsx` *(สร้างใหม่)* & `src/components/crd/LiveScriptRunnerStudio.tsx`:
+  - `LiveScriptRunnerStudio.tsx`: เพิ่ม `startBlank` และ `externalDraft` — เมื่อเปิด `startBlank` (ในหมวด Back-End) หน้าแรกจะเริ่มด้วยช่องโค้ดว่าง (ไม่โหลดแม่แบบแข็ง `SCRIPT_PRESETS`)
+  - `SmartFirstScriptFlow.tsx`: เริ่มต้นด้วยช่องรับโจทย์/โค้ดว่าง -> กด `วิเคราะห์อินพุต (Analyze Input)` ตรวจ WORK/Domain + Zero-PII/Secret/NO_AUTO_PRINT/CORS + ซิงก์ `00_Project_Manifest.json` ตามคำสั่ง -> เลือก `สร้างสคริปต์ใหม่` หรือ `อัปเดตสคริปต์ที่มีอยู่` ส่งเข้า Sandbox Runner
+- `src/components/gateway/CrdCategoryWorkspace.tsx` *(สร้างใหม่)*:
+  - แยก 3 หมวดหมู่โดยสมบูรณ์แบบ Zero Overlap พร้อม `LiquidNavbar` นำทางเฉพาะส่วนภายในแต่ละมุมมอง:
+    1. **Front-End (`frontend`)**: `HeroCarousel`, `WorkProcessSection` (`WorkIsolatedPanel`, `CrdLiveOperationsPanel`, `CooperativeAnalyticsDashboard`, WORK 1–9 + `WorkBlueprintSimulator`, 3D GlassFolders Drive 16 โฟลเดอร์, `BranchAndOneDriveHub`, `GoogleWorkspaceHubBento`, `GeminiCopilotBento`), และ `Work4A6PreviewPanel`
+    2. **Back-End (`backend`)**: `SmartFirstScriptFlow` + `LiveScriptRunnerStudio` (`startBlank`), `AiWorkflowPipelineRunner`, `AICommandDispatcher`, `SelfEvolvingDesignStudio`, `ScopeBuilderClean`, `GasCodeSection` (`GasCodeModal`, `ExportCodeModal`)
+    3. **Security & Others (`security`)**: `GlassBoxGatewayHub`, Trigger โมดอล (`BackendGatewayModal`, `UserBackendConfigModal`, `PayloadLogsModal`), Live `backendGateway.runSiteAudit()` & CORS ACK check, `StopGatesAuditClean`, ตารางกฎ Security Rules (`Zero-PII`, `Fail-Closed`, `Zero-Secret`), `CrdArchitecture3DView`, ประวัติ `crd-job-dispatcher`, และลิงก์ Utilities (`/work/plan`, `/site-map`, `/about`)
+- `src/pages/Home.jsx`, `src/pages/BackendControlPage.tsx`, `src/components/layout/LiquidGlassNavbar.tsx`, `src/components/ui/liquid-glass-navbar.tsx`, `src/lib/workspace-ui-store.ts`, `src/components/crd/WorkProcessSection.jsx`, `index.html`, `src/index.css`:
+  - เชื่อม Gateway กับ URL query `?category=frontend|backend|security`, ซ่อนปุ่ม `Search` ออกจาก `LiquidGlassNavbar` และแทนที่ `DEFAULT_ITEMS` ใน `liquid-glass-navbar.tsx` ด้วยเมนู CRD WEB, เพิ่ม guard WORK 4 ใน `WorkProcessSection.handlePrint` เพื่อล็อก `NO_AUTO_PRINT`, เพิ่มฟอนต์ `Anton` + `overflow-x: clip`
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`) → **PASS** (0 errors)
+- `npm run build` (`vite build`) → **PASS** (0 errors, `dist/` built cleanly)
+- Playwright Headless Chromium Verification (`vite preview` on 127.0.0.1:4173) → Desktop (`1280x800`) และ Mobile (`375x812`) ทุกหมวดหมู่ 0 overflow (`overflowPx: 0`), 0 console/page errors, ทดสอบ Smart First Script (เริ่มต้นว่าง → วิเคราะห์ → สร้างสคริปต์) และ Work 4 A6 Preview ผ่านครบ
+
 ## [2026-11-30 11:49:19 Asia/Bangkok] — Branch Portal: ฟอร์มรายงาน 7 หมวด (มี/ไม่มี + จำนวนเปิดแถว + หมายเหตุรายหมวด + แบนเนอร์ FTC)
 
 ### ข้อกำหนดที่เกี่ยวข้อง

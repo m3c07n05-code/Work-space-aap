@@ -244,8 +244,14 @@ export default function WorkProcessSection() {
     toast.success(`ส่งออก Excel (CSV) สำหรับ ${activeWork.name} เรียบร้อยแล้ว`);
   };
 
-  // Action: [พิมพ์ / Print]
+  // Action: [พิมพ์ / Print] (Strict NO_AUTO_PRINT; WORK 4 directs to A6 Preview Studio)
   const handlePrint = () => {
+    if (selectedWorkId === 4) {
+      toast.info('WORK 4 ล็อก NO_AUTO_PRINT · เปิดพรีวิว A6 (105x148mm) ด้านล่างแทนการสั่งพิมพ์');
+      const el = document.getElementById('work4-a6-preview-panel');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     window.print();
   };
 

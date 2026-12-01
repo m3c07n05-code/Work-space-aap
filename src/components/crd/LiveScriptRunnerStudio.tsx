@@ -295,14 +295,39 @@ ${code}
 </html>`;
 }
 
-export default function LiveScriptRunnerStudio() {
+export interface LiveScriptExternalDraft {
+  key: number;
+  mode: ScriptMode;
+  intent: 'create' | 'update';
+  componentId: string;
+  title: string;
+  summary: string;
+  code: string;
+}
+
+export interface LiveScriptRunnerStudioProps {
+  startBlank?: boolean;
+  externalDraft?: LiveScriptExternalDraft | null;
+}
+
+export default function LiveScriptRunnerStudio({
+  startBlank = false,
+  externalDraft = null,
+}: LiveScriptRunnerStudioProps = {}) {
   const { manifestState } = useBackendGatewayState();
   const [activeTab, setActiveTab] = useState<StudioTab>('runner');
   const [mode, setMode] = useState<ScriptMode>('javascript');
-  const [componentId, setComponentId] = useState<string>(SCRIPT_PRESETS[0].componentId);
-  const [scriptTitle, setScriptTitle] = useState<string>(SCRIPT_PRESETS[0].title);
-  const [scriptSummary, setScriptSummary] = useState<string>(SCRIPT_PRESETS[0].summary);
-  const [code, setCode] = useState<string>(SCRIPT_PRESETS[0].code);
+  const [componentId, setComponentId] = useState<string>(
+    startBlank ? '' : SCRIPT_PRESETS[0].componentId
+  );
+  const [scriptTitle, setScriptTitle] = useState<string>(
+    startBlank ? '' : SCRIPT_PRESETS[0].title
+  );
+  const [scriptSummary, setScriptSummary] = useState<string>(
+    startBlank ? '' : SCRIPT_PRESETS[0].summary
+  );
+  const [code, setCode] = useState<string>(startBlank ? '' : SCRIPT_PRESETS[0].code);
+  const lastDraftKeyRef = useRef<number | null>(null);
 
   const [isRunning, setIsRunning] = useState(false);
   const [isSavingManifest, setIsSavingManifest] = useState(false);
@@ -357,6 +382,20 @@ export default function LiveScriptRunnerStudio() {
     },
     [appendLog]
   );
+
+  useEffect(() => {
+    if (!externalDraft || externalDraft.key === lastDraftKeyRef.current) return;
+    lastDraftKeyRef.current = externalDraft.key;
+    stopExecution();
+    setMode(externalDraft.mode);
+    setComponentId(externalDraft.componentId);
+    setScriptTitle(externalDraft.title);
+    setScriptSummary(externalDraft.summary);
+    setCode(externalDraft.code);
+    setConsoleLogs([]);
+    setLastRunStatus('IDLE');
+    setActiveTab('runner');
+  }, [externalDraft, stopExecution]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -682,21 +721,32 @@ export default function LiveScriptRunnerStudio() {
         <div className="space-y-4">
           {/* Presets & Runtime Selector Row */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-muted-foreground inline-flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-500" /> แม่แบบพร้อมรัน:
-              </span>
-              {SCRIPT_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => handleApplyPreset(preset)}
-                  className="bento-pill-btn h-8 px-3 text-xs font-medium text-foreground cursor-pointer"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
+            {!startBlank ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-muted-foreground inline-flex items-center gap-1">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-500" /> แม่แบบพร้อมรัน:
+                </span>
+                {SCRIPT_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleApplyPreset(preset)}
+                    className="bento-pill-btn h-8 px-3 text-xs font-medium text-foreground cursor-pointer"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                <span>
+                  {externalDraft
+                    ? `โหลดจาก Smart First Script (${externalDraft.intent === 'create' ? 'สร้างใหม่' : 'อัปเดตเดิม'})`
+                    : 'รอรับร่างโค้ดจาก Smart First Script ด้านบน หรือวางโค้ดของคุณเองโดยตรง'}
+                </span>
+              </div>
+            )}
 
             <div className="inline-flex items-center p-1 rounded-full bg-muted/60 border border-border/80">
               <button

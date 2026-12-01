@@ -1,21 +1,21 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Home,
-  Layers,
-  LayoutDashboard,
-  Printer,
-  ServerCog,
   ArrowLeft,
-  Search,
-  LogOut,
+  Home,
   KeyRound,
+  Layers,
+  LogOut,
+  ShieldCheck,
+  Terminal,
 } from 'lucide-react';
 import NateeLogo from '@/components/common/NateeLogo';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
-import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
-import { useWorkStore } from '@/lib/crd-work-store';
+import {
+  dispatchGatewayCategoryChange,
+  type CrdGatewayCategory,
+} from '@/lib/workspace-ui-store';
 
 interface LiquidGlassNavbarProps {
   onSearchOpen?: () => void;
@@ -25,22 +25,21 @@ interface LiquidGlassNavbarProps {
 }
 
 interface NavTarget {
-  id: 'hub' | 'work-1-9' | 'workspace' | 'work-4-print' | 'back-office';
+  id: 'hub' | CrdGatewayCategory;
   label: string;
   shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
+// Strict CRD WEB navigation only — zero storefront items (New in / Women / Men / Search / Bag)
 const NAV_TARGETS: NavTarget[] = [
-  { id: 'hub', label: 'ศูนย์กลาง (Hub)', shortLabel: 'Hub', icon: Home },
-  { id: 'work-1-9', label: 'WORK 1–9', shortLabel: 'WORK 1-9', icon: Layers },
-  { id: 'workspace', label: 'Workspace', shortLabel: 'Workspace', icon: LayoutDashboard },
-  { id: 'work-4-print', label: 'WORK 4 Print', shortLabel: 'Print W4', icon: Printer },
-  { id: 'back-office', label: 'หลังบ้าน', shortLabel: 'หลังบ้าน', icon: ServerCog },
+  { id: 'hub', label: 'Gateway Hub', shortLabel: 'Hub', icon: Home },
+  { id: 'frontend', label: 'Front-End · Work', shortLabel: 'Front-End', icon: Layers },
+  { id: 'backend', label: 'Back-End · Scripts', shortLabel: 'Back-End', icon: Terminal },
+  { id: 'security', label: 'Security & Rules', shortLabel: 'Security', icon: ShieldCheck },
 ];
 
 export default function LiquidGlassNavbar({
-  onSearchOpen,
   onLogout,
   onOpenTokenModal,
   isAuthenticated = false,
@@ -48,21 +47,26 @@ export default function LiquidGlassNavbar({
   const location = useLocation();
   const navigate = useNavigate();
   const { tone, isDark, setDarkTheme } = useThemeTone();
-  const { activeWorkId, setActiveWorkId } = useWorkStore();
-  const [selectedTab, setSelectedTab] = React.useState<NavTarget['id']>(() =>
-    location.pathname.startsWith('/backend') ? 'back-office' : 'hub'
-  );
 
-  const isBackendRoute = location.pathname.startsWith('/backend');
-  const isSubRoute = location.pathname !== '/';
+  const currentSearchCategory = React.useMemo<NavTarget['id']>(() => {
+    const params = new URLSearchParams(location.search);
+    const cat = params.get('category');
+    if (cat === 'frontend' || cat === 'backend' || cat === 'security') return cat;
+    if (location.pathname.startsWith('/backend') || location.pathname.startsWith('/admin')) {
+      const view = params.get('view');
+      if (view === 'stop-gates' || view === '3d-view') return 'security';
+      return 'backend';
+    }
+    return 'hub';
+  }, [location.pathname, location.search]);
+
+  const [selectedTab, setSelectedTab] = React.useState<NavTarget['id']>(currentSearchCategory);
 
   React.useEffect(() => {
-    if (location.pathname.startsWith('/backend')) {
-      setSelectedTab('back-office');
-    } else if (location.pathname === '/' && selectedTab === 'back-office') {
-      setSelectedTab(activeWorkId === 4 ? 'work-4-print' : 'hub');
-    }
-  }, [location.pathname, activeWorkId, selectedTab]);
+    setSelectedTab(currentSearchCategory);
+  }, [currentSearchCategory]);
+
+  const isSubRoute = location.pathname !== '/';
 
   const handleBack = () => {
     if (window.history.length > 1 && location.pathname !== '/') {
@@ -72,29 +76,8 @@ export default function LiquidGlassNavbar({
     }
   };
 
-  const scrollToElementImmediate = (elementId: string) => {
-    const el = document.getElementById(elementId);
-    if (!el) return false;
-    const headerOffset = window.innerWidth >= 768 ? 92 : 68;
-    const targetTop = Math.max(
-      0,
-      el.getBoundingClientRect().top + window.scrollY - headerOffset
-    );
-    window.scrollTo({ top: targetTop, behavior: 'smooth' });
-    return true;
-  };
-
   const handleTargetClick = (targetId: NavTarget['id']) => {
     setSelectedTab(targetId);
-
-    if (targetId === 'back-office') {
-      dispatchCrdJob(CRD_JOB_ACTIONS.OPEN_BACKEND_MODE, {
-        source: 'liquid-glass-navbar',
-      });
-      navigate('/backend');
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      return;
-    }
 
     if (targetId === 'hub') {
       if (location.pathname !== '/') {
@@ -105,52 +88,19 @@ export default function LiquidGlassNavbar({
       return;
     }
 
-    if (targetId === 'work-1-9') {
-      if (location.pathname !== '/') {
-        navigate('/', { state: { scrollTo: 'work-isolated-panel', ts: Date.now() } });
-      } else {
-        scrollToElementImmediate('work-isolated-panel');
-      }
-      return;
-    }
-
-    if (targetId === 'workspace') {
-      if (location.pathname !== '/') {
-        navigate('/', { state: { scrollTo: 'active-work-control-panel', ts: Date.now() } });
-      } else {
-        scrollToElementImmediate('active-work-control-panel');
-      }
-      return;
-    }
-
-    if (targetId === 'work-4-print') {
-      if (setActiveWorkId) setActiveWorkId(4);
-      dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-        workId: 4,
-        workName: 'WORK 4 ระบบจดหมาย / EMS เดิม',
-        source: 'liquid-glass-navbar-work4',
-        scrollTarget: false,
+    if (location.pathname === '/' || location.pathname.startsWith('/backend')) {
+      dispatchGatewayCategoryChange(targetId, { scrollToWorkspace: true });
+    } else {
+      navigate(`/?category=${targetId}`, {
+        state: { category: targetId, scrollTo: 'crd-category-workspace', ts: Date.now() },
       });
-      if (location.pathname !== '/') {
-        navigate('/', {
-          state: { scrollTo: 'work-isolated-panel', workId: 4, ts: Date.now() },
-        });
-      } else {
-        scrollToElementImmediate('work-isolated-panel');
-      }
     }
   };
 
-  const isTargetActive = (targetId: NavTarget['id']) => {
-    if (isBackendRoute) return targetId === 'back-office';
-    return selectedTab === targetId;
-  };
+  const isTargetActive = (targetId: NavTarget['id']) => selectedTab === targetId;
 
   return (
     <>
-      {/* ==================================================================== */}
-      {/* FLOATING TOP-LEFT ← BACK PILL BUTTON (Visible on non-root sub-routes) */}
-      {/* ==================================================================== */}
       {isSubRoute && (
         <div className="fixed top-4 left-4 z-50">
           <button
@@ -165,23 +115,19 @@ export default function LiquidGlassNavbar({
         </div>
       )}
 
-      {/* ==================================================================== */}
-      {/* DESKTOP FLOATING TOP PILL BAR (md:flex)                              */}
-      {/* ==================================================================== */}
+      {/* Desktop Top Floating Pill Navbar */}
       <header className="hidden md:flex fixed top-4 inset-x-0 z-40 justify-center px-4 pointer-events-none">
         <nav
-          aria-label="แถบนำทางหลัก CRD CENTER"
+          aria-label="แถบนำทางหลัก CRD WEB"
           className="pointer-events-auto max-w-6xl w-full flex items-center justify-between gap-3 rounded-full crd-glass-card px-3.5 py-2"
         >
-          {/* Left: Brand Logo (Letters Only — No Dark Background Box) */}
           <div className="flex items-center gap-2.5 shrink-0 pl-2">
             <NateeLogo to="/" size="sm" showSubtitle={false} interactive={false} />
             <span className="hidden xl:inline-block text-xs font-extrabold tracking-tight text-slate-900 dark:text-white">
-              CRD CENTER V2
+              CRD WEB GATEWAY
             </span>
           </div>
 
-          {/* Center: 5 Main Navigation Targets */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
             {NAV_TARGETS.map((target) => {
               const Icon = target.icon;
@@ -204,20 +150,7 @@ export default function LiquidGlassNavbar({
             })}
           </div>
 
-          {/* Right: Search, LiquidToggle Theme & Logout */}
           <div className="flex items-center gap-2 shrink-0 pr-0.5">
-            {onSearchOpen && (
-              <button
-                type="button"
-                onClick={onSearchOpen}
-                className="crd-btn-secondary !px-3"
-                aria-label="ค้นหาเอกสารและขั้นตอน WORK"
-                title="ค้นหา"
-              >
-                <Search className="h-4 w-4 shrink-0" />
-              </button>
-            )}
-
             <div className="flex items-center px-2 py-1 rounded-full bg-white/70 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70">
               <LiquidToggle
                 size={24}
@@ -256,30 +189,18 @@ export default function LiquidGlassNavbar({
         </nav>
       </header>
 
-      {/* ==================================================================== */}
-      {/* MOBILE COMPACT TOP BAR (md:hidden) — Theme, Search, Token/Logout     */}
-      {/* ==================================================================== */}
-      <div className="flex md:hidden fixed top-0 inset-x-0 z-40 items-center justify-between px-4 py-2.5 bg-white/75 dark:bg-slate-950/80 backdrop-blur-xl border-b border-white/80 dark:border-slate-800/80">
-        <div className={`flex items-center gap-2 ${isSubRoute ? 'pl-24' : ''}`}>
+      {/* Mobile Compact Top Bar */}
+      <div className="flex md:hidden fixed top-0 inset-x-0 z-40 items-center justify-between px-4 py-2.5 bg-white/80 dark:bg-slate-950/85 backdrop-blur-xl border-b border-white/80 dark:border-slate-800/80">
+        <div className={`flex items-center gap-2 min-w-0 ${isSubRoute ? 'pl-24' : ''}`}>
           {!isSubRoute && (
             <NateeLogo to="/" size="sm" showSubtitle={false} interactive={false} />
           )}
           <span className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
-            {isBackendRoute ? 'Back Office' : 'CRD CENTER V2'}
+            CRD WEB
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {onSearchOpen && (
-            <button
-              type="button"
-              onClick={onSearchOpen}
-              className="crd-btn-secondary !px-3"
-              aria-label="ค้นหา"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          )}
+        <div className="flex items-center gap-2 shrink-0">
           <LiquidToggle
             size={24}
             tone={tone}
@@ -310,15 +231,12 @@ export default function LiquidGlassNavbar({
         </div>
       </div>
 
-      {/* ==================================================================== */}
-      {/* iOS SAFARI RESPONSIVE BOTTOM PILL NAVIGATION BAR (md:hidden)         */}
-      {/* Safe-area compliant: padding-bottom: max(12px, env(safe-area-inset)) */}
-      {/* ==================================================================== */}
+      {/* Mobile Bottom Pill Navigation Bar (4 CRD WEB Categories) */}
       <nav
-        aria-label="แถบนำทางมือถือ CRD CENTER"
+        aria-label="แถบนำทางมือถือ CRD WEB"
         className="flex md:hidden fixed bottom-0 inset-x-0 z-[60] justify-center px-3 pt-2 pointer-events-none crd-mobile-bottom-nav"
       >
-        <div className="pointer-events-auto w-full max-w-md grid grid-cols-5 gap-1 p-1.5 rounded-full crd-glass-card shadow-[0_10px_32px_rgba(15,23,42,0.16)]">
+        <div className="pointer-events-auto w-full max-w-md grid grid-cols-4 gap-1 p-1.5 rounded-full crd-glass-card shadow-[0_10px_32px_rgba(15,23,42,0.16)]">
           {NAV_TARGETS.map((target) => {
             const Icon = target.icon;
             const active = isTargetActive(target.id);
@@ -329,7 +247,7 @@ export default function LiquidGlassNavbar({
                 onClick={() => handleTargetClick(target.id)}
                 className={`min-h-[44px] rounded-full flex flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-semibold transition-all cursor-pointer touch-manipulation select-none ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-[#141414] text-[#ece7dd] shadow-sm'
                     : 'text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-slate-800/80 active:scale-95'
                 }`}
               >

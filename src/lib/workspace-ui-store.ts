@@ -57,7 +57,47 @@ export function useWorkStageJump(onJump: (workId: number, scrollTargetId: string
   }, [onJump]);
 }
 
+export type CrdGatewayCategory = 'frontend' | 'backend' | 'security';
+
+const CATEGORY_EVENT = 'crd-gateway-category-change';
+
+export function dispatchGatewayCategoryChange(
+  category: CrdGatewayCategory,
+  options: { scrollToWorkspace?: boolean; subSectionId?: string } = {}
+) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(CATEGORY_EVENT, {
+      detail: { category, ...options },
+    })
+  );
+}
+
+export function useGatewayCategoryEvent(
+  onCategoryEvent: (payload: {
+    category: CrdGatewayCategory;
+    scrollToWorkspace?: boolean;
+    subSectionId?: string;
+  }) => void
+) {
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const custom = e as CustomEvent<{
+        category: CrdGatewayCategory;
+        scrollToWorkspace?: boolean;
+        subSectionId?: string;
+      }>;
+      if (custom?.detail?.category) {
+        onCategoryEvent(custom.detail);
+      }
+    };
+    window.addEventListener(CATEGORY_EVENT, handler);
+    return () => window.removeEventListener(CATEGORY_EVENT, handler);
+  }, [onCategoryEvent]);
+}
+
 export function useDockActiveSection() {
   const [activeKey, setActiveKey] = useState<'hub' | 'work1' | 'work4' | 'workspace' | 'ai'>('hub');
   return { activeKey, setActiveKey };
 }
+

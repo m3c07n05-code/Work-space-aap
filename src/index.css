@@ -958,3 +958,33 @@ html { scroll-behavior: smooth; }
   animation: natee-warp-veil-bloom 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ============================================================================ */
+/* CRD PENDULUM WIPE HERO · #141414 Ink Black & #ece7dd Bone Off-White System   */
+/* ============================================================================ */
+:root {
+  --crd-pendulum-ink: #141414;
+  --crd-pendulum-bone: #ece7dd;
+}
+
+.crd-display-condensed {
+  font-family: 'Anton', 'Impact', 'Arial Narrow', 'Plus Jakarta Sans', 'Sarabun', sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.crd-pendulum-wipe-layer {
+  will-change: clip-path, opacity;
+  transition: clip-path 650ms cubic-bezier(0.77, 0, 0.175, 1), opacity 320ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crd-pendulum-wipe-layer {
+    transition: opacity 150ms ease !important;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
+}

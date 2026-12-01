@@ -56,11 +56,10 @@ export const NimbusIcons = {
 }
 
 const DEFAULT_ITEMS: LiquidNavItem[] = [
-  { label: "Home", icon: NimbusIcons.home, fx: "glow" },
-  { label: "Explore", icon: NimbusIcons.globe, fx: "spin" },
-  { label: "Flights", icon: NimbusIcons.plane, fx: "plane" },
-  { label: "Weather", icon: NimbusIcons.drop, fx: "drop" },
-  { label: "Profile", icon: NimbusIcons.user, fx: "wave" },
+  { label: "Gateway Hub", icon: NimbusIcons.home, fx: "glow" },
+  { label: "Front-End", icon: NimbusIcons.work, fx: "pop" },
+  { label: "Back-End", icon: NimbusIcons.grid, fx: "spin" },
+  { label: "Security & Others", icon: NimbusIcons.globe, fx: "wave" },
 ]
 
 const PAD = 14 // canvas bleed around the pill, for shadows and ripples

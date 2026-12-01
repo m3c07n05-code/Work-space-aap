@@ -20,3 +20,5 @@
    - **No Source Tampering**: Do not modify external source registries.
    - **No Deployment / Push Actions**: Do not execute unauthorized `git add/commit/push/deploy`.
    - **Phase 3 Guardrail**: Do not initiate Phase 3 live synchronization until Phase 2 readiness is formally audited.
+8. **Doc B Post-Run Execution Logging (`.agent/rules/crd-docb-post-run.md`)**: At the end of every run, execute the [`crd-docb-status-logger`](.agent/skills/crd-docb-status-logger/SKILL.md) skill (append-only bottom log on `CRD — Task Inbox & Remote Communication` with polling-safety guard `---`, read-back verification or `docs/DOC_B_SYNC_QUEUE.md` fallback, and 100% Zero-PII/Zero-Secrets). Follow Conditional Dual-Sync: only update `CHANGELOG.md` and `STATUS.md` when verified code/architecture changes pass `typecheck/lint/build` (`Condition B`); keep `CHANGELOG.md` and `STATUS.md` untouched on read-only/Q&A/diagnostic/unverified/failed runs (`Condition A`).
+
