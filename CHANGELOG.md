@@ -3,6 +3,30 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-02 03:05:14 Asia/Bangkok] — Gas Sync: Google Apps Script (`gas-sync/GasSync.gs`) ดึง JSON จาก CMS-2 / OneDrive พร้อม Time-Driven Trigger ลงฐานข้อมูล
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-GAS-CMS2-ONEDRIVE-AUTO-SYNC-20261202`
+- จัดวางโมดูลซิงค์อัตโนมัติใน `gas-sync/GasSync.gs` บนฐาน `m3c07n05-code/Work-space-aap` (`main` @ `2589ae2`) โดยตั้งชื่อไฟล์เป็น `GasSync.gs` และใช้ Entrypoint `doGetSync` / `doPostSync` / `onOpenSyncMenu` เพื่อไม่ให้ชนกับ `branch-portal/gas/Code.gs` หรือ `Code.gs` เดิม, บังคับ Zero-PII / Zero-Secrets, `NO_AUTO_PRINT` & `NO_AUTO_SEND`
+
+### ไฟล์ที่สร้างใหม่ (Isolated under `gas-sync/`)
+- `gas-sync/appsscript.json`: ตั้งค่า V8 runtime, เขตเวลา `Asia/Bangkok`, OAuth scopes (`spreadsheets`, `script.external_request`, `script.scriptapp`)
+- `gas-sync/GasSync.gs`:
+  - `setupSyncDatabase()`: สร้าง/ผูก `SYNC_SPREADSHEET_ID` ใน `ScriptProperties` พร้อม 7 แท็บ (`Sync_Metadata`, `Works_1_To_9`, `Branch_Receipt_Status`, `Folder_Directory_Stats`, `Audit_Aggregate_2569`, `Raw_JSON_Records`, `Sync_Execution_Log`) และบังคับฟอร์แมต `@` Plain Text
+  - `fetchJsonFromSource_()`: รองรับ **CMS-2** (`CMS2_JSON_URL` + Bearer/Custom Header), **OneDrive Direct/Share Link** (`ONEDRIVE_JSON_URL` เติม `?download=1` อัตโนมัติ), **OneDrive Microsoft Graph API** (`MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_REFRESH_TOKEN`, `ONEDRIVE_ITEM_ID` / `ONEDRIVE_SHARE_URL`) และโหมด `AUTO` fallback
+  - **Zero-PII & SSRF Guard + SHA-256 Deduplication**: ตรวจ `validateZeroPiiPayload_()`, บังคับ HTTPS + บล็อก localhost/private IP, และข้ามการเขียนซ้ำ (`SKIPPED_UNCHANGED`) เมื่อ SHA-256 ตรงกับรอบก่อนหน้า ภายใต้ `LockService.getScriptLock()`
+  - `setupTimeDrivenTrigger()`, `removeSyncTriggers()`, `listSyncTriggers()`, `scheduledSyncFromSource()`: ตั้งค่า Time-Driven Trigger (`MINUTES` 1/5/10/15/30, `HOURS` 1/2/4/6/8/12, หรือ `DAYS` ตามชั่วโมงที่กำหนด) แบบ idempotent ลบ trigger เก่าก่อนสร้างใหม่ทุกครั้ง
+  - `doGetSync(e)` / `doPostSync(e)` / `onOpenSyncMenu()`: Entrypoint แบบ collision-free และ Fail-Closed ด้วย `CRD_GATEWAY_TOKEN`
+- `gas-sync/tests/mock_sync_test.cjs`: ชุดทดสอบสังเคราะห์ (Zero-PII) ครอบคลุม CMS-2, OneDrive Share Link, OneDrive Graph OAuth2, SHA-256 deduplication, Zero-PII/SSRF guards, Time-Driven Trigger lifecycle, และ Fail-Closed Web App
+- `gas-sync/README_SYNC.md`: คู่มือตั้งค่า Script Properties, การใช้ `doGetSync`/`doPostSync`, และเปิดใช้งาน Time-Driven Trigger
+
+### การตรวจสอบ
+- `npm run lint` (`tsc --noEmit`) → **PASS** (0 errors)
+- `npm run build` (`vite build`) → **PASS** (`2,242` modules, `3.33s`)
+- `node gas-sync/tests/mock_sync_test.cjs` → **PASS** (`MOCK GAS SYNC TEST: ALL PASSED`)
+- `node branch-portal/tests/mock_gas_test.cjs` → **PASS** (`MOCK GAS TEST: ALL PASSED`)
+- Zero-Secrets scan in `gas-sync/` → **PASS** (0 leaks)
+
 ## [2026-12-02 02:57:13 Asia/Bangkok] — Canonical Repository Consolidation (`m3c07n05-code/Work-space-aap`) & Parked/Legacy Markers
 
 ### ข้อกำหนดที่เกี่ยวข้อง
