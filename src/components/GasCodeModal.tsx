@@ -24,7 +24,7 @@ export const GasCodeModal: React.FC<GasCodeModalProps> = ({ isOpen, onClose }) =
       onClose={onClose}
       ariaLabel="โค้ดหลังบ้าน Google Apps Script (Code.gs)"
       overlayClassName="p-4"
-      panelClassName="max-w-3xl p-6 sm:p-8 space-y-5 block"
+      panelClassName="w-[calc(100vw-2rem)] max-w-2xl max-h-[85vh] overflow-y-auto p-5 sm:p-7 space-y-5 block"
       headerClassName="px-0 pt-0 pb-4 bg-transparent border-border"
       titleArea={
         <div className="flex items-center gap-3.5">
@@ -57,7 +57,7 @@ export const GasCodeModal: React.FC<GasCodeModalProps> = ({ isOpen, onClose }) =
         </div>
       </div>
 
-      <pre className="p-5 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-100 overflow-x-auto max-h-[380px] leading-relaxed">
+      <pre className="w-full max-w-full p-5 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-100 overflow-x-auto max-h-[380px] leading-relaxed">
         {GAS_BACKEND_CODE}
       </pre>
 

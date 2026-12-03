@@ -15,11 +15,13 @@ import {
   Check,
   Play,
   Code2,
+  Lock,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toaster';
 import { LiquidCard, CardContent } from '@/components/ui/liquid-glass-card';
 import { backendGateway } from '@/lib/backend-gateway';
 import { dispatchCrdJob } from '@/lib/crd-job-dispatcher';
+import { resolveGateLockAction, useCrdGateSync } from '@/lib/workspace-ui-store';
 
 export const CRD_APPSHEET_SHORTCUT_URL =
   'https://www.appsheet.com/newshortcut/545c8e25-4d3b-44e4-8267-cf06caca4f15';
@@ -28,7 +30,6 @@ export interface LiveOpItem {
   id: 'work1' | 'work2' | 'work4' | 'work6';
   workId: number;
   title: string;
-  subtitle: string;
   badge: string;
   accentClass: string;
   iconBgClass: string;
@@ -40,10 +41,9 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
   {
     id: 'work1',
     workId: 1,
-    title: 'WORK 1 · ดึงเมลสาขา 9+1 ศูนย์ (รอบ 21–5)',
-    subtitle: 'ดึงข้อมูลรอบมติสาขา 9 แห่ง + 1 ศูนย์กลาง ช่วงวันที่ 21–5 แบบ Zero-PII 100%',
-    badge: 'WORK1_GMAIL_PULL',
-    accentClass: 'border-blue-500/30 hover:border-blue-500/70',
+    title: 'WORK 1 · ดึงเมลสาขา',
+    badge: 'รอบ 21–5',
+    accentClass: 'border-blue-500/25 hover:border-blue-500/60',
     iconBgClass: 'bg-blue-500/12 text-blue-600 dark:text-blue-400 border-blue-500/25',
     icon: Mail,
     payload: {
@@ -57,10 +57,9 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
   {
     id: 'work2',
     workId: 2,
-    title: 'WORK 2 · ส่งพ้น & ชำระล่าสุด (ค้าง 15 ราย)',
-    subtitle: 'ซิงค์สถานะส่งพ้นและตรวจชำระล่าสุดสำหรับรายการค้างตรวจ 15 ราย (มีมติพ้น ≠ พ้นจริง)',
-    badge: 'WORK2_EXPEL_SYNC',
-    accentClass: 'border-emerald-500/30 hover:border-emerald-500/70',
+    title: 'WORK 2 · ส่งพ้นค้าง',
+    badge: '15 ราย',
+    accentClass: 'border-emerald-500/25 hover:border-emerald-500/60',
     iconBgClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
     icon: UserCheck,
     payload: {
@@ -73,10 +72,9 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
   {
     id: 'work4',
     workId: 4,
-    title: 'WORK 4 · ออก PDF .RPT บริษัท (9 หมวด)',
-    subtitle: 'สั่งคิวออกรายงาน PDF จากไฟล์ .RPT แยกครบ 9 หมวดบริษัท โดยไม่ใช้กระดาษ (Paper = 0)',
-    badge: 'WORK4_QUEUE_PRINT_JOB',
-    accentClass: 'border-sky-500/30 hover:border-sky-500/70',
+    title: 'WORK 4 · ออก PDF',
+    badge: '9 หมวด',
+    accentClass: 'border-sky-500/25 hover:border-sky-500/60',
     iconBgClass: 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25',
     icon: Printer,
     payload: {
@@ -89,10 +87,9 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
   {
     id: 'work6',
     workId: 6,
-    title: 'WORK 6 · เช็คลิสต์ผ่อนผัน (39 ไฟล์)',
-    subtitle: 'ตรวจสอบชุดไฟล์เอกสารขอผ่อนผัน 39 ไฟล์เทียบเกณฑ์ Checklist มาตรฐาน',
-    badge: 'WORK6_CHECKLIST_VERIFY',
-    accentClass: 'border-indigo-500/30 hover:border-indigo-500/70',
+    title: 'WORK 6 · ผ่อนผัน 39',
+    badge: 'Checklist',
+    accentClass: 'border-indigo-500/25 hover:border-indigo-500/60',
     iconBgClass: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 border-indigo-500/25',
     icon: CheckSquare,
     payload: {
@@ -118,6 +115,7 @@ export default function CrdLiveOperationsPanel({
   compact?: boolean;
   useLiquidCards?: boolean;
 }) {
+  const gateSync = useCrdGateSync();
   const [results, setResults] = useState<Record<string, OpExecutionResult>>({});
   const [activeLogId, setActiveLogId] = useState<string | null>(null);
   const [expandedPayloads, setExpandedPayloads] = useState<Record<string, boolean>>({});
@@ -128,6 +126,11 @@ export default function CrdLiveOperationsPanel({
   };
 
   const handleRunOperation = async (item: LiveOpItem) => {
+    if (!gateSync.isUnlocked) {
+      resolveGateLockAction(gateSync.lockReason);
+      return;
+    }
+
     dispatchCrdJob(String(item.payload.action), {
       ...item.payload,
       workId: item.workId,
@@ -158,12 +161,10 @@ export default function CrdLiveOperationsPanel({
           responseJson: ack.raw,
         },
       }));
-      toast.success(
-        `ส่งคำสั่ง ${String(item.payload.action)} สำเร็จ (${ack.latencyMs} ms · ${ack.eventId})`
-      );
+      toast.success(`${item.title} สำเร็จ (${ack.latencyMs} ms)`);
     } catch (err: unknown) {
       const errMsg =
-        err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อ GAS Endpoint ได้';
+        err instanceof Error ? err.message : 'เชื่อมต่อ Gateway ไม่ได้';
       setResults((prev) => ({
         ...prev,
         [item.id]: {
@@ -172,20 +173,21 @@ export default function CrdLiveOperationsPanel({
           errorMessage: errMsg,
         },
       }));
-      toast.error(`${item.title} ล้มเหลว: ${errMsg}`);
+      toast.error(`${item.title}: ${errMsg}`);
     }
   };
 
   const handleCopyEndpoint = async () => {
     const activeEndpoint = backendGateway.getEndpointUrl();
     if (!activeEndpoint) {
-      toast.error('ยังไม่ได้ตั้งค่า Gateway URL (/exec)');
+      dispatchCrdJob('OPEN_GATEWAY_SETUP');
+      resolveGateLockAction('GATEWAY_UNCONFIGURED');
       return;
     }
     try {
       await navigator.clipboard.writeText(activeEndpoint);
       setCopiedUrl(true);
-      toast.success('คัดลอก URL ปลายทาง Gateway (/exec) แล้ว');
+      toast.success('คัดลอก URL แล้ว');
       setTimeout(() => setCopiedUrl(false), 1800);
     } catch {
       // Ignore clipboard restriction
@@ -198,64 +200,59 @@ export default function CrdLiveOperationsPanel({
   return (
     <div
       id="crd-live-operations-panel"
-      className="crd-glass-card rounded-[28px] p-5 sm:p-7 space-y-5"
+      className="crd-glass-card rounded-2xl p-5 sm:p-6 space-y-4"
     >
-      {/* Top Header & AppSheet Mobile Shortcut Button */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-700/70">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-500/20">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>CRD Live Operations · 4 สายงานอิสระ</span>
-            </span>
-            <span className="text-slate-600 dark:text-slate-400 font-mono text-[11px]">
-              Zero-PII 100% · Paper = 0 · Strict CORS JSON ACK
-            </span>
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-slate-700/70">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+            <ShieldCheck className="h-4 w-4" />
           </div>
-          <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            แผงควบคุมปฏิบัติการสด 4 สายงาน (WORK 1 · WORK 2 · WORK 4 · WORK 6)
+          <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+            สั่งงานด่วน 4 สายงาน
           </h2>
-          {!compact && (
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              แต่ละปุ่มแยกส่งคำสั่ง HTTP POST อิสระไปยัง Google Apps Script Gateway ที่ยืนยันสิทธิ์ไว้ด้วย{' '}
-              <code className="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
-                text/plain;charset=utf-8
-              </code>{' '}
-              และยืนยันผลแบบ Fail-Closed JSON ACK
-            </p>
+          {!gateSync.isUnlocked && (
+            <button
+              type="button"
+              data-gate-lock-badge
+              onClick={() => resolveGateLockAction(gateSync.lockReason)}
+              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer shrink-0 transition-colors"
+            >
+              {gateSync.lockBadgeText}
+            </button>
           )}
         </div>
 
-        {/* Uniform Pill Action Controls */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={handleCopyEndpoint}
-            className="crd-btn-secondary whitespace-nowrap"
-          >
-            {copiedUrl ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
-            <span>{copiedUrl ? 'คัดลอก /exec แล้ว' : 'คัดลอก Gateway URL'}</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {!compact && (
+            <button
+              type="button"
+              onClick={handleCopyEndpoint}
+              className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
+            >
+              {copiedUrl ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              <span>{copiedUrl ? 'คัดลอกแล้ว' : 'คัดลอก URL'}</span>
+            </button>
+          )}
 
           <a
             href={CRD_APPSHEET_SHORTCUT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="crd-btn-primary whitespace-nowrap"
+            className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
           >
-            <Smartphone className="h-4 w-4 shrink-0" />
-            <span>เปิด AppSheet มือถือ</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-90" />
+            <Smartphone className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span>AppSheet มือถือ</span>
+            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />
           </a>
         </div>
       </div>
 
-      {/* 4 Independent Workstream Operation Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* 4 Crisp Independent Trigger Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         {CRD_LIVE_OPERATIONS.map((item) => {
           const Icon = item.icon;
           const opState = results[item.id] || { status: 'idle' };
@@ -266,102 +263,101 @@ export default function CrdLiveOperationsPanel({
 
           const cardInner = (
             <>
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3 min-w-0">
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className={`w-10 h-10 rounded-full border shrink-0 flex items-center justify-center ${item.iconBgClass}`}
+                      className={`w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center ${item.iconBgClass}`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100">
-                          {item.badge}
-                        </span>
+                      <h3 className="font-display font-bold text-sm text-slate-900 dark:text-white truncate">
+                        {item.title}
+                      </h3>
+                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-mono tabular-nums text-muted-foreground">
+                        <span>{item.badge}</span>
                         {opState.latencyMs != null && (
-                          <span className="font-mono tabular-nums text-[11px] text-emerald-600 dark:text-emerald-400">
-                            {opState.latencyMs} ms
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                            · {opState.latencyMs} ms
                           </span>
                         )}
                       </div>
-                      <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white mt-1.5 leading-snug">
-                        {item.title}
-                      </h3>
                     </div>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {item.subtitle}
-                </p>
-
-                {/* Collapsible Outbound Payload Preview (Hidden by Default) */}
                 {isPayloadVisible && (
-                  <pre className="rounded-2xl bg-slate-950 text-sky-200 border border-slate-800 px-3.5 py-2.5 font-mono text-[11px] overflow-x-auto leading-relaxed">
+                  <pre className="rounded-xl bg-slate-950 text-sky-200 border border-slate-800 px-3 py-2 font-mono text-[10px] overflow-x-auto leading-relaxed">
                     {JSON.stringify(item.payload, null, 2)}
                   </pre>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2.5">
-                <div className="text-xs flex items-center gap-1.5 min-w-0">
+              <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0 text-[11px]">
                   {isLoading && (
-                    <span className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-semibold">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
-                      <span>กำลังส่ง POST...</span>
-                    </span>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600 shrink-0" />
                   )}
                   {isSuccess && (
                     <button
                       type="button"
                       onClick={() => setActiveLogId(item.id)}
-                      className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer truncate"
+                      className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer truncate tabular-nums"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                      <span>สำเร็จ ({opState.timestamp}) · ดูผลลัพธ์</span>
+                      <span>สำเร็จ</span>
                     </button>
                   )}
                   {isError && (
                     <button
                       type="button"
                       onClick={() => setActiveLogId(item.id)}
-                      className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer truncate"
+                      className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer truncate"
                     >
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">ผิดพลาด · ดูรายละเอียด</span>
+                      <span>ล้มเหลว</span>
                     </button>
                   )}
-                  {opState.status === 'idle' && (
-                    <span className="text-slate-500 dark:text-slate-400">พร้อมส่งคำสั่งอิสระ</span>
+                  {!isLoading && !isSuccess && !isError && (
+                    <button
+                      type="button"
+                      onClick={() => togglePayloadView(item.id)}
+                      aria-expanded={isPayloadVisible}
+                      className="inline-flex items-center gap-1 text-slate-500 hover:text-foreground font-mono cursor-pointer"
+                    >
+                      <Code2 className="h-3 w-3" />
+                      <span>{isPayloadVisible ? 'ซ่อน' : 'Payload'}</span>
+                    </button>
                   )}
                 </div>
 
-                {/* Uniform 2-Tier Pill Actions */}
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => togglePayloadView(item.id)}
-                    aria-expanded={isPayloadVisible}
-                    className="crd-btn-secondary"
-                  >
-                    <Code2 className="h-3.5 w-3.5" />
-                    <span>{isPayloadVisible ? 'Hide Payload' : 'View Payload'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => handleRunOperation(item)}
-                    className="crd-btn-primary"
-                  >
-                    {isLoading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Play className="h-3.5 w-3.5" />
-                    )}
-                    <span>Run WORK {item.workId}</span>
-                  </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {!gateSync.isUnlocked ? (
+                    <button
+                      type="button"
+                      disabled
+                      data-live-dispatch-locked
+                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-3 text-xs opacity-60 cursor-not-allowed"
+                    >
+                      <Lock className="h-3 w-3 shrink-0" />
+                      <span>ล็อกอยู่</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => handleRunOperation(item)}
+                      className="crd-btn-primary !h-8 !min-h-[32px] !px-3 text-xs"
+                    >
+                      {isLoading ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Play className="h-3 w-3" />
+                      )}
+                      <span>รัน WORK {item.workId}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </>
@@ -371,9 +367,9 @@ export default function CrdLiveOperationsPanel({
             return (
               <LiquidCard
                 key={item.id}
-                className={`rounded-3xl h-full py-5 border-white/85 dark:border-slate-700/70 bg-white/75 dark:bg-slate-900/65 ${item.accentClass}`}
+                className={`rounded-2xl h-full py-4 border-white/85 dark:border-slate-700/70 bg-white/75 dark:bg-slate-900/65 ${item.accentClass}`}
               >
-                <CardContent className="px-5 flex flex-col justify-between gap-4 h-full">
+                <CardContent className="px-4 flex flex-col justify-between gap-3 h-full">
                   {cardInner}
                 </CardContent>
               </LiquidCard>
@@ -383,7 +379,7 @@ export default function CrdLiveOperationsPanel({
           return (
             <div
               key={item.id}
-              className={`rounded-3xl bg-white/80 dark:bg-slate-900/65 border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-all ${item.accentClass}`}
+              className={`rounded-2xl bg-white/85 dark:bg-slate-900/65 border p-4 flex flex-col justify-between gap-3 transition-all ${item.accentClass}`}
             >
               {cardInner}
             </div>

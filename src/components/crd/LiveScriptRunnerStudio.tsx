@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Eye,
   FolderSync,
+  Lock,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toaster';
 import {
@@ -28,6 +29,10 @@ import {
   useBackendGatewayState,
   sanitizeZeroPiiPayload,
 } from '@/lib/user-backend-service';
+import {
+  resolveGateLockAction,
+  useCrdGateSync,
+} from '@/lib/workspace-ui-store';
 
 type ScriptMode = 'javascript' | 'html';
 type StudioTab = 'runner' | 'saved' | 'spec';
@@ -314,6 +319,7 @@ export default function LiveScriptRunnerStudio({
   startBlank = false,
   externalDraft = null,
 }: LiveScriptRunnerStudioProps = {}) {
+  const gateSync = useCrdGateSync();
   const { manifestState } = useBackendGatewayState();
   const [activeTab, setActiveTab] = useState<StudioTab>('runner');
   const [mode, setMode] = useState<ScriptMode>('javascript');
@@ -496,6 +502,11 @@ export default function LiveScriptRunnerStudio({
   };
 
   const handleSaveToManifest = async () => {
+    if (!gateSync.isUnlocked) {
+      toast.error(gateSync.lockBadgeText);
+      resolveGateLockAction(gateSync.lockReason);
+      return;
+    }
     if (!code.trim()) {
       toast.error('กรุณาวางโค้ดสคริปต์ก่อนบันทึก');
       return;
@@ -552,26 +563,30 @@ export default function LiveScriptRunnerStudio({
         eventId: res.data?.eventId,
       });
       toast.success(
-        `บันทึกสคริปต์ ${cleanComponentId} ลง ${MANIFEST_FILE_NAME} สำเร็จจริง (${res.latencyMs}ms)`
+        `บันทึก ${cleanComponentId} สำเร็จ (${res.latencyMs}ms)`
       );
     } else {
       toast.error(
-        `บันทึกสคริปต์ลง ${MANIFEST_FILE_NAME} ไม่สำเร็จ: ${res.error || 'เซิร์ฟเวอร์ไม่ยืนยัน manifestUpdated'}`
+        `บันทึกไม่สำเร็จ: ${res.error || 'ไม่ยืนยัน manifestUpdated'}`
       );
     }
   };
 
   const handleLoadFromManifest = async () => {
+    if (!gateSync.gatewayReady) {
+      resolveGateLockAction('GATEWAY_UNCONFIGURED');
+      return;
+    }
     setIsLoadingManifest(true);
     const res = await syncWork4Manifest();
     setIsLoadingManifest(false);
     if (res.success) {
       setActiveTab('saved');
       toast.success(
-        `โหลดรายการโมดูลจาก ${MANIFEST_FILE_NAME} สำเร็จ (${res.manifestState?.modulesCount ?? 0} รายการ)`
+        `โหลด Manifest (${res.manifestState?.modulesCount ?? 0})`
       );
     } else {
-      toast.error(`โหลด ${MANIFEST_FILE_NAME} ไม่สำเร็จ: ${res.error}`);
+      toast.error(`โหลดไม่สำเร็จ: ${res.error}`);
     }
   };
 
@@ -640,42 +655,31 @@ export default function LiveScriptRunnerStudio({
   }> = Array.isArray(manifestState?.modulesPreview) ? manifestState.modulesPreview : [];
 
   return (
-    <div id="crd-script-runner" className="bento-card p-5 sm:p-7 space-y-5">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center bg-indigo-500/12 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 shadow-xs">
+    <div id="crd-script-runner" className="bento-card p-5 sm:p-6 space-y-4 min-w-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center bg-indigo-500/12 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400">
             <Terminal className="h-5 w-5" />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-bold text-foreground text-base sm:text-lg">
-                Live Script Runner Studio
+                Script Sandbox
               </h3>
-              <span className="text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">
-                · วางโค้ดแล้วรันทันที + บันทึก {MANIFEST_FILE_NAME}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>รันใน Isolated Sandbox (ไม่แตะ Token/Auth)</span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Zero-PII 100% Guard
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">
+                <ShieldCheck className="h-3 w-3" />
+                <span>Zero-PII</span>
               </span>
               {lastSavedMeta && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">
-                    บันทึกล่าสุด: {lastSavedMeta.syncedAt}
-                  </span>
-                </>
+                <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {lastSavedMeta.syncedAt}
+                </span>
               )}
-            </p>
+            </div>
           </div>
         </div>
 
-        {/* Studio Tab Switch */}
+        {/* Concise Studio Tab Switch */}
         <div className="inline-flex items-center p-1 rounded-full bg-muted/70 border border-border/80 self-start lg:self-auto">
           <button
             type="button"
@@ -687,19 +691,19 @@ export default function LiveScriptRunnerStudio({
             }`}
           >
             <Code2 className="h-3.5 w-3.5 text-indigo-500" />
-            <span>วางโค้ด &amp; รัน</span>
+            <span>รันสคริปต์</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('saved')}
-            className={`h-8 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+            className={`h-8 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 tabular-nums ${
               activeTab === 'saved'
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <FolderSync className="h-3.5 w-3.5 text-emerald-500" />
-            <span>ใน Manifest ({savedModules.length})</span>
+            <span>Manifest ({savedModules.length})</span>
           </button>
           <button
             type="button"
@@ -711,7 +715,7 @@ export default function LiveScriptRunnerStudio({
             }`}
           >
             <BookOpen className="h-3.5 w-3.5 text-sky-500" />
-            <span>สเปกระบบ (Spec)</span>
+            <span>สเปก</span>
           </button>
         </div>
       </div>
@@ -945,99 +949,90 @@ export default function LiveScriptRunnerStudio({
                 />
               )}
 
-              {/* Console Log Stream (React text nodes only — zero innerHTML) */}
-              <div className="flex-1 p-4 font-mono text-xs space-y-2 overflow-y-auto max-h-80 min-h-[18rem] bg-[#0b101d] text-slate-200">
-                {consoleLogs.length === 0 ? (
-                  <div className="text-slate-400 h-full flex flex-col items-center justify-center text-center py-10 space-y-1.5">
-                    <Terminal className="h-5 w-5 text-indigo-400/80" />
-                    <p>พร้อมรันโค้ดใน Isolated Sandbox</p>
-                    <p className="text-[11px] text-slate-500">
-                      กดปุ่ม &quot;รันสคริปต์ทันที&quot; เพื่อทดสอบผลลัพธ์ แล้วกด &quot;บันทึก 00_Project_Manifest.json&quot;
-                    </p>
+              {/* Console Log Stream (Blank Until Run Triggered — Zero InnerHTML) */}
+              <div
+                data-script-console-output
+                className="flex-1 p-4 font-mono text-xs space-y-2 overflow-y-auto max-h-80 min-h-[14rem] bg-[#0b101d] text-slate-200"
+              >
+                {consoleLogs.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`rounded-lg px-2.5 py-1.5 whitespace-pre-wrap break-words border ${
+                      entry.level === 'error'
+                        ? 'bg-rose-500/12 border-rose-500/30 text-rose-300'
+                        : entry.level === 'warn'
+                        ? 'bg-amber-500/12 border-amber-500/30 text-amber-300'
+                        : entry.level === 'result'
+                        ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-300'
+                        : entry.level === 'system'
+                        ? 'bg-indigo-500/12 border-indigo-500/25 text-indigo-300'
+                        : 'bg-slate-900/70 border-slate-800 text-slate-200'
+                    }`}
+                  >
+                    <span className="text-[10px] opacity-60 mr-2 tabular-nums">[{entry.time}]</span>
+                    <span className="uppercase text-[10px] font-bold mr-2 opacity-80">
+                      {entry.level}
+                    </span>
+                    <span>{entry.text}</span>
                   </div>
-                ) : (
-                  consoleLogs.map((entry) => (
-                    <div
-                      key={entry.id}
-                      className={`rounded-lg px-2.5 py-1.5 whitespace-pre-wrap break-words border ${
-                        entry.level === 'error'
-                          ? 'bg-rose-500/12 border-rose-500/30 text-rose-300'
-                          : entry.level === 'warn'
-                          ? 'bg-amber-500/12 border-amber-500/30 text-amber-300'
-                          : entry.level === 'result'
-                          ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-300'
-                          : entry.level === 'system'
-                          ? 'bg-indigo-500/12 border-indigo-500/25 text-indigo-300'
-                          : 'bg-slate-900/70 border-slate-800 text-slate-200'
-                      }`}
-                    >
-                      <span className="text-[10px] opacity-60 mr-2">[{entry.time}]</span>
-                      <span className="uppercase text-[10px] font-bold mr-2 opacity-80">
-                        {entry.level}
-                      </span>
-                      <span>{entry.text}</span>
-                    </div>
-                  ))
-                )}
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Primary Action Bar */}
+          {/* Minimal Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleRunScript}
                 disabled={isRunning}
-                className="bento-pill-primary h-10 px-5 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="bento-pill-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
-                <span>{isRunning ? 'กำลังรันใน Sandbox...' : 'รันสคริปต์ทันที'}</span>
+                <span>{isRunning ? 'กำลังรัน...' : 'รันสคริปต์'}</span>
               </button>
 
               {isRunning && (
                 <button
                   type="button"
-                  onClick={() => stopExecution('ผู้ใช้สั่งหยุดการทำงานของสคริปต์แล้ว')}
-                  className="bento-pill-btn h-10 px-4 text-xs font-semibold text-rose-600 dark:text-rose-400 inline-flex items-center gap-1.5 cursor-pointer"
+                  onClick={() => stopExecution('หยุดโดยผู้ใช้')}
+                  className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-rose-600 dark:text-rose-400 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
-                  <span>หยุดรัน</span>
+                  <span>หยุด</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={handleSaveToManifest}
-                disabled={isSavingManifest || piiWarnings.length > 0}
-                className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                disabled={isSavingManifest || piiWarnings.length > 0 || !gateSync.isUnlocked}
+                data-runner-save-manifest-btn
+                className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <Save className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                  {isSavingManifest
-                    ? 'กำลังบันทึกลง Manifest...'
-                    : `บันทึก ${MANIFEST_FILE_NAME}`}
-                </span>
+                {!gateSync.isUnlocked ? (
+                  <Lock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                ) : (
+                  <Save className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                )}
+                <span>{isSavingManifest ? 'กำลังบันทึก...' : 'บันทึก Manifest'}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={handleLoadFromManifest}
-                disabled={isLoadingManifest}
-                className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 ${
-                    isLoadingManifest ? 'animate-spin' : ''
-                  }`}
-                />
-                <span>โหลดจาก Manifest</span>
-              </button>
+              {!gateSync.isUnlocked && (
+                <button
+                  type="button"
+                  data-gate-lock-badge
+                  onClick={() => resolveGateLockAction(gateSync.lockReason)}
+                  className="h-9 px-3 rounded-full text-xs font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 inline-flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  <span>{gateSync.lockBadgeText}</span>
+                </button>
+              )}
             </div>
 
-            <span className="text-[11px] font-mono text-muted-foreground">
-              Sandbox: allow-scripts only · Timeout: 8s · Target: {MANIFEST_FILE_NAME}
+            <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+              allow-scripts · 8s · {MANIFEST_FILE_NAME}
             </span>
           </div>
         </div>

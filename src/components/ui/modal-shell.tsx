@@ -47,7 +47,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   return (
     <div
       className={cn(
-        'fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-150',
+        'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-md animate-in fade-in duration-150',
         overlayClassName
       )}
       onClick={(event) => {
@@ -61,13 +61,13 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         aria-modal="true"
         aria-label={ariaLabel}
         className={cn(
-          'bento-card relative w-full max-w-3xl max-h-[90vh] bg-card text-foreground border border-border flex flex-col overflow-hidden',
+          'relative w-[calc(100vw-2rem)] max-w-2xl max-h-[85vh] rounded-3xl bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl text-foreground border border-slate-200/90 dark:border-slate-700/80 shadow-[0_24px_64px_rgba(15,23,42,0.16)] flex flex-col overflow-hidden',
           panelClassName
         )}
       >
         <div
           className={cn(
-            'px-6 py-4 bg-muted/40 border-b border-border flex items-center justify-between gap-3',
+            'px-4 sm:px-6 py-4 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-700/70 flex items-center justify-between gap-3 shrink-0 min-w-0',
             headerClassName
           )}
         >
@@ -79,7 +79,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
               onClick={onClose}
               aria-label="ปิดหน้าต่าง"
               className={cn(
-                'p-2 text-muted-foreground hover:text-foreground rounded-xl hover:bg-muted transition-colors cursor-pointer',
+                'p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer',
                 closeButtonClassName
               )}
             >
@@ -93,7 +93,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         {footer && (
           <div
             className={cn(
-              'p-4 sm:px-6 bg-muted/30 border-t border-border flex items-center justify-between gap-3',
+              'p-4 sm:px-6 bg-slate-50/75 dark:bg-slate-800/50 border-t border-slate-200/80 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-3 shrink-0',
               footerClassName
             )}
           >

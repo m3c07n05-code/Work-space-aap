@@ -105,55 +105,55 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       ariaLabel="ศูนย์ข้อมูลกลาง (Live Manifest & Payloads)"
-      panelClassName="max-w-4xl max-h-[85vh]"
+      panelClassName="w-[calc(100vw-2rem)] max-w-2xl lg:max-w-4xl max-h-[85vh] overflow-hidden"
       titleArea={
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
             <Database className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base font-bold font-display text-foreground">
+              <h3 className="text-sm sm:text-base font-bold font-display text-foreground truncate">
                 ศูนย์ข้อมูลกลาง (Live Manifest &amp; Payloads)
               </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 Drive: 00_Project_Manifest.json
               </span>
             </div>
-            <p className="text-xs font-mono text-muted-foreground">
+            <p className="text-xs font-mono text-muted-foreground truncate">
               {modules.length} modules ตรวจสอบได้จริง | {logs.length} gateway logs
             </p>
           </div>
         </div>
       }
       headerActions={
-        <>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={handleRefreshManifest}
             disabled={isRefreshing}
-            className="bento-pill-btn h-8 px-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+            className="bento-pill-btn h-8 px-2.5 sm:px-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
             title="ดึงข้อมูลล่าสุดจาก 00_Project_Manifest.json บน Google Drive"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>รีเฟรช Drive</span>
+            <span className="hidden sm:inline">รีเฟรช Drive</span>
           </button>
 
           {activeTab === 'logs' && logs.length > 0 && (
             <button
               type="button"
               onClick={handleClear}
-              className="bento-pill-btn h-8 px-3 text-xs font-semibold text-rose-600 dark:text-rose-400 inline-flex items-center gap-1.5 cursor-pointer"
+              className="bento-pill-btn h-8 px-2.5 sm:px-3 text-xs font-semibold text-rose-600 dark:text-rose-400 inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>ล้างประวัติ</span>
+              <span className="hidden sm:inline">ล้างประวัติ</span>
             </button>
           )}
-        </>
+        </div>
       }
     >
       {/* Tab Switcher */}
-      <div className="px-6 py-2.5 bg-muted/40 border-b border-border flex items-center gap-2">
+      <div className="px-4 sm:px-6 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 border-b border-border flex flex-wrap items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('modules')}
@@ -181,10 +181,10 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
       </div>
 
       {/* Content Body */}
-      <div className="flex-1 overflow-hidden grid grid-cols-1 sm:grid-cols-12 min-h-[400px]">
+      <div className="flex-1 overflow-y-auto sm:overflow-hidden grid grid-cols-1 sm:grid-cols-12 min-w-0 min-h-0">
         {activeTab === 'modules' ? (
           <>
-            <div className="sm:col-span-5 border-r border-border overflow-y-auto divide-y divide-border/60 p-2 space-y-1">
+            <div className="sm:col-span-5 min-w-0 border-b sm:border-b-0 sm:border-r border-border overflow-y-auto max-h-48 sm:max-h-none divide-y divide-border/60 p-2 space-y-1">
               {modules.length === 0 ? (
                 <div className="p-8 text-center text-xs text-muted-foreground font-medium">
                   {isRefreshing ? 'กำลังดึงข้อมูลโมดูลจาก Drive...' : 'ไม่พบโมดูลใน 00_Project_Manifest.json'}
@@ -229,31 +229,31 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
               )}
             </div>
 
-            <div className="sm:col-span-7 p-5 overflow-y-auto bg-muted/25 font-mono text-xs space-y-4">
+            <div className="sm:col-span-7 min-w-0 p-4 sm:p-5 overflow-y-auto bg-muted/25 font-mono text-xs space-y-4">
               {selectedModule ? (
                 <>
-                  <div className="flex items-center justify-between pb-2 border-b border-border">
-                    <span className="text-[11px] text-muted-foreground font-bold">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-border min-w-0">
+                    <span className="text-[11px] text-muted-foreground font-bold truncate">
                       MODULE SPECIFICATION ({selectedModule.componentId})
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy(selectedModule)}
-                      className="bento-pill-btn h-8 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+                      className="bento-pill-btn h-8 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                     >
                       {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'คัดลอกแล้ว' : 'คัดลอก JSON'}</span>
                     </button>
                   </div>
 
-                  <div className="space-y-1.5 text-xs bg-card p-3.5 rounded-2xl border border-border">
+                  <div className="space-y-1.5 text-xs bg-card p-3.5 rounded-2xl border border-border min-w-0">
                     <div>
                       <span className="text-muted-foreground font-medium">Component ID:</span>{' '}
                       <span className="text-indigo-600 dark:text-indigo-400 font-bold">{selectedModule.componentId}</span>
                     </div>
                     <div>
                       <span className="text-muted-foreground font-medium">ชื่อ/Title:</span>{' '}
-                      <span className="text-foreground font-bold">{selectedModule.title || selectedModule.name || '-'}</span>
+                      <span className="text-foreground font-bold break-words">{selectedModule.title || selectedModule.name || '-'}</span>
                     </div>
                     {selectedModule.category && (
                       <div>
@@ -264,13 +264,13 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
                     {selectedModule.summary && (
                       <div>
                         <span className="text-muted-foreground font-medium">สรุปการทำงาน:</span>{' '}
-                        <span className="text-foreground">{selectedModule.summary}</span>
+                        <span className="text-foreground break-words">{selectedModule.summary}</span>
                       </div>
                     )}
                     {selectedModule.rule && (
                       <div>
                         <span className="text-muted-foreground font-medium">กฎความปลอดภัย (Rule):</span>{' '}
-                        <span className="text-amber-700 dark:text-amber-400 font-medium">{selectedModule.rule}</span>
+                        <span className="text-amber-700 dark:text-amber-400 font-medium break-words">{selectedModule.rule}</span>
                       </div>
                     )}
                     <div>
@@ -282,17 +282,17 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
                     </div>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 text-xs font-bold mb-1.5">
-                      <Layers className="w-4 h-4" /> Full Manifest Spec Record (JSON)
+                      <Layers className="w-4 h-4 shrink-0" /> Full Manifest Spec Record (JSON)
                     </div>
-                    <pre className="p-3.5 rounded-2xl bg-card border border-border text-xs text-foreground overflow-x-auto leading-relaxed">
+                    <pre className="w-full max-w-full p-3.5 rounded-2xl bg-card border border-border text-xs text-foreground overflow-x-auto leading-relaxed">
                       {JSON.stringify(selectedModule, null, 2)}
                     </pre>
                   </div>
                 </>
               ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground text-xs font-medium">
+                <div className="h-full flex items-center justify-center text-muted-foreground text-xs font-medium py-8">
                   เลือกโมดูลทางซ้ายเพื่อดูรายละเอียด
                 </div>
               )}
@@ -300,7 +300,7 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
           </>
         ) : (
           <>
-            <div className="sm:col-span-5 border-r border-border overflow-y-auto divide-y divide-border/60 p-2 space-y-1">
+            <div className="sm:col-span-5 min-w-0 border-b sm:border-b-0 sm:border-r border-border overflow-y-auto max-h-48 sm:max-h-none divide-y divide-border/60 p-2 space-y-1">
               {logs.length === 0 ? (
                 <div className="p-8 text-center text-xs text-muted-foreground font-medium">
                   ยังไม่มีประวัติการส่งคำสั่ง
@@ -342,22 +342,22 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
               )}
             </div>
 
-            <div className="sm:col-span-7 p-5 overflow-y-auto bg-muted/25 font-mono text-xs space-y-4">
+            <div className="sm:col-span-7 min-w-0 p-4 sm:p-5 overflow-y-auto bg-muted/25 font-mono text-xs space-y-4">
               {selectedLog ? (
                 <>
-                  <div className="flex items-center justify-between pb-2 border-b border-border">
-                    <span className="text-[11px] text-muted-foreground font-bold">PAYLOAD DETAIL</span>
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-border min-w-0">
+                    <span className="text-[11px] text-muted-foreground font-bold truncate">PAYLOAD DETAIL</span>
                     <button
                       type="button"
                       onClick={() => handleCopy(selectedLog)}
-                      className="bento-pill-btn h-8 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+                      className="bento-pill-btn h-8 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                     >
                       {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'คัดลอกแล้ว' : 'คัดลอก JSON'}</span>
                     </button>
                   </div>
 
-                  <div className="space-y-1 text-xs">
+                  <div className="space-y-1 text-xs min-w-0">
                     <div>
                       <span className="text-muted-foreground font-medium">Action:</span>{' '}
                       <span className="text-indigo-600 dark:text-indigo-400 font-bold">{selectedLog.action}</span>
@@ -372,20 +372,20 @@ export const PayloadLogsModal: React.FC<PayloadLogsModalProps> = ({
                     </div>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 text-xs font-bold mb-1.5">
-                      <ArrowUpRight className="w-4 h-4" /> Outbound Request Body (JSON)
+                      <ArrowUpRight className="w-4 h-4 shrink-0" /> Outbound Request Body (JSON)
                     </div>
-                    <pre className="p-3.5 rounded-2xl bg-card border border-border text-xs text-foreground overflow-x-auto leading-relaxed">
+                    <pre className="w-full max-w-full p-3.5 rounded-2xl bg-card border border-border text-xs text-foreground overflow-x-auto leading-relaxed">
                       {JSON.stringify(selectedLog.payload, null, 2)}
                     </pre>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 text-xs font-bold mb-1.5">
-                      <ArrowDownLeft className="w-4 h-4" /> Response Acknowledged (HTTP {selectedLog.status})
+                      <ArrowDownLeft className="w-4 h-4 shrink-0" /> Response Acknowledged (HTTP {selectedLog.status})
                     </div>
-                    <pre className="p-3.5 rounded-2xl bg-card border border-border text-xs text-foreground overflow-x-auto leading-relaxed">
+                    <pre className="w-full max-w-full p-3.5 rounded-2xl bg-card border border-border text-xs text-foreground overflow-x-auto leading-relaxed">
                       {JSON.stringify(selectedLog.response, null, 2)}
                     </pre>
                   </div>

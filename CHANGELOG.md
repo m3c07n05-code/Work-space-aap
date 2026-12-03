@@ -3,6 +3,153 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-03 14:55:46 Asia/Bangkok] — Release: Push Phase 1–3 Bright Liquid Glass UI + Lean Modular Phase 1 to `origin/main`
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-PUSH-MAIN-PHASE1-3-MODULAR-V1-20261203`
+- รวมงาน Phase 1 (ล้าง legacy 27 ไฟล์ + `FloatingBottomDock.tsx` + เข้า 3 กระดานตรง), Phase 2 (Bright Light-Tone Liquid Glass + Responsive 375px/1280px), Phase 3 (Operator-First UX + Fail-Closed Gate Sync) และ Lean Modular Phase 1 (`api/crd-gateway.ts`, `gas-sync/GasSync.gs` additive actions, `src/types/crd-core.ts`, `src/guards/crd-guards.ts`, Module A, Module E) เป็น commit เดียวบน `main` (base `55fea22`)
+- Category: Front-End (3-Board UI, Module A/E), Back-End (`GasSync.gs`, `api/crd-gateway.ts`), Security & Others (GATE-01..04, Zero-PII/Zero-Secrets)
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- ไม่มีการแก้โค้ดเพิ่มในรอบนี้ — commit ทั้ง working tree ที่ตรวจผ่านแล้ว (source/config/tests/docs) ยกเว้น `dist/index.html` (build artifact ตาม `.gitignore`)
+- `STATUS.md` / `CHANGELOG.md`: เพิ่มสถานะ Release ขึ้น `origin/main`
+- ไฟล์ป้องกันยังไม่ถูกแก้ไข: `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`
+
+### การตรวจสอบ (Verification Results — 2026-12-03 14:55:46 Asia/Bangkok)
+- `npx tsc --noEmit`, `npm run lint`, `npx eslint eslint.config.js`: PASS (0 errors)
+- `npm run build`: PASS (`3.20s`)
+- `phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `work1_cloudflare_prep` 4/4, `mock_gas_test.cjs` PASS, `mock_sync_test.cjs` PASS
+- Playwright Phase 3 + Modular v1 (`1280×800` & `375×812`): PASS
+- Zero-PII / Zero-Secrets scan (57 ไฟล์ที่ commit + `dist/`): 0 leaks, 0 runtime `mode: 'no-cors'`, 0 live `/exec` URLs
+
+## [2026-12-03 05:33:09 Asia/Bangkok] — CRD WORK SYSTEM: Lean Modular Phase 1 Build (`feat/crd-modular-v1`)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-CRD-MODULAR-V1-PHASE1-CUTOFF-MAPPER-GATEWAY-20261203`
+- สร้าง branch `feat/crd-modular-v1` แบบ additive ต่อยอดจากงาน Phase 1–3 บนเครื่อง (ไม่ reset/clean และไม่ push สู่ `main`), คง `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `src/components/crd/Work4A6PreviewPanel.tsx`, `src/components/crd/BranchAndOneDriveHub.tsx`, และ `branch-portal/gas/Code.gs`, และไม่บังคับ `NO_AUTO_PRINT` หรือ `DEFAULT_PAPER: 0` ในโค้ดโมดูลใหม่
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- **Server Proxy & Apps Script (`vercel.json`, `api/crd-gateway.ts`, `gas-sync/GasSync.gs`)**:
+  - `vercel.json`: ปรับ rewrite จาก `/(.*)` เป็น `/((?!api/).*)` เพื่อป้องกัน Vercel คืน HTTP 405 เมื่อเรียก `/api/crd-gateway`
+  - `api/crd-gateway.ts`: สร้าง Vercel Web-Standard handler (`export async function POST(request: Request): Promise<Response>`) อ่าน `GAS_EXEC_URL` จาก server env เท่านั้น บล็อก PII/Mod-11 ฝั่ง proxy, ส่งคำขอด้วย `redirect: 'follow'`, และปฏิเสธ HTML login redirect / non-JSON / missing `ackId` แบบ Fail-Closed
+  - `gas-sync/GasSync.gs`: เพิ่ม `verifyFailClosedToken_()`, `executeWithScriptLock_()`, `ensureColumnRegistrySheet_()` (แบบ lazy เพื่อรักษา `setupSyncDatabase()` 7 แท็บเดิม), และ actions `PING`, `GET_GATE_STATUS`, `SET_CONFIRM_GATE`, `READ_COLUMN_REGISTRY`, `UPSERT_COLUMN_MAPPING` เข้า `doGetSync`/`doPostSync`
+- **Domain Types & Runtime Guards (`src/types/crd-core.ts`, `src/guards/crd-guards.ts`)**:
+  - `src/types/crd-core.ts`: Branded primitives (`MemId5`, `NewLoanId`, `LoanIdDetial` ที่คงตัวสะกด `Loan_ID_Detial`, `OpaqueSourceAmount`, `YearMonth`) และ 5 interfaces หลัก (`MemberRecord`, `ContractRecord`, `TerminationCase`, `FollowUpLog`, `ColumnMappingEntry`)
+  - `src/guards/crd-guards.ts`: บังคับ `assertMemId5()`, `resolveIntakeContractKey()` (flag แถวที่มีเฉพาะ `Loan_ID_Detial` เป็น `UNRESOLVED_CONTRACT_KEY` โดยไม่เดา/แครช), `toOpaqueSourceAmount()`, `isValidThaiNationalId13()` (Mod-11), `assertZeroPiiPayload()`, session-only token storage (`sessionStorage`/Memory เท่านั้น ห้าม `localStorage`), และ `callCrdGateway()` แบบ JSON `{ ok: true, ackId }` (Zero `no-cors`)
+- **Module A (Back Office / Board 2) & Module E (Security & Gateway / Board 3)**:
+  - `src/modules/module-a-cutoff-mapper/cutoffCalculator.ts`: คำนวณวันตัดยอดวันที่ 20 พร้อม `SHIFT_BACKWARD` ข้ามวันเสาร์–อาทิตย์และวันหยุดธนาคารแห่งประเทศไทย (ธปท.) ปี 2026–2027
+  - `src/modules/module-a-cutoff-mapper/MonthlyCutoffCard.tsx`: แสดงรอบตัดยอด `SHIFT_BACKWARD_1_BIZ_DAY` พร้อมแยก 4 วันที่ชัด (`reportMonth`, `cutoffDate`, `emailReceivedAt`, `actionAt`)
+  - `src/modules/module-a-cutoff-mapper/ColumnMapperStudio.tsx`: ตาราง windowed 1,047 แถว (`รอระบุ` → `ยืนยันแล้ว`) จัดลำดับ `Mem_ID`, `NewLoanID`, `Loan_ID_Detial`, `ผิดนัด-12` บนสุด, แสดง Hint แบบ Read-Only 100% (ไม่ auto-fill/auto-confirm), เก็บ Draft ใน `sessionStorage`, และล็อกปุ่มเขียนจนกว่า Owner Gate จะเป็น `APPROVED`
+  - `src/modules/module-e-security-gateway/OwnerGateBanner.tsx`: จัดการ Session Token + Ping `/api/crd-gateway` + Toggle `WAITING_OWNER_CONFIRM` ↔ `APPROVED` ซิงก์ข้ามกระดาน
+  - `src/modules/module-e-security-gateway/ConfirmedStopGatesPanel.tsx`: Accordion พับเก็บเริ่มต้น (`defaultOpen={null}`) แสดงเฉพาะ `GATE-01`–`GATE-04`
+  - `src/components/gateway/CrdCategoryWorkspace.tsx`: ติดตั้ง Module A เข้า Board 2 และ Module E เข้า Board 3 ผ่าน `React.lazy()` + `Suspense`
+  - `tests/phase1_lean_guards.test.ts`: ทดสอบ `assertMemId5`, `Loan_ID_Detial`, Mod-11 Thai ID, และ `cutoffCalculator` (weekend + consecutive BOT holidays)
+
+### การตรวจสอบ (Verification Results — 2026-12-03 05:33:09 Asia/Bangkok)
+- `npx tsc --noEmit`: PASS (0 errors)
+- `npm run build`: PASS (`3.13s`, `2,231` modules พร้อม lazy chunks)
+- `npx tsx tests/phase1_lean_guards.test.ts`: PASS (4/4)
+- `npx tsx tests/backend_gateway_robustness.test.ts`: PASS (10/10)
+- `npx tsx tests/work4_contract.test.ts`: PASS (5/5)
+- `npx tsx tests/work1_cloudflare_prep.test.ts`: PASS (4/4)
+- `node gas-sync/tests/mock_sync_test.cjs`: PASS (`MOCK GAS SYNC TEST: ALL PASSED`) + `API_CRD_GATEWAY_PROXY_CHECK` & `GASSYNC_PHASE1_ACTIONS_CHECK`: PASS
+- Playwright Modular v1 (`1280×800` & `375×812`): PASS (`0px` overflow, Read-Only Hint Guard, Session Token, Owner Gate Lock/Unlock, 0 console/page/HTTP>=400 errors)
+- Security & Host Check: `dist/` มี `0` runtime `mode: 'no-cors'` และ `0` live `script.google.com/macros/s/` URLs (`vercel.json` เว้น `/api/*` แล้ว; การรันจริงบน Vercel ต้องตั้ง Env Var `GAS_EXEC_URL` และ `CRD_GATEWAY_TOKEN`)
+
+## [2026-12-02 23:23:14 Asia/Bangkok] — PHASE 3: Operator-First Visual Polish, Zero-Copy-Clutter UX & Fail-Closed Gate Wiring
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-CRD-WEB-PHASE3-OPERATOR-UX-FAILCLOSED-20261202`
+- ดำเนินการต่อยอดบนฐาน PHASE 1+2 (`55fea22` + local changes โดยไม่รีเซ็ตโค้ด, ไม่แตะ `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs`, และไม่แตะไฟล์/พาธ CMS-2) ปรับ UX 3 กระดานให้กระชับแบบ Operator-First ลดข้อความอธิบาย/boilerplate และเชื่อม Fail-Closed Gate Sync ข้าม Navbar และทุกกระดาน
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- **Cross-Board Fail-Closed Gate Sync & Navigation Capsules**:
+  - `src/lib/workspace-ui-store.ts`: เพิ่ม `dispatchOpenGatewayModal()`, `useOpenGatewayModalEvent()`, `resolveGateLockAction()`, และ `useCrdGateSync()` รวมสถานะ Gateway URL/Token/Simulation + Manifest Confirm Gate พร้อม real-time listeners
+  - `src/lib/user-backend-service.js`: ส่ง `crd:manifest-updated` ใน `saveLiveManifestState()` เพื่อให้ทุกกระดานซิงก์สถานะ `WAITING_OWNER_CONFIRM` / `APPROVED` ทันที
+  - `src/App.tsx`: เชื่อม `useOpenGatewayModalEvent()` เปิด `BackendGatewayModal` ได้จากป้ายล็อกทุกกระดาน
+  - `src/components/layout/LiquidGlassNavbar.tsx` & `src/components/layout/FloatingBottomDock.tsx`: ปรับ frosted-white capsule พร้อม active glow ring และป้ายสถานะ Fail-Closed 1–2 คำ (`พร้อมใช้` \| `รอยืนยัน` \| `ล็อกอยู่`) ที่ซิงก์ตรงกัน
+- **Board 1 — Front Office (Fast Daily Workbench)**:
+  - `src/components/crd/WorkProcessSection.jsx`: เพิ่ม Top KPI Strip 4 pills (`งานวันนี้`, `งานด่วน`, `งานค้าง`, `เสร็จแล้ว`), จัดลำดับ Primary `1,2,4,6` vs Secondary `3,5,7,8,9` บน Desktop และ `3×3` tile grid บน Mobile (`<640px`), พร้อมย้าย `CooperativeAnalyticsDashboard` ลงใต้ `BranchAndOneDriveHub`
+  - `src/components/crd/WorkWindowModal.jsx`: ปรับเป็น Universal 4-Zone Clean Modal (หัวข้อบรรทัดเดียว + `[ⓘ ที่มา]`, step pills `1. รอบงาน` → `2. ตรวจข้อมูล` → `3. เช็กช่อง` → `4. ส่งออก` แสดงเฉพาะ step ที่เลือก, sticky footer และ transition ปิดด้วย `ESC` ที่ตอบสนองไว 140ms)
+  - `src/components/crd/Work4A6PreviewPanel.tsx`: เพิ่มฟิลเตอร์ `CLT (ก.2)` / `PRM (ใบฟ้า)`, `< 1 / N >` record stepper, โหมด side-by-side บน Desktop และ `[ใบแจ้งหนี้] | [ซอง A6]` บน Mobile พร้อม `ResizeObserver` ผูก `[mobileTab]`, เช็กบ็อกซ์เดียว `ตรวจแบบฟอร์มแล้ว`, `accent-indigo-600`, และซอง `[SAMPLE DATA]` (`NO_AUTO_PRINT`, `Paper=0`, `105×148mm`)
+  - `src/components/crd/BranchAndOneDriveHub.tsx`, `CooperativeAnalyticsDashboard.jsx`, `GoogleWorkspaceHubBento.tsx`, `GeminiCopilotBento.tsx`, `CrdLiveOperationsPanel.tsx`, `src/components/work/WorkIsolatedPanel.tsx`: ตัดข้อความ boilerplate และ `(UNCONFIRMED)` ออก ย่อการ์ด 10 ศูนย์ให้กระชับ และติด `useCrdGateSync()` + `[data-gate-lock-badge]` คลิกได้บนปุ่มสั่งงานสด
+- **Board 2 — Back Office & Accordion Wrapper**:
+  - `src/components/ui/liquid-glass-accordion.tsx`: เพิ่ม prop `fullWidth?: boolean` และ CSS `--nf-max-w` / symmetric padding
+  - `src/components/gateway/CrdCategoryWorkspace.tsx`: ปรับแถบนำทางภายในให้กระชับ ยุบ `Code.gs` (`GasCodeSection`) ลง `LiquidAccordion` (`defaultOpen={null}`, `fullWidth`) พร้อมปุ่ม `ส่งออกโค้ด`
+  - `src/components/crd/SmartFirstScriptFlow.tsx`, `LiveScriptRunnerStudio.tsx`, `src/components/GasCodeSection.tsx`: หน้าแรกของตัววิเคราะห์เริ่มด้วยช่องโค้ด + `วิเคราะห์งาน` เท่านั้น, Console เริ่มว่างจนกว่าจะกดรัน, และล็อกการบันทึก Manifest ด้วย `useCrdGateSync()`
+- **Board 3 — Security & Gateway**:
+  - `src/components/crd/GlassBoxGatewayHub.jsx`: จัด Hero Control Bar (`ศูนย์ควบคุม Gateway`, สถานะ & latency `tabular-nums`, ชิป `00_Project_Manifest.json` & `Heartbeat`, `LiquidToggle` `WAITING_OWNER_CONFIRM` ↔ `APPROVED`, visibility-aware 60s auto-poll Fail-Closed) และคงผู้ใช้อยู่ที่ Board 3 หลังคลิก `ทดสอบ Ping` (ตัด auto-jump เก่าออก)
+  - `src/components/StopGatesAuditClean.tsx`: โชว์สรุป `GATE-01`–`GATE-04` ทันที และยุบ 16 PDPA Stop Gates ลง `LiquidAccordion` (`defaultOpen={null}`, `fullWidth`)
+
+### การตรวจสอบ (Verification Results — 2026-12-02 23:23:14 Asia/Bangkok)
+- `npx tsc --noEmit`: PASS (0 errors)
+- `npm run lint`: PASS (0 errors)
+- `npm run build`: PASS (`2,224` modules, `2.49s`, `dist/index.html` 2.06 kB, `dist/assets/index-51e01Hly.css` 177.15 kB / gzip 25.36 kB, `dist/assets/index-BMq8kee7.js` 1,783.69 kB / gzip 499.46 kB)
+- `npx eslint eslint.config.js`: PASS (0 errors)
+- `npx tsx tests/work1_cloudflare_prep.test.ts`: PASS (4/4)
+- `npx tsx tests/backend_gateway_robustness.test.ts`: PASS (10/10)
+- `npx tsx tests/work4_contract.test.ts`: PASS (5/5)
+- `node branch-portal/tests/mock_gas_test.cjs`: PASS (`MOCK GAS TEST: ALL PASSED`)
+- Playwright Phase 3 E2E (`1280×800` & `375×812` + Mock CORS GAS Route): PASS (`0px` horizontal overflow, Mobile Dock clearance ครบ 3 กระดาน, Universal 4-Zone Modal + ESC, Work4 CLT/PRM + stepper + mobile tabs, Blank console & collapsed accordions, Real Ping ms latency + `WAITING_OWNER_CONFIRM` ↔ `APPROVED` cross-board sync, 0 console/page/HTTP>=400 errors)
+- Security & Protected Files: `git diff -- src/services/backendGateway.ts src/services/work4Service.ts branch-portal/gas/Code.gs gas-sync/GasSync.gs` ว่างเปล่า 100%, 0 `no-cors` / 0 hardcoded secrets/PII
+
+## [2026-12-02 22:33:59 Asia/Bangkok] — PHASE 2: Bright Light-Tone Liquid Glass & 1280px/375px Responsive Hardening
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-CRD-WEB-PHASE2-LIQUID-GLASS-RESPONSIVE-20261202`
+- ดำเนินการต่อยอดบนฐาน PHASE 1 (ไม่รีเซ็ตโค้ดเดิม, ไม่แตะ `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs`, และไม่แตะไฟล์/พาธ CMS-2) โดยปรับระบบดีไซน์ Bright Light-Tone Liquid Glass และรับประกัน 0 horizontal overflow ที่ความกว้าง `1280×800` และ `375×812`
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- **Bright Light-Tone Liquid Glass Design System & Semantic Badges**:
+  - `src/index.css`: ปรับ `--background` เป็น cool-white/slate `#F4F7FB` (`214 44% 97%`), ปรับ `.crd-canvas-frost` / `.bento-card` / `.crd-glass-card` / `.bento-pill-btn` ให้ใช้ translucent frosted white + `backdrop-filter: blur(...)`, เพิ่มคลาสสถานะ `.crd-badge-verified` (Emerald), `.crd-badge-pending` (Amber), `.crd-badge-fail` (Crimson), และกำหนด mobile bottom clearance `@media (max-width: 767px) { padding-bottom: calc(7rem + env(safe-area-inset-bottom)) !important; }`
+  - `src/components/ui/liquid-glass-card.tsx`: ถอด heavy SVG filter `#container-glass` และ dark inset shadows ออก แล้วใช้ lightweight GPU-friendly `bg-white/82 backdrop-blur-md border-white/90`
+  - `src/components/ui/liquid-glass-button.tsx`, `src/components/ui/liquid-glass-toggle.tsx`, `src/components/ui/liquid-glass-accordion.tsx`, `src/components/ui/modal-shell.tsx`: ปรับคอนทราสต์ข้อความ dark slate บนพื้นกระจกสว่าง, จำกัด `max-width: min(640px, 100%) overflow: hidden`, และกำหนดขนาดมาตรฐาน modal `w-[calc(100vw-2rem)] max-w-2xl max-h-[85vh]`
+  - `src/components/gateway/CrdCategoryWorkspace.tsx`, `src/components/crd/SmartFirstScriptFlow.tsx`, `src/components/crd/Work4A6PreviewPanel.tsx`: ล้างปุ่ม/ป้ายสีเข้ม `#141414`/`#ece7dd` เป็น pill สว่าง/indigo
+- **Unified Navigation & Mobile Dock Safe-Area Clearance**:
+  - `src/components/layout/FloatingBottomDock.tsx`: อัปเดตชื่อแท็บมือถือ 3 กระดานเป็น **`Front Office`**, **`Back Office`**, **`Security & Gateway`** บนแถบ frosted light-glass
+  - `src/components/layout/LiquidGlassNavbar.tsx`: ซิงก์ชื่อกระดานบน desktop กับ dock และมาตรฐานสี Gateway pill (Emerald พร้อมใช้ vs Crimson Fail-Closed) โดยเปิด `BackendGatewayModal` ได้จากทุกกระดาน
+  - `src/App.tsx`, `src/components/layout/Footer.jsx`, `index.html`: บังคับ `overflow-x-hidden` บน root container, เพิ่ม `pb-[calc(7rem+env(safe-area-inset-bottom))]` ทั้งใน workspace และ footer, และเพิ่ม inline SVG favicon ตัด 404 console error
+- **Zero-Overflow Hardening (`1280px` & `375px`) & Modal Containment**:
+  - `src/components/crd/Work4A6PreviewPanel.tsx`: ห่อแผ่น A6 ขนาดจริง `397×559px` (`105×148mm` @ 96 DPI) ด้วย `ResizeObserver` `transform: scale(...)` ตามความกว้างการ์ด (วัดจริงได้ `301×424px` บน 375px) โดยคง `NO_AUTO_PRINT`, `Paper=0` และ `work4Service.ts`
+  - `src/components/crd/BranchAndOneDriveHub.tsx`: แปลงตาราง 10 ศูนย์ประสานงานเป็น responsive CSS Grid (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-5`) และเพิ่ม `min-w-0` ให้ตาราง Audit Tab 3
+  - `src/components/GasCodeSection.tsx`, `src/components/GasCodeModal.tsx`, `src/components/ExportCodeModal.tsx`, `src/components/PayloadLogsModal.tsx`, `src/components/crd/GlassBoxGatewayHub.jsx`: กัก `max-w-full overflow-x-auto` ภายใน `<pre>` และกรอบ modal `w-[calc(100vw-2rem)] max-w-2xl max-h-[85vh]` พร้อมคำแนะนำผสาน `Code.gs` แบบ Additive Only
+  - `src/components/BackendGatewayModal.tsx`, `src/components/crd/WorkWindowModal.jsx`, `src/components/crd/UserBackendConfigModal.jsx`, `src/components/crd/WorkProcessSection.jsx`, `src/components/crd/CooperativeAnalyticsDashboard.jsx`: ปักหมุด `footer` ของ `BackendGatewayModal` ให้ปุ่มบันทึกอยู่ในหน้าต่าง `85vh` ตลอด, ลบ `min-w-[780px]` ในแฟ้ม 3D และเพิ่ม `min-w-0` ใน grid ตารางทุกจุด
+
+### การตรวจสอบ
+- `npx tsc --noEmit` & `npm run lint` → **PASS** (0 errors)
+- `npm run build` (`vite build`) → **PASS** (`2,223` modules, `2.72s`, `dist/assets/index-D1K9_8jM.js` 1,799.34 kB / gzip 500.94 kB)
+- `npx eslint eslint.config.js` → **PASS** (0 errors)
+- Contract & Mock Suites: `work1_cloudflare_prep` (**4/4**), `backend_gateway_robustness` (**10/10**), `work4_contract` (**5/5**), `mock_gas_test.cjs` (**ALL PASSED**)
+- Playwright Runtime Check (`1280×800` & `375×812` across 3 boards, Branch/OneDrive/Audit tabs, `/work/1/plan`, & 5 modals): **PASS** (`overflow=0px` ทุกรายการ, `FloatingBottomDock` ไม่ทับปุ่มล่างสุดทั้ง 3 กระดาน `490.75px <= 742px`, `BackendGatewayModal` `saveBtn` `732.09px <= 751.09px`, 0 console/page/404 errors)
+- Security & Protected Files Scan (`src/` & `dist/`): **PASS** (0 `mode: 'no-cors'`, 0 secrets/PII, 0 hardcoded `/exec` URLs, 0 edits ใน `backendGateway.ts`/`work4Service.ts`/`Code.gs`/`GasSync.gs`)
+
+## [2026-12-02 22:00:07 Asia/Bangkok] — PHASE 1: Direct 3-Board Entry, Duplicate Consolidation & Legacy Clutter Purge
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-CRD-WEB-PHASE1-DIRECT-3BOARD-PURGE-20261202`
+- ดำเนินการเฉพาะ **PHASE 1** จากสเปก `Antigravity Execution Specification - CRD WEB` บน `m3c07n05-code/Work-space-aap` (`main` @ `55fea22`) โดยบังคับใช้กฎ Zero-PII, Zero-Secrets, ห้ามแตะไฟล์ต้นฉบับ/ฐานข้อมูล CMS-2 และคง `src/services/backendGateway.ts` + `src/services/work4Service.ts` ครบถ้วน
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- **Duplicate Consolidation (ลบไฟล์ซ้ำซ้อน)**:
+  - ลบ `components/ui/{animated-theme-toggler,glass-folder-cards,liquid-metal-button}.tsx` → คงชุดต้นฉบับใน `src/components/ui/`
+  - ลบ `src/lib/utils.js` → คง `src/lib/utils.ts` (typed TypeScript)
+- **Direct 3-Board Entry (`Front-End` | `Back-End` | `Security & Others`)**:
+  - สร้าง `src/components/layout/FloatingBottomDock.tsx` (แถบสลับ 3 กระดานมือถือ `max-w-[calc(100vw-24px)]`)
+  - ปรับ `src/components/layout/LiquidGlassNavbar.tsx` เป็น Top Bar เดี่ยว 3 กระดาน + ปุ่มสถานะ Gateway
+  - ปรับ `src/App.tsx` (พร้อมอัปเดต `src/pages/Home.jsx`, `src/pages/BackendControlPage.tsx`, `src/components/layout/AppLayout.jsx`) ให้เข้าสู่ `CrdCategoryWorkspace.tsx` ทันทีโดยไม่มี `LoginGate` / `PendulumWipeHero` / `FurSimIntroPortal` ขวาง
+- **Deleted Legacy Clutter & 3D Deps**:
+  - ลบ `src/components/fursim/` (11 ไฟล์รวม `FurSimIntroPortal.jsx`), `src/lib/intro-store.js`, `src/components/CrdArchitecture3DView.tsx`, `src/components/layout/Navbar.jsx`, `src/components/BackOfficeAdminHub.tsx`, `src/components/SelfEvolvingDesignStudio.tsx`, `src/components/ScopeBuilderClean.tsx`, `src/components/AICommandDispatcher.tsx`, `src/components/crd/AiWorkflowPipelineRunner.jsx`, `src/components/crd/WorkBlueprintSimulator.jsx`, `src/components/home/HeroCarousel.jsx`, `src/components/ui/sign-up.tsx`, `src/components/auth/LoginGate.tsx`
+  - ถอด `three` และ `@types/three` ออกจาก `package.json` และ `package-lock.json` (`npm uninstall`) หลังยืนยัน 0 imports ใน `src/`
+  - ล้างการอ้างอิงที่ถูกลบใน `CrdCategoryWorkspace.tsx`, `WorkProcessSection.jsx`, `WorkWindowModal.jsx`, `WorkPlanPage.jsx`, `NateeLogo.jsx`, `ExportCodeModal.tsx`, `navigation-registry.ts`, `crd-work-store.js`, `project-bundler.js`, `SiteMap.jsx`
+
+### การตรวจสอบ
+- `npx tsc --noEmit` → **PASS** (0 errors)
+- `npm run build` (`vite build`) → **PASS** (`2,223` modules, `2.67s`, `dist/assets/index-*.js` 1,795.54 kB / gzip 499.39 kB — ลดจาก 2,615.10 kB)
+- `npx eslint eslint.config.js` → **PASS** (0 errors)
+- Contract & Mock Suites: `work1_cloudflare_prep` (**4/4**), `backend_gateway_robustness` (**10/10**), `work4_contract` (**5/5**), `mock_gas_test.cjs` (**ALL PASSED**)
+- Playwright Runtime Check (`1280x800` & `375x812`): **PASS** (`overflow=0px`, 0 console/page errors)
+- Legacy Reference Scan (`src/`): **PASS** (`0` remaining matches)
+
 ## [2026-12-02 03:05:14 Asia/Bangkok] — Gas Sync: Google Apps Script (`gas-sync/GasSync.gs`) ดึง JSON จาก CMS-2 / OneDrive พร้อม Time-Driven Trigger ลงฐานข้อมูล
 
 ### ข้อกำหนดที่เกี่ยวข้อง

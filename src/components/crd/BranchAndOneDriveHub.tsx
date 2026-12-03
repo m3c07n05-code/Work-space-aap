@@ -253,41 +253,26 @@ export default function BranchAndOneDriveHub({
   const audit = catalog.uncompletedWork2569Aggregate;
   const monthlyEntries = Object.entries(audit?.monthlyBreakdown ?? {});
 
+  const [showTechMeta, setShowTechMeta] = useState(false);
+
   return (
     <section
       id="crd-branch-onedrive-hub"
-      className={compactHeader ? 'space-y-5' : 'mt-10 sm:mt-12 space-y-5'}
+      className={compactHeader ? 'space-y-4' : 'mt-8 sm:mt-10 space-y-4'}
     >
-      <div className="crd-glass-card rounded-[28px] p-5 sm:p-7 space-y-5">
-        {/* Top Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-semibold">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Zero-PII &amp; Read-Only Verified
-              </span>
-              <span className="inline-flex items-center gap-1 text-muted-foreground font-mono text-[11px]">
-                <HardDrive className="h-3 w-3" />
-                Host: {catalog.host || 'CMS-2'}
-              </span>
-              <span className="inline-flex items-center gap-1 text-muted-foreground font-mono text-[11px]">
-                <Clock className="h-3 w-3" />
-                อัปเดต: {formatThaiTimestamp(catalog.generatedAt)}
-              </span>
-              {isCustomLoaded && (
-                <span className="px-2 py-0.5 rounded-full bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]">
-                  Local JSON Import
-                </span>
-              )}
+      <div className="crd-glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        {/* Clean Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <Building2 className="h-4 w-4" />
             </div>
-
-            <h2 className="font-display text-lg sm:text-2xl font-extrabold text-foreground tracking-tight">
-              ศูนย์ติดตาม 10 สาขา &amp; โครงสร้าง OneDrive (CMS-2)
+            <h2 className="font-display text-base sm:text-lg font-bold text-foreground truncate">
+              ศูนย์ติดตาม 10 สาขา
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              รวมสถานะรับไฟล์รายเดือน 10 ศูนย์ประสานงาน แผนผังโฟลเดอร์พร้อมตรวจ (#00) และโครงสร้างคลัง 2026 แบบไม่เปิดเผยข้อมูลส่วนบุคคล
-            </p>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-semibold tabular-nums shrink-0">
+              {receipt?.receivedBranches ?? 0}/{receipt?.totalBranches ?? 10}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -300,84 +285,86 @@ export default function BranchAndOneDriveHub({
             />
             <button
               type="button"
+              onClick={() => setShowTechMeta((v) => !v)}
+              aria-expanded={showTechMeta}
+              title="ข้อมูล Snapshot"
+              className="crd-btn-secondary !h-8 !min-h-[32px] !px-2.5 text-xs"
+            >
+              <Clock className="h-3.5 w-3.5 text-slate-500" />
+              <span className="tabular-nums">{formatThaiTimestamp(catalog.generatedAt)}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="crd-btn-secondary whitespace-nowrap text-xs"
+              className="crd-btn-secondary !h-8 !min-h-[32px] whitespace-nowrap text-xs"
             >
               <Upload className="h-3.5 w-3.5 text-indigo-500" />
-              <span>นำเข้า JSON ล่าสุดจาก CMS-2</span>
+              <span>นำเข้า JSON</span>
             </button>
             {isCustomLoaded && (
               <button
                 type="button"
                 onClick={handleResetSnapshot}
-                className="crd-btn-secondary whitespace-nowrap text-xs"
+                className="crd-btn-secondary !h-8 !min-h-[32px] whitespace-nowrap text-xs"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>คืนค่า Snapshot</span>
+                <span>คืนค่า</span>
               </button>
             )}
           </div>
         </div>
 
+        {showTechMeta && (
+          <div className="rounded-xl bg-muted/45 border border-border/75 px-3.5 py-2 flex flex-wrap items-center gap-3 text-[11px] font-mono text-muted-foreground">
+            <span>Host: {catalog.host || 'CMS-2'}</span>
+            <span>·</span>
+            <span>Zero-PII Snapshot</span>
+            <span>·</span>
+            <span>Month: {receipt?.reportMonth || '2026-11'}</span>
+          </div>
+        )}
+
         {/* Top KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-border/75 bg-background/60 p-4 space-y-1">
+          <div className="rounded-2xl border border-border/75 bg-background/60 p-3.5 space-y-1">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>ศูนย์ประสานงาน ({receipt?.reportMonth || '2026-11'})</span>
-              <Building2 className="h-4 w-4 text-indigo-500" />
+              <span>ศูนย์ประสานงาน</span>
+              <Building2 className="h-3.5 w-3.5 text-indigo-500" />
             </div>
-            <div className="font-display text-2xl font-extrabold text-foreground tabular-nums">
-              {receipt?.receivedBranches ?? 0} / {receipt?.totalBranches ?? 10}
-              <span className="text-xs font-medium text-muted-foreground ml-1.5">สาขา</span>
-            </div>
-            <div className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-              รอติดตาม: {(receipt?.missingBranches ?? []).join(', ') || 'ครบทุกสาขา'}
+            <div className="font-display text-xl font-extrabold text-foreground tabular-nums">
+              {receipt?.receivedBranches ?? 0}/{receipt?.totalBranches ?? 10}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/75 bg-background/60 p-4 space-y-1">
+          <div className="rounded-2xl border border-border/75 bg-background/60 p-3.5 space-y-1">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>ศูนย์พร้อมตรวจ #00</span>
-              <Layers className="h-4 w-4 text-sky-500" />
+              <span>พร้อมตรวจ #00</span>
+              <Layers className="h-3.5 w-3.5 text-sky-500" />
             </div>
-            <div className="font-display text-2xl font-extrabold text-foreground tabular-nums">
-              {catalog.reviewHub00?.dirCount ?? 0}
-              <span className="text-xs font-medium text-muted-foreground ml-1.5">
-                หมวด · {catalog.reviewHub00?.fileCount ?? 0} ไฟล์
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              WORK 1–9 พร้อมไฟล์หลัก {worksReadyCount}/{catalog.works1To9.length}
+            <div className="font-display text-xl font-extrabold text-foreground tabular-nums">
+              {catalog.reviewHub00?.fileCount ?? 0}
+              <span className="text-xs font-medium text-muted-foreground ml-1">ไฟล์</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/75 bg-background/60 p-4 space-y-1">
+          <div className="rounded-2xl border border-border/75 bg-background/60 p-3.5 space-y-1">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>คลัง OneDrive 2026</span>
-              <FolderTree className="h-4 w-4 text-emerald-500" />
+              <span>คลัง 2026</span>
+              <FolderTree className="h-3.5 w-3.5 text-emerald-500" />
             </div>
-            <div className="font-display text-2xl font-extrabold text-foreground tabular-nums">
+            <div className="font-display text-xl font-extrabold text-foreground tabular-nums">
               {(catalog.folder2026?.fileCount ?? 0).toLocaleString()}
-              <span className="text-xs font-medium text-muted-foreground ml-1.5">ไฟล์</span>
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              {catalog.folder2026?.dirCount ?? 0} โฟลเดอร์หลัก (Read-Only)
+              <span className="text-xs font-medium text-muted-foreground ml-1">ไฟล์</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/75 bg-background/60 p-4 space-y-1">
+          <div className="rounded-2xl border border-border/75 bg-background/60 p-3.5 space-y-1">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>งานสั่งออก 2569 / WORK 4</span>
-              <Printer className="h-4 w-4 text-violet-500" />
+              <span>WORK 4 .RPT</span>
+              <Printer className="h-3.5 w-3.5 text-violet-500" />
             </div>
-            <div className="font-display text-2xl font-extrabold text-foreground tabular-nums">
+            <div className="font-display text-xl font-extrabold text-foreground tabular-nums">
               {audit?.completionRatePercent ?? 0}%
-              <span className="text-xs font-medium text-muted-foreground ml-1.5">
-                ({audit?.totalCompleted ?? 0}/{audit?.totalAudited ?? 0})
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground">
-              ค้าง {audit?.totalUncompleted ?? 0} รายการ · .RPT {catalog.work4RptCount} ไฟล์
             </div>
           </div>
         </div>
@@ -387,44 +374,44 @@ export default function BranchAndOneDriveHub({
           <button
             type="button"
             onClick={() => setActiveTab('branches')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'branches'
                 ? 'liquid-glass-btn text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <Building2 className="h-3.5 w-3.5 text-indigo-500" />
-            <span>10 ศูนย์ประสานงาน ({receipt?.receivedBranches ?? 0}/10)</span>
+            <span className="tabular-nums">10 สาขา ({receipt?.receivedBranches ?? 0}/10)</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('onedrive')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'onedrive'
                 ? 'liquid-glass-btn text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <FolderTree className="h-3.5 w-3.5 text-emerald-500" />
-            <span>โครงสร้าง OneDrive &amp; WORK 1–9</span>
+            <span>OneDrive &amp; WORK</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('audit')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'audit'
                 ? 'liquid-glass-btn text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5 text-violet-500" />
-            <span>สรุปยอดงานสั่งออก 2569 (Zero-PII)</span>
+            <span>สรุป 2569</span>
           </button>
         </div>
 
-        {/* TAB 1: 10 BRANCHES */}
+        {/* TAB 1: 10 BRANCHES — Trimmed Essentials */}
         {activeTab === 'branches' && (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -432,19 +419,19 @@ export default function BranchAndOneDriveHub({
                   type="text"
                   value={branchSearch}
                   onChange={(e) => setBranchSearch(e.target.value)}
-                  placeholder="ค้นหารหัสศูนย์หรือชื่อจังหวัด (เช่น BR-08, ขอนแก่น)..."
+                  placeholder="ค้นหารหัสหรือชื่อศูนย์..."
                   className="w-full h-9 pl-9 pr-3 rounded-xl border border-border bg-background/80 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
                 {(
                   [
                     { id: 'all', label: `ทั้งหมด (${branches.length})` },
-                    { id: 'received', label: `ส่งแล้ว (${receipt?.receivedBranches ?? 0})` },
+                    { id: 'received', label: `รับแล้ว (${receipt?.receivedBranches ?? 0})` },
                     {
                       id: 'missing',
-                      label: `ยังไม่ส่ง (${(receipt?.missingBranches ?? []).length})`,
+                      label: `รอติดตาม (${(receipt?.missingBranches ?? []).length})`,
                     },
                   ] as const
                 ).map((item) => (
@@ -464,89 +451,52 @@ export default function BranchAndOneDriveHub({
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-border/80 bg-card/70">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-muted/65 text-muted-foreground border-b border-border/80">
-                  <tr>
-                    <th className="px-3.5 py-3 font-semibold whitespace-nowrap">รหัส</th>
-                    <th className="px-3.5 py-3 font-semibold whitespace-nowrap">ศูนย์ประสานงาน</th>
-                    <th className="px-3.5 py-3 font-semibold whitespace-nowrap">สถานะรับไฟล์</th>
-                    <th className="px-3 py-3 font-semibold text-center whitespace-nowrap">
-                      ไฟล์รวม ({totalBranchFiles})
-                    </th>
-                    <th className="px-3 py-3 font-semibold text-center whitespace-nowrap">
-                      ฟอร์ม Portal ({totalPortalForms})
-                    </th>
-                    {COORD_CATEGORY_LABELS.map((cat) => (
-                      <th
-                        key={cat.code}
-                        className="px-2.5 py-3 font-semibold text-center whitespace-nowrap"
-                      >
-                        {cat.code} {cat.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/70">
-                  {filteredBranches.map((b) => (
-                    <tr
-                      key={b.branchId}
-                      className={`transition-colors ${
-                        b.received
-                          ? 'hover:bg-muted/35'
-                          : 'bg-amber-500/8 hover:bg-amber-500/14'
-                      }`}
-                    >
-                      <td className="px-3.5 py-3 font-mono font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">
-                        {b.branchId}
-                      </td>
-                      <td className="px-3.5 py-3 font-semibold text-foreground whitespace-nowrap">
-                        {b.branchName}
-                      </td>
-                      <td className="px-3.5 py-3 whitespace-nowrap">
-                        {b.received ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 font-semibold">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            รับไฟล์แล้ว
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">
-                            <AlertTriangle className="h-3.5 w-3.5" />
-                            รอติดตาม
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-3 text-center font-mono font-bold tabular-nums">
-                        {b.totalFiles}
-                      </td>
-                      <td className="px-3 py-3 text-center font-mono tabular-nums text-muted-foreground">
-                        {b.formResponseCount}
-                      </td>
-                      {COORD_CATEGORY_LABELS.map((cat) => {
-                        const count = b.categories?.[cat.code] ?? 0;
-                        return (
-                          <td key={cat.code} className="px-2.5 py-3 text-center font-mono tabular-nums">
-                            {count > 0 ? (
-                              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-md bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 font-bold">
-                                {count}
-                              </span>
-                            ) : (
-                              <span className="text-muted-foreground/45">-</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                  {filteredBranches.length === 0 && (
-                    <tr>
-                      <td colSpan={10} className="px-4 py-8 text-center text-muted-foreground">
-                        ไม่พบศูนย์ประสานงานที่ตรงกับเงื่อนไข
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {filteredBranches.map((b) => (
+                <article
+                  key={b.branchId}
+                  className={`rounded-2xl border p-3.5 transition-all min-w-0 flex flex-col justify-between gap-2 bg-white/85 dark:bg-slate-900/75 backdrop-blur-md ${
+                    b.received
+                      ? 'border-emerald-500/25 hover:border-emerald-500/45 shadow-2xs'
+                      : 'border-amber-500/35 bg-amber-50/75 dark:bg-amber-500/10'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 font-mono text-[11px] font-bold shrink-0">
+                      {b.branchId}
+                    </span>
+                    {b.received ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                        <CheckCircle2 className="h-3 w-3 shrink-0" />
+                        <span>รับแล้ว</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                        <AlertTriangle className="h-3 w-3 shrink-0" />
+                        <span>รอส่ง</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h4
+                    className="font-semibold text-xs sm:text-sm text-foreground leading-snug truncate"
+                    title={b.branchName}
+                  >
+                    {b.branchName}
+                  </h4>
+
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-muted-foreground pt-1.5 border-t border-border/50">
+                    <span>{b.totalFiles} ไฟล์</span>
+                    <span>{receipt?.reportMonth || '2026-11'}</span>
+                  </div>
+                </article>
+              ))}
+
+              {filteredBranches.length === 0 && (
+                <div className="col-span-full rounded-2xl border border-border/80 bg-white/80 dark:bg-slate-900/75 px-4 py-6 text-center text-xs text-muted-foreground">
+                  ไม่พบรายการ
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -690,7 +640,7 @@ export default function BranchAndOneDriveHub({
         {/* TAB 3: AGGREGATE WORK AUDIT 2569 (ZERO-PII) */}
         {activeTab === 'audit' && audit && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 overflow-x-auto rounded-2xl border border-border/80 bg-card/70">
+            <div className="lg:col-span-2 min-w-0 overflow-x-auto rounded-2xl border border-border/80 bg-card/70">
               <table className="w-full text-xs text-left">
                 <thead className="bg-muted/65 text-muted-foreground border-b border-border/80">
                   <tr>

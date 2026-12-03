@@ -459,20 +459,14 @@ export default function GoogleWorkspaceHubBento({
 
   return (
     <section id="crd-workspace-hub" className="bento-card p-5 sm:p-7 space-y-6">
-      {/* Header Row */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border/60">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-border/60">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">
-            <span>Google Workspace · 11 Integrated Apps</span>
-            <span>·</span>
-            <span>Firebase Auth & Firestore</span>
+          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-0.5">
+            <span>Google Workspace</span>
           </div>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-            ศูนย์รวมเครื่องมือปฏิบัติงาน CRD Workspace
+          <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
+            เครื่องมือเอกสารและบันทึก
           </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            เครื่องมือสนับสนุนงานเอกสาร ปฏิทิน การประชุม และบันทึกช่วยจำของระบบ CRD WEB (ปิดปุ่ม Sign in with Google และตัดการซิงค์ Google Sheets ออกตามข้อกำหนด)
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">

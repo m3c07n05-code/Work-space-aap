@@ -24,7 +24,6 @@ import {
 } from '@/lib/project-bundler';
 import { ExternalLink, BookOpen } from 'lucide-react';
 import AnimeAnimatedSlot from '@/components/common/AnimeAnimatedSlot';
-import WorkBlueprintSimulator from '@/components/crd/WorkBlueprintSimulator';
 import CooperativeAnalyticsDashboard from '@/components/crd/CooperativeAnalyticsDashboard';
 import CrdLiveOperationsPanel from '@/components/crd/CrdLiveOperationsPanel';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
@@ -256,163 +255,275 @@ export default function WorkProcessSection() {
   };
 
   return (
-    <section id="crd-work-section" className="work-list pt-6 pb-10 md:pt-8 md:pb-12 crd-canvas-frost">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section id="crd-work-section" className="work-list pt-5 pb-10 md:pt-7 md:pb-12 crd-canvas-frost">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        {/* 0. Work-by-Work Isolated Control Panel (WORK 1-9 LiquidNavbar #2 + Clean Card + Collapsible Payload) */}
+        {/* 1. Compact 4-Pill KPI Summary Row */}
+        <div
+          data-front-kpi-strip
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3"
+        >
+          <div className="bento-card px-4 py-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/12 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <FileText className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-muted-foreground block truncate">งานวันนี้</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-foreground">18</span>
+            </div>
+          </div>
+
+          <div className="bento-card px-4 py-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-rose-500/12 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+              <AlertTriangle className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-muted-foreground block truncate">งานด่วน</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-foreground">4</span>
+            </div>
+          </div>
+
+          <div className="bento-card px-4 py-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <Clock className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-muted-foreground block truncate">งานค้าง</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-foreground">7</span>
+            </div>
+          </div>
+
+          <div className="bento-card px-4 py-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-muted-foreground block truncate">เสร็จแล้ว</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-foreground">11</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Fast Live Triggers & Active Stage Selector */}
+        <CrdLiveOperationsPanel compact />
+
         <WorkIsolatedPanel
           selectedWorkId={selectedWorkId}
           onSelectWorkId={handleDockJump}
         />
 
-        {/* 0.5 CRD Live Operations (4 Independent Workstream Buttons + AppSheet Mobile Shortcut) */}
-        <CrdLiveOperationsPanel compact />
-
-        {/* 1. Cooperative Analytics Dashboard (Top Overview) */}
-        <CooperativeAnalyticsDashboard
-          selectedWorkId={selectedWorkId}
-          onSelectWorkStage={handleSelectWorkFromDashboard}
-        />
-
-        {/* 2. WORK 1 – 9 Bento Section Header & Quick Stats */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2">
-          <div>
-            <div className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1">
-              CRD WEB · Operational Workflow Bento Grid
-            </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
-              กระบวนการปฏิบัติงาน WORK 1 – 9
+        {/* 3. WORK 1 – 9 Clean Hierarchy */}
+        <div className="space-y-4 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
+              ขั้นตอนงาน WORK 1–9
             </h2>
-            <p className="text-muted-foreground text-sm mt-1">
-              เลือกการ์ดขั้นตอนด้านล่างเพื่อจัดการตาราง 13 คอลัมน์, WORK 4 Print Studio, แฟ้มกระจก 3D และส่งออกข้อมูล
-            </p>
+            <span className="text-xs font-mono text-muted-foreground tabular-nums">
+              {workConfigs.length} ขั้นตอน
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bento-card px-4 py-3">
-              <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 block">งานวันนี้</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">18 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
-            <div className="bento-card px-4 py-3">
-              <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 block">งานด่วน</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">4 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
-            <div className="bento-card px-4 py-3">
-              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 block">งานค้าง</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">7 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
-            <div className="bento-card px-4 py-3">
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block">งานติดตาม</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">5 <span className="text-xs font-sans font-medium text-muted-foreground">รายการ</span></span>
-            </div>
-          </div>
-        </div>
-
-        {/* 5. WORK 1 – 9 Minimal 3D Bento Grid (Preserving Original Cartoon Illustrations in Minimal Frames) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {workConfigs.map((w) => {
-            const isSelected = selectedWorkId === w.id;
-            const Icon = w.icon;
-            return (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() =>
-                  dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-                    workId: w.id,
-                    workName: w.name,
-                    source: 'work-bento-grid',
-                    scrollTarget: false,
-                    onSelectWorkStage: (nextWorkId) => {
-                      setSelectedWorkId(nextWorkId);
-                      if (setActiveWorkId) setActiveWorkId(nextWorkId);
-                    },
-                  })
-                }
-                className={`bento-card flex items-start justify-between p-4 text-left cursor-pointer ${
-                  isSelected
-                    ? 'border-indigo-500 ring-2 ring-indigo-500/20 -translate-y-0.5'
-                    : 'hover:border-indigo-400/50 hover:-translate-y-0.5'
-                }`}
-              >
-                <div className="flex items-start gap-3.5 min-w-0">
-                  {w.image ? (
-                    <div className="p-1 rounded-2xl bg-muted/60 border border-border/70 shrink-0">
-                      <AnimeAnimatedSlot
-                        src={w.image}
-                        alt={w.name}
-                        id={w.id}
-                        size="thumb"
-                        isSelected={isSelected}
-                      />
-                    </div>
-                  ) : (
-                    <div className={`relative w-14 h-14 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center ${
-                      isSelected ? 'bg-indigo-600 text-white' : 'bg-muted text-muted-foreground'
-                    }`}>
-                      <Icon className="h-6 w-6" />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <span className="font-bold text-sm sm:text-base text-foreground block truncate">
-                      {w.name}
+          {/* Mobile Compact 3x3 Icon-First Tile Grid (<640px) */}
+          <div
+            data-work-mobile-grid
+            className="grid grid-cols-3 gap-2 sm:hidden"
+          >
+            {workConfigs.map((w) => {
+              const Icon = w.icon;
+              const isSelected = selectedWorkId === w.id;
+              const isSecondary = [3, 5, 7, 8, 9].includes(w.id);
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedWorkId(w.id);
+                    if (setActiveWorkId) setActiveWorkId(w.id);
+                    openWorkWindow(w.id);
+                  }}
+                  className={`rounded-2xl p-2.5 border text-left flex flex-col items-start justify-between gap-1.5 min-w-0 transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
+                      : isSecondary
+                      ? 'bg-white/65 dark:bg-slate-900/50 border-slate-200/75 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                      : 'bg-white/90 dark:bg-slate-900/80 border-white dark:border-slate-700/80 text-foreground shadow-2xs'
+                  }`}
+                >
+                  <div className="flex items-center justify-between w-full gap-1">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="font-mono text-[10px] font-bold tabular-nums opacity-85">
+                      W{w.id}
                     </span>
-                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                      {w.desc}
-                    </p>
-                    <div className="flex items-center gap-2 mt-2 flex-wrap text-xs">
-                      <span className="font-mono font-semibold text-foreground">{w.count}</span>
-                      <span aria-hidden="true" className="text-muted-foreground">·</span>
-                      <span className={`font-semibold px-2 py-0.5 rounded-full border text-[11px] ${w.badgeColor}`}>
-                        {w.status}
-                      </span>
-                      {w.id === 4 && w.lastSyncedAt && (
-                        <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
-                          Synced {w.lastSyncedAt}
-                        </span>
-                      )}
+                  </div>
+                  <div className="w-full min-w-0">
+                    <div className="text-[11px] font-bold leading-tight truncate">
+                      {w.shortTitle || `WORK ${w.id}`}
+                    </div>
+                    <div className="text-[10px] font-mono tabular-nums opacity-75 truncate mt-0.5">
+                      {isSecondary ? 'รอเชื่อม' : w.count}
                     </div>
                   </div>
-                </div>
+                </button>
+              );
+            })}
+          </div>
 
-                <span className={`text-xs font-semibold px-3 py-1.5 rounded-full shrink-0 transition-colors ${
-                  isSelected
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-muted text-muted-foreground'
-                }`}>
-                  {isSelected ? 'กำลังเลือก' : 'เปิด →'}
-                </span>
-              </button>
-            );
-          })}
+          {/* Desktop/Tablet Primary Workflows: WORK 1, 2, 4, 6 */}
+          <div
+            data-work-primary-grid
+            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
+          >
+            {workConfigs
+              .filter((w) => [1, 2, 4, 6].includes(w.id))
+              .map((w) => {
+                const isSelected = selectedWorkId === w.id;
+                const Icon = w.icon;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    data-work-card={w.id}
+                    onClick={() =>
+                      dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
+                        workId: w.id,
+                        workName: w.name,
+                        source: 'work-bento-grid',
+                        scrollTarget: false,
+                        onSelectWorkStage: (nextWorkId) => {
+                          setSelectedWorkId(nextWorkId);
+                          if (setActiveWorkId) setActiveWorkId(nextWorkId);
+                          openWorkWindow(nextWorkId);
+                        },
+                      })
+                    }
+                    className={`bento-card p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition-all ${
+                      isSelected
+                        ? 'border-indigo-500 ring-2 ring-indigo-500/25 -translate-y-0.5'
+                        : 'hover:border-indigo-400/60 hover:-translate-y-0.5'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center border ${
+                            isSelected
+                              ? 'bg-indigo-600 text-white border-indigo-500'
+                              : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
+                          }`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-display font-bold text-sm text-foreground truncate">
+                            {w.shortTitle || w.name}
+                          </div>
+                          <div className="font-mono text-xs text-muted-foreground tabular-nums mt-0.5">
+                            {w.count}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 mt-1"
+                        title={w.status}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
+                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        พร้อมใช้
+                      </span>
+                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                        เปิดงาน →
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+
+          {/* Desktop/Tablet Secondary & Pending Workflows: WORK 3, 5, 7, 8, 9 */}
+          <div
+            data-work-secondary-row
+            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
+          >
+            {workConfigs
+              .filter((w) => [3, 5, 7, 8, 9].includes(w.id))
+              .map((w) => {
+                const isSelected = selectedWorkId === w.id;
+                const Icon = w.icon;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    data-work-card={w.id}
+                    onClick={() =>
+                      dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
+                        workId: w.id,
+                        workName: w.name,
+                        source: 'work-bento-grid',
+                        scrollTarget: false,
+                        onSelectWorkStage: (nextWorkId) => {
+                          setSelectedWorkId(nextWorkId);
+                          if (setActiveWorkId) setActiveWorkId(nextWorkId);
+                          openWorkWindow(nextWorkId);
+                        },
+                      })
+                    }
+                    className={`rounded-2xl border px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition-all cursor-pointer min-w-0 ${
+                      isSelected
+                        ? 'bg-white/95 dark:bg-slate-900 border-indigo-500 ring-1 ring-indigo-500/25'
+                        : 'bg-white/60 dark:bg-slate-900/45 border-border/75 hover:bg-white/85 dark:hover:bg-slate-900/70'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Icon className="h-4 w-4 text-slate-500 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">
+                          {w.shortTitle || `WORK ${w.id}`}
+                        </div>
+                        <div className="text-[10px] font-mono text-muted-foreground tabular-nums truncate">
+                          {w.count}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10px] font-semibold shrink-0">
+                      รอเชื่อม
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
         </div>
 
-        {/* 6. Active WORK Control Workspace (Bento Card · Deduplicated Actions) */}
-        <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-8">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-border/60">
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                  แผงควบคุม {activeWork.name}
-                </h3>
-                <span className={`text-xs font-semibold px-3 py-0.5 rounded-full border ${activeWork.badgeColor}`}>
-                  {activeWork.status}
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-                {activeWork.desc}
-              </p>
+        {/* 4. Active WORK Control Workspace */}
+        <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-border/60">
+            <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0" />
+              <h3 className="font-display text-lg sm:text-xl font-bold text-foreground truncate">
+                {activeWork.name}
+              </h3>
+              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${activeWork.badgeColor}`}>
+                {selectedWorkId === 5 ? 'รอเชื่อม' : activeWork.status}
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openWorkWindow(selectedWorkId)}
+                className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>เปิดหน้าต่าง</span>
+              </button>
               <Link to={`/work/${selectedWorkId}/plan`}>
                 <button
                   type="button"
-                  className="bento-pill-btn h-10 px-4 text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
-                  <span>ดูแผนงาน WORK {selectedWorkId}</span>
+                  <span>ดูแผนงาน</span>
                 </button>
               </Link>
               <button
@@ -424,11 +535,10 @@ export default function WorkProcessSection() {
                     modalOptions: { mode: 'full' },
                   })
                 }
-                className="bento-pill-primary h-10 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                title="สร้างโฟลเดอร์แยกหมวดหมู่ CRD_WORK1_9_BACKUP และส่งออกแยกหมวดหมู่"
+                className="bento-pill-primary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Cloud className="h-3.5 w-3.5" />
-                <span>สำรอง 16 โฟลเดอร์</span>
+                <span>สำรอง Drive</span>
               </button>
               <button
                 type="button"
@@ -439,7 +549,7 @@ export default function WorkProcessSection() {
                     execute: handlePrint,
                   })
                 }
-                className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+                className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="h-3.5 w-3.5 text-muted-foreground" />
                 <span>พิมพ์</span>
@@ -454,80 +564,40 @@ export default function WorkProcessSection() {
                   })
                 }
                 disabled={selectedWorkId === 5}
-                className="bento-pill-btn h-10 px-4 text-xs font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>{selectedWorkId === 5 ? 'ON HOLD: งดส่งออก' : 'Export ข้อมูลจำลอง'}</span>
+                <span>{selectedWorkId === 5 ? 'รอเชื่อม' : 'ส่งออก CSV'}</span>
               </button>
             </div>
           </div>
 
-          {/* Interactive Blueprint Function Simulator per WORK */}
-          <WorkBlueprintSimulator
-            workId={selectedWorkId}
-            onSwitchWork={(nextId) =>
-              dispatchCrdJob(CRD_JOB_ACTIONS.RUN_WORK_SIMULATOR_SWITCH, {
-                workId: nextId,
-                source: 'work-blueprint-simulator',
-                scrollTarget: false,
-                onSelectWorkStage: (id) => setSelectedWorkId(id),
-              })
-            }
-          />
-
-          {/* Anime Workflow Comic Banner with Live Motion */}
-          {activeWork.image && (
-            <div className="flex flex-col md:flex-row items-center gap-5 my-6 p-5 rounded-2xl bg-muted/40 border border-border/70 overflow-hidden">
-              <AnimeAnimatedSlot
-                src={activeWork.image}
-                alt={activeWork.name}
-                id={activeWork.id}
-                size="banner"
-                isSelected={true}
-                badgeText={`WORK ${activeWork.id} · LIVE`}
-              />
-              <div className="flex-1 min-w-0">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> ภาพประกอบขั้นตอนปฏิบัติงานจริง (สไตล์การ์ตูนคอมมิค)
-                </div>
-                <h4 className="font-display text-xl md:text-2xl font-bold text-foreground truncate">{activeWork.name}</h4>
-                <p className="text-sm md:text-base text-muted-foreground mt-1.5 leading-relaxed">{activeWork.desc}</p>
-                <div className="flex items-center gap-3 mt-3.5 flex-wrap">
-                  <span className={`text-xs sm:text-sm font-semibold px-3 py-1 rounded-full border ${activeWork.badgeColor}`}>
-                    สถานะ: {activeWork.status}
-                  </span>
-                  <span className="text-sm font-medium text-muted-foreground">เอกสารในระบบ: {activeWork.count}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Form: [ช่องค้นหา / พิมพ์กรอกข้อมูล] */}
-          <form onSubmit={handleSaveItem} className="grid grid-cols-1 md:grid-cols-12 gap-3.5 my-6 p-4 md:p-5 rounded-2xl bg-muted/40 border border-border/60">
+          {/* Quick Add Row */}
+          <form onSubmit={handleSaveItem} className="grid grid-cols-1 md:grid-cols-12 gap-3 my-5 p-4 rounded-2xl bg-muted/35 border border-border/60">
             <div className="md:col-span-5">
-              <label className="text-xs sm:text-sm font-semibold text-muted-foreground mb-1.5 block">ชื่อเรื่องเอกสาร / รายละเอียดงาน</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1 block">ชื่อเรื่อง</label>
               <Input
                 value={newTitle}
                 onChange={e => setNewTitle(e.target.value)}
-                placeholder="พิมพ์ชื่อเรื่องที่ต้องการบันทึกในขั้นตอนนี้..."
-                className="rounded-xl bg-background h-10 text-sm"
+                placeholder="พิมพ์ชื่อเรื่อง..."
+                className="rounded-xl bg-background h-9 text-sm"
               />
             </div>
             <div className="md:col-span-3">
-              <label className="text-xs sm:text-sm font-semibold text-muted-foreground mb-1.5 block">หน่วยงาน / ผู้รับผิดชอบ</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1 block">ผู้รับผิดชอบ</label>
               <Input
                 value={newRequester}
                 onChange={e => setNewRequester(e.target.value)}
-                placeholder="ระบุชื่อผู้รับผิดชอบ..."
-                className="rounded-xl bg-background h-10 text-sm"
+                placeholder="ระบุหน่วยงาน..."
+                className="rounded-xl bg-background h-9 text-sm"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-xs sm:text-sm font-semibold text-muted-foreground mb-1.5 block">ระดับความสำคัญ</label>
+              <label className="text-xs font-semibold text-muted-foreground mb-1 block">ความสำคัญ</label>
               <select
                 value={newPriority}
                 onChange={e => setNewPriority(e.target.value)}
-                className="w-full h-10 rounded-xl bg-background border border-border px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                className="w-full h-9 rounded-xl bg-background border border-border px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
               >
                 <option value="ปกติ">ปกติ</option>
                 <option value="ด่วน">ด่วน</option>
@@ -537,52 +607,44 @@ export default function WorkProcessSection() {
             <div className="md:col-span-2 flex items-end">
               <Button 
                 type="submit" 
-                className="w-full rounded-xl h-10 font-semibold text-xs sm:text-sm gap-1.5 shadow-sm cursor-pointer"
+                className="w-full rounded-xl h-9 font-semibold text-xs gap-1.5 shadow-sm cursor-pointer"
               >
-                <Save className="h-4 w-4" />
-                [บันทึก/Save]
+                <Save className="h-3.5 w-3.5" />
+                <span>บันทึก</span>
               </Button>
             </div>
           </form>
 
-          {/* Glass Folder Cards Component — Built right near the Search Bar with Direct Google Drive Sync */}
-          <div className="mb-6 p-4 md:p-6 rounded-3xl bg-card/70 border border-border/80 shadow-xs backdrop-blur-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-sm font-bold uppercase tracking-wider text-foreground">
-                    แฟ้มเอกสารกระจก 3D ข้างแถบค้นหา (Glass Folder Cards)
-                  </span>
-                  <span className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-semibold">
-                    อัปโหลดแยกแฟ้มหรือรายไฟล์ตรงขึ้น Google Drive · ไม่รวม ZIP
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
-                  คลิกเปิดแฟ้มกระจก 3D แล้วเลือกไฟล์เพื่อค้นหาหรือกดอัปโหลดรายไฟล์ตรงไปยัง <code className="px-1 py-0.5 rounded bg-muted font-mono text-xs">{DRIVE_ROOT_FOLDER_NAME}</code> ได้ทันที
-                </p>
+          {/* Compact 3D Glass Folder Header */}
+          <div className="mb-5 p-4 rounded-2xl bg-card/70 border border-border/80">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  แฟ้มเอกสาร 3D
+                </span>
               </div>
 
-              <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <button
                   type="button"
                   onClick={() => openDriveModal({ mode: 'full' })}
-                  className="liquid-glass-btn h-9 px-3.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="liquid-glass-btn h-8 px-3 text-xs font-semibold text-indigo-700 dark:text-indigo-300 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Cloud className="h-3.5 w-3.5" />
-                  <span>สำรองทุกแฟ้ม (WORK 1–9)</span>
+                  <span>สำรอง Drive</span>
                 </button>
-                <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-muted/50 border border-border/70">
-                  <span className="text-xs font-semibold text-foreground whitespace-nowrap">
-                    {showFolders ? 'แสดงแฟ้ม 3D' : 'ซ่อนแฟ้ม 3D'}
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-muted/50 border border-border/70">
+                  <span className="text-[11px] font-semibold text-foreground whitespace-nowrap">
+                    {showFolders ? 'แสดงแฟ้ม' : 'ซ่อนแฟ้ม'}
                   </span>
                   <LiquidToggle
-                    size={28}
+                    size={26}
                     tone={tone}
                     checked={showFolders}
                     onCheckedChange={setShowFolders}
                     icons={{ off: NimbusToggleIcons.close, on: NimbusToggleIcons.check }}
-                    label="เปิดหรือปิดการแสดงแฟ้มเอกสาร 3D"
+                    label="เปิดหรือปิดแฟ้มเอกสาร 3D"
                   />
                 </div>
               </div>
@@ -590,8 +652,8 @@ export default function WorkProcessSection() {
 
             {showFolders && (
               <div className="space-y-4">
-                <div className="overflow-x-auto pb-3 pt-2 -mx-2 px-2 scrollbar-hide">
-                  <div className="flex flex-nowrap md:grid md:grid-cols-3 gap-6 min-w-[780px] md:min-w-0 justify-items-center items-start">
+                <div className="pb-3 pt-2 min-w-0">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 justify-items-center items-start min-w-0">
                     {/* Folder 1: Active WORK items */}
                     <div className="flex flex-col items-center w-full max-w-[300px]">
                       <span className="text-sm font-semibold text-foreground mb-2.5 flex items-center gap-1.5 text-center">
@@ -926,17 +988,17 @@ export default function WorkProcessSection() {
             </table>
           </div>
 
-          {/* Table Footer info */}
-          <div className="flex items-center justify-between text-xs text-muted-foreground mt-3 px-1">
-            <span>แสดง {filteredRows.length} จาก {currentItems.length} รายการ</span>
-            <span className="flex items-center gap-1.5">
-              <RefreshCw className="h-3 w-3 animate-spin text-primary" /> ระบบสำรองข้อมูลจำลองอัตโนมัติ
-            </span>
+          {/* Table Footer */}
+          <div className="flex items-center justify-between text-xs text-muted-foreground mt-3 px-1 font-mono tabular-nums">
+            <span>{filteredRows.length} / {currentItems.length}</span>
           </div>
         </div>
 
-        {/* 4. Daily Collaboration Suite: 11-App Google Workspace Hub & Gemini AI Copilot */}
         <BranchAndOneDriveHub />
+        <CooperativeAnalyticsDashboard
+          selectedWorkId={selectedWorkId}
+          onSelectWorkStage={handleSelectWorkFromDashboard}
+        />
         <GoogleWorkspaceHubBento selectedWorkId={selectedWorkId} />
         <GeminiCopilotBento selectedWorkId={selectedWorkId} />
 

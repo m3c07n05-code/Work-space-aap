@@ -12,6 +12,8 @@ import {
   Copy,
   Check,
   PauseCircle,
+  Lock,
+  Info,
 } from 'lucide-react';
 import { WORK_CONFIGS, useWorkStore } from '@/lib/crd-work-store';
 import { LiquidNavbar, NimbusIcons } from '@/components/ui/liquid-glass-navbar';
@@ -22,6 +24,7 @@ import {
   normalizeMemId,
   VerifiedCorsAck,
 } from '@/lib/backend-gateway';
+import { resolveGateLockAction, useCrdGateSync } from '@/lib/workspace-ui-store';
 import { toast } from '@/components/ui/toaster';
 
 interface WorkIsolatedPanelProps {
@@ -116,9 +119,11 @@ export default function WorkIsolatedPanel({
 }: WorkIsolatedPanelProps) {
   const { workConfigs = WORK_CONFIGS, activeWorkId, setActiveWorkId } = useWorkStore();
   const { tone } = useThemeTone();
+  const gateSync = useCrdGateSync();
 
   const currentWorkId = controlledWorkId ?? activeWorkId ?? 1;
   const [showPayload, setShowPayload] = useState<boolean>(false);
+  const [showTechInfo, setShowTechInfo] = useState<boolean>(false);
   const [copiedPayload, setCopiedPayload] = useState<boolean>(false);
   const [runStates, setRunStates] = useState<Record<number, RunOutcome>>({});
 
@@ -165,9 +170,11 @@ export default function WorkIsolatedPanel({
 
   const handleRunWork = async () => {
     if (activeWork.id === 5) {
-      toast.error(
-        'WORK 5 อยู่ในสถานะพักไว้ (ON HOLD) ไม่สามารถสั่งรันกระบวนการได้ตามกฎปฏิบัติงาน'
-      );
+      toast.info('WORK 5 พักชั่วคราว');
+      return;
+    }
+    if (!gateSync.isUnlocked) {
+      resolveGateLockAction(gateSync.lockReason);
       return;
     }
 
@@ -191,14 +198,12 @@ export default function WorkIsolatedPanel({
         ...prev,
         [activeWork.id]: { status: 'success', ack },
       }));
-      toast.success(
-        `WORK ${activeWork.id} ยืนยัน CORS JSON ACK สำเร็จ (${ack.latencyMs} ms · ${ack.eventId})`
-      );
+      toast.success(`WORK ${activeWork.id} สำเร็จ (${ack.latencyMs} ms)`);
     } catch (err: unknown) {
       const errMsg =
         err instanceof Error
           ? err.message
-          : `ไม่สามารถรัน WORK ${activeWork.id} ได้`;
+          : `รัน WORK ${activeWork.id} ไม่สำเร็จ`;
       setRunStates((prev) => ({
         ...prev,
         [activeWork.id]: { status: 'error', errorMessage: errMsg },
@@ -211,7 +216,7 @@ export default function WorkIsolatedPanel({
     try {
       await navigator.clipboard.writeText(JSON.stringify(structuredPayload, null, 2));
       setCopiedPayload(true);
-      toast.success(`คัดลอก Zero-PII Payload ของ WORK ${activeWork.id} แล้ว`);
+      toast.success('คัดลอก JSON แล้ว');
       setTimeout(() => setCopiedPayload(false), 1800);
     } catch {
       // Ignore clipboard restriction
@@ -225,61 +230,45 @@ export default function WorkIsolatedPanel({
   return (
     <section
       id="work-isolated-panel"
-      className="work-list scroll-mt-20 md:scroll-mt-28 space-y-4"
-      aria-label="แผงควบคุมปฏิบัติการแบบแยกขั้นตอน WORK 1 ถึง WORK 9"
+      className="work-list scroll-mt-20 md:scroll-mt-28 space-y-3"
+      aria-label="แถบเลือกขั้นตอน WORK 1–9"
     >
-      {/* Horizontal Scrollable WORK 1-9 Tab Selector (LiquidNavbar #2 Preserved) */}
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/60 font-semibold text-indigo-700 dark:text-indigo-300">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Work-by-Work Isolation · WORK 1–9</span>
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
-            Active Stage: WORK {activeWork.id} / 9
-          </span>
-        </div>
-
-        <div
-          className="overflow-x-auto scrollbar-hide py-1.5 -mx-1 px-1"
-          style={{ WebkitOverflowScrolling: 'touch' }}
-        >
-          <LiquidNavbar
-            tone={tone}
-            compact={false}
-            sound={false}
-            active={Math.max(
-              0,
-              workConfigs.findIndex((w) => w.id === activeWork.id)
-            )}
-            items={workConfigs.map((w) => ({
-              label: `WORK ${w.id}`,
-              icon:
-                w.id === 1
-                  ? NimbusIcons.home
-                  : w.id === 4
-                  ? NimbusIcons.drop
-                  : w.id === 6
-                  ? NimbusIcons.tag
-                  : w.id % 2 === 0
-                  ? NimbusIcons.work
-                  : NimbusIcons.grid,
-              fx: w.id === 4 ? 'drop' : w.id === 9 ? 'wave' : 'pop',
-              onClick: () => handleSelectWork(w.id, w.name),
-            }))}
-          />
-        </div>
+      <div
+        className="overflow-x-auto scrollbar-hide py-1 -mx-1 px-1"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
+        <LiquidNavbar
+          tone={tone}
+          compact={false}
+          sound={false}
+          active={Math.max(
+            0,
+            workConfigs.findIndex((w) => w.id === activeWork.id)
+          )}
+          items={workConfigs.map((w) => ({
+            label: `WORK ${w.id}`,
+            icon:
+              w.id === 1
+                ? NimbusIcons.home
+                : w.id === 4
+                ? NimbusIcons.drop
+                : w.id === 6
+                ? NimbusIcons.tag
+                : w.id % 2 === 0
+                ? NimbusIcons.work
+                : NimbusIcons.grid,
+            fx: w.id === 4 ? 'drop' : w.id === 9 ? 'wave' : 'pop',
+            onClick: () => handleSelectWork(w.id, w.name),
+          }))}
+        />
       </div>
 
-      {/* Clean High-Contrast Frosted Glass Isolated Work Card */}
-      <div className="crd-glass-card rounded-[28px] p-5 sm:p-7 space-y-5">
-        {/* Card Header: Human-Readable Operational Summary */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-2 min-w-0">
+      {/* Crisp Operator Card */}
+      <div className="crd-glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-indigo-600">
+              <span className="font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-indigo-600 tabular-nums">
                 WORK {activeWork.id}
               </span>
               <span
@@ -287,49 +276,67 @@ export default function WorkIsolatedPanel({
               >
                 {activeWork.status}
               </span>
-              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
                 {activeWork.count}
               </span>
             </div>
 
-            <h3 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
               {activeWork.name}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-              {activeWork.desc}
-            </p>
           </div>
 
-          {/* Uniform 2-Tier Pill Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!gateSync.isUnlocked && !isWork5Hold && (
+              <button
+                type="button"
+                data-gate-lock-badge
+                onClick={() => resolveGateLockAction(gateSync.lockReason)}
+                className="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer transition-colors"
+              >
+                {gateSync.lockBadgeText}
+              </button>
+            )}
+
             <button
               type="button"
-              disabled={currentRun.status === 'loading' || isWork5Hold}
+              disabled={currentRun.status === 'loading' || isWork5Hold || !gateSync.isUnlocked}
+              data-isolated-dispatch-btn
               onClick={handleRunWork}
-              className="crd-btn-primary whitespace-nowrap"
+              className="crd-btn-primary !h-9 !min-h-[36px] whitespace-nowrap"
             >
               {currentRun.status === 'loading' ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : isWork5Hold ? (
-                <PauseCircle className="h-4 w-4" />
+                <PauseCircle className="h-3.5 w-3.5" />
+              ) : !gateSync.isUnlocked ? (
+                <Lock className="h-3.5 w-3.5" />
               ) : (
-                <Play className="h-4 w-4" />
+                <Play className="h-3.5 w-3.5" />
               )}
               <span>
-                {isWork5Hold
-                  ? 'WORK 5 (ON HOLD)'
-                  : `Run WORK ${activeWork.id}`}
+                {isWork5Hold ? 'รอเชื่อม' : `รัน WORK ${activeWork.id}`}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowTechInfo((prev) => !prev)}
+              aria-expanded={showTechInfo}
+              title="ข้อมูลสเปกและโครงสร้าง"
+              className="crd-btn-secondary !h-9 !min-h-[36px] !px-3"
+            >
+              <Info className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             </button>
 
             <button
               type="button"
               onClick={() => setShowPayload((prev) => !prev)}
               aria-expanded={showPayload}
-              className="crd-btn-secondary whitespace-nowrap"
+              className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
             >
-              <Code2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-              <span>{showPayload ? 'Hide Payload' : 'View Payload'}</span>
+              <Code2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>Payload</span>
               {showPayload ? (
                 <ChevronUp className="h-3.5 w-3.5" />
               ) : (
@@ -339,85 +346,61 @@ export default function WorkIsolatedPanel({
           </div>
         </div>
 
-        {/* Workflow Spec & Ledger Grain Guardrails (Human-Readable, Zero Clutter) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-          <div className="rounded-2xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Process Flow
+        {/* Discreet Technical Spec Drawer ([ⓘ] Collapsed by Default) */}
+        {showTechInfo && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 space-y-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                Process
+              </div>
+              <p className="text-xs font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                {activeWork.processFlow}
+              </p>
             </div>
-            <p className="text-xs font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
-              {activeWork.processFlow}
-            </p>
-          </div>
 
-          <div className="rounded-2xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Ledger Grain (Per Contract)
+            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 space-y-1 font-mono text-xs">
+              <div className="text-[10px] font-sans font-semibold uppercase tracking-wide text-slate-500">
+                Sample Keys
+              </div>
+              <div>Mem_ID: &quot;{structuredPayload.Mem_ID}&quot;</div>
+              <div className="truncate">NewLoanID: {structuredPayload.NewLoanID}</div>
             </div>
-            <div className="font-mono text-xs text-slate-800 dark:text-slate-100 space-y-0.5">
-              <div>
-                Mem_ID: <span className="font-bold text-indigo-600 dark:text-indigo-400">&quot;{structuredPayload.Mem_ID}&quot;</span>
-              </div>
-              <div className="truncate">
-                NewLoanID: <span className="font-semibold">{structuredPayload.NewLoanID}</span>
-              </div>
-              <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                Loan_ID_Detial: {structuredPayload.Loan_ID_Detial}
-              </div>
-            </div>
-          </div>
 
-          <div className="rounded-2xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Invariants &amp; Output
-            </div>
-            <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-              {activeWork.outputSpec}
-            </p>
-            <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 pt-0.5">
-              Zero-PII · Zero AI Financial Math · Paper = 0
-            </div>
-          </div>
-        </div>
-
-        {/* Dedicated WORK 4 Printing & EMS Notice Safe-Area Highlight */}
-        {isWork4Print && (
-          <div className="rounded-2xl bg-sky-50/90 dark:bg-sky-950/50 border border-sky-200/90 dark:border-sky-800/70 p-4 flex items-start gap-3">
-            <div className="h-9 w-9 rounded-full bg-sky-600 text-white flex items-center justify-center shrink-0">
-              <Printer className="h-4 w-4" />
-            </div>
-            <div className="space-y-1 min-w-0">
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                WORK 4 · Printing &amp; EMS Notice (ลำดับเลข ก.2 · 9 หมวดบริษัท)
+            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 space-y-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                Output
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                พื้นที่ปฏิบัติงาน WORK 4 รองรับระยะปลอดภัย iOS Safari Safe-Area ด้านล่างโดยไม่ถูกแถบนำทางบัง
-                และยึดหลักออกรายงานดิจิทัล Paper = 0
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                {activeWork.outputSpec}
               </p>
             </div>
           </div>
         )}
 
-        {/* Execution Status Strip (True CORS ACK or Fail-Closed Error) */}
+        {isWork4Print && (
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-xs font-semibold text-sky-700 dark:text-sky-300">
+            <Printer className="h-3.5 w-3.5 shrink-0" />
+            <span>A6 · NO_AUTO_PRINT · Paper=0</span>
+          </div>
+        )}
+
         {currentRun.status === 'success' && currentRun.ack && (
-          <div className="rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200">
-            <span className="inline-flex items-center gap-2 font-semibold">
+          <div className="rounded-xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200 tabular-nums">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span>ยืนยัน CORS JSON ACK สำเร็จ ({currentRun.ack.latencyMs} ms)</span>
+              <span>ACK ({currentRun.ack.latencyMs} ms)</span>
             </span>
-            <span className="font-mono text-[11px]">
-              eventId: {currentRun.ack.eventId} · syncedAt: {currentRun.ack.syncedAt}
-            </span>
+            <span className="font-mono text-[11px]">{currentRun.ack.eventId}</span>
           </div>
         )}
 
         {currentRun.status === 'error' && currentRun.errorMessage && (
           <div
             role="alert"
-            className="rounded-2xl bg-rose-50/90 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 p-3.5 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-200"
+            className="rounded-xl bg-rose-50/90 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 px-3.5 py-2.5 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-200"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-            <span className="leading-relaxed">{currentRun.errorMessage}</span>
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span className="truncate">{currentRun.errorMessage}</span>
           </div>
         )}
 

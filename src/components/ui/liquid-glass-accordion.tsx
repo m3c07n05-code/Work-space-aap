@@ -34,6 +34,7 @@ export type LiquidAccordionProps = {
   sound?: boolean
   /** heading level of each question (default 3) */
   headingLevel?: 2 | 3 | 4 | 5 | 6
+  fullWidth?: boolean
   className?: string
   style?: React.CSSProperties
 }
@@ -49,20 +50,21 @@ const R = 20 // pool corner radius
 
 /* ---------- styles ---------- */
 const NF_CSS = `
-.nimbus-faq{--f-tint:rgba(255,255,255,.16);--f-fg:#0B132B;--f-soft:rgba(11,19,43,.64);--f-line:rgba(11,19,43,.08);--f-rim:rgba(255,255,255,.72);
-  position:relative;box-sizing:border-box;width:100%;max-width:640px;padding:8px;border-radius:28px;isolation:isolate;
+.nimbus-faq{--f-tint:rgba(255,255,255,.84);--f-fg:#0F172A;--f-soft:rgba(15,23,42,.68);--f-line:rgba(15,23,42,.08);--f-rim:rgba(255,255,255,.94);
+  position:relative;box-sizing:border-box;width:100%;max-width:var(--nf-max-w,min(640px,100%));padding:8px;border-radius:28px;isolation:isolate;overflow:hidden;
   font-family:ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-.nimbus-faq[data-tone="dark"]{--f-tint:rgba(10,18,40,.28);--f-fg:#F1F7FF;--f-soft:rgba(241,247,255,.66);--f-line:rgba(241,247,255,.09);--f-rim:rgba(255,255,255,.3)}
+.nimbus-faq[data-full="true"] .nf-a{padding:0 16px 20px 16px}
+.nimbus-faq[data-tone="dark"]{--f-tint:rgba(15,23,42,.72);--f-fg:#F1F7FF;--f-soft:rgba(241,247,255,.72);--f-line:rgba(241,247,255,.10);--f-rim:rgba(255,255,255,.24)}
 .nf-glass{position:absolute;inset:0;border-radius:inherit;z-index:-2;overflow:hidden;background:var(--f-tint);
-  -webkit-backdrop-filter:blur(12px) saturate(1.2) brightness(1.06);backdrop-filter:blur(12px) saturate(1.2) brightness(1.06);
-  box-shadow:inset 0 1px 1px var(--f-rim),inset 0 0 0 1px rgba(255,255,255,.2),0 18px 44px -20px rgba(0,40,90,.5),0 2px 6px rgba(0,40,90,.08)}
-.nimbus-faq[data-tone="dark"] .nf-glass{box-shadow:inset 0 1px 1px var(--f-rim),inset 0 0 0 1px rgba(255,255,255,.1),0 18px 44px -20px rgba(0,0,0,.7)}
+  -webkit-backdrop-filter:blur(14px) saturate(1.18);backdrop-filter:blur(14px) saturate(1.18);
+  box-shadow:inset 0 1px 1px var(--f-rim),inset 0 0 0 1px rgba(226,232,240,.75),0 12px 32px -14px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.04)}
+.nimbus-faq[data-tone="dark"] .nf-glass{box-shadow:inset 0 1px 1px var(--f-rim),inset 0 0 0 1px rgba(255,255,255,.12),0 18px 44px -20px rgba(0,0,0,.7)}
 .nf-water{position:absolute;left:${-PAD}px;top:${-PAD}px;z-index:-1;pointer-events:none}
 .nimbus-faq[data-gl="off"] .nf-water{display:none}
 .nf-pool{display:none;position:absolute;left:8px;right:8px;top:0;border-radius:${R}px;z-index:-1;pointer-events:none;
   transition:transform .5s cubic-bezier(.3,1.3,.4,1),height .5s cubic-bezier(.25,.9,.3,1),opacity .3s;
-  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.7),rgba(255,255,255,0) 55%),rgba(255,255,255,.34);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -2px 8px rgba(0,162,255,.2),inset 0 0 0 1px rgba(255,255,255,.55),0 8px 20px -10px rgba(0,70,140,.45)}
+  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.92),rgba(255,255,255,0) 58%),rgba(255,255,255,.78);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.98),inset 0 -2px 8px rgba(79,70,229,.12),inset 0 0 0 1px rgba(226,232,240,.85),0 8px 20px -10px rgba(15,23,42,.16)}
 .nimbus-faq[data-tone="dark"] .nf-pool{background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),rgba(140,200,255,.18)}
 .nimbus-faq[data-gl="off"] .nf-pool{display:block}
 .nf-item{position:relative}
@@ -221,6 +223,7 @@ export function LiquidAccordion({
   tone = "light",
   sound = false,
   headingLevel = 3,
+  fullWidth = false,
   className,
   style,
 }: LiquidAccordionProps) {
@@ -524,13 +527,18 @@ export function LiquidAccordion({
     btnRefs.current[j]?.focus()
   }
 
+  const mergedStyle = fullWidth
+    ? ({ "--nf-max-w": "100%", ...style } as React.CSSProperties)
+    : style
+
   return (
     <div
       ref={rootRef}
       className={["nimbus-faq", className].filter(Boolean).join(" ")}
       data-tone={tone}
       data-gl={gl}
-      style={style}
+      data-full={fullWidth ? "true" : undefined}
+      style={mergedStyle}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return
         const s = st.current

@@ -51,7 +51,7 @@ export const NimbusToggleIcons = {
 
 /* ---------- styles ---------- */
 const NT_CSS = `
-.nimbus-toggle{--t-tint:rgba(255,255,255,.18);--t-rim:rgba(255,255,255,.8);--t-ico-off:#E89A12;--t-ico-on:#0B132B;
+.nimbus-toggle{--t-tint:rgba(255,255,255,.76);--t-rim:rgba(255,255,255,.95);--t-ico-off:#D97706;--t-ico-on:#0F172A;
   position:relative;display:inline-block;flex:none;padding:0;margin:0;border:0;background:none;border-radius:999px;cursor:pointer;isolation:isolate;
   vertical-align:middle;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}
 .nimbus-toggle[data-tone="dark"]{--t-tint:rgba(10,18,40,.32);--t-rim:rgba(255,255,255,.3);--t-ico-off:#FFC24A;--t-ico-on:#EAF4FF}

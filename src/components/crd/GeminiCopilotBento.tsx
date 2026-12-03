@@ -358,18 +358,11 @@ export default function GeminiCopilotBento({
             <Sparkles className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-display text-base sm:text-lg font-bold text-foreground truncate">
-                Gemini AI Copilot
-              </h3>
-              <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
-                Fast · Context Chat · Deep Reasoning
-              </span>
-            </div>
+            <h3 className="font-display text-base sm:text-lg font-bold text-foreground truncate">
+              Gemini AI Copilot
+            </h3>
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
-              {authUser
-                ? `ซิงค์ Cloud Firestore · ${authUser.email}`
-                : 'พร้อมใช้งานทันที · ลงชื่อเข้าใช้ Google เพื่อบันทึกประวัติถาวร'}
+              {authUser ? `Firestore · ${authUser.email}` : 'พร้อมใช้'}
             </p>
           </div>
         </div>

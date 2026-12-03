@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import LiquidGlassNavbar from './LiquidGlassNavbar';
+import FloatingBottomDock from './FloatingBottomDock';
 import Footer from './Footer';
 import SearchOverlay from '../search/SearchOverlay';
 import WorkWindowModal from '../crd/WorkWindowModal';
@@ -29,6 +30,7 @@ export default function AppLayout({ onLogout, onOpenTokenModal, isAuthenticated 
         <Outlet />
       </main>
       <Footer />
+      <FloatingBottomDock />
 
       {/* Modals & Drawers */}
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />

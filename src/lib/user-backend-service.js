@@ -226,6 +226,9 @@ function saveLiveManifestState(manifestObj, overrides = {}) {
     };
     localStorage.setItem(STORAGE_KEY_MANIFEST_STATE, JSON.stringify(next));
     notifyListeners();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('crd:manifest-updated'));
+    }
     return next;
   } catch (e) {
     return getLiveManifestState();

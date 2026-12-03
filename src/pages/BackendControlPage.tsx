@@ -1,24 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PendulumWipeHero } from '@/components/ui/pendulum-wipe-hero';
 import CrdCategoryWorkspace from '@/components/gateway/CrdCategoryWorkspace';
 import {
   useGatewayCategoryEvent,
   type CrdGatewayCategory,
 } from '@/lib/workspace-ui-store';
-import { useBackendGatewayState } from '@/lib/user-backend-service';
 
 function resolveInitialBackendCategory(params: URLSearchParams): CrdGatewayCategory {
   const cat = params.get('category');
   if (cat === 'frontend' || cat === 'backend' || cat === 'security') return cat;
   const view = params.get('view');
-  if (view === 'stop-gates' || view === '3d-view') return 'security';
+  if (view === 'stop-gates') return 'security';
   return 'backend';
 }
 
 export default function BackendControlPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { manifestState, config } = useBackendGatewayState();
   const [activeCategory, setActiveCategory] = useState<CrdGatewayCategory>(() =>
     resolveInitialBackendCategory(searchParams)
   );
@@ -63,23 +60,8 @@ export default function BackendControlPage() {
     )
   );
 
-  const gatewayStatusLabel =
-    config?.baseUrl || config?.webhookUrl
-      ? 'CONFIGURED · CORS JSON ACK'
-      : 'LOCAL / STANDBY · FAIL-CLOSED';
-
   return (
     <div className="crd-canvas-frost min-h-[100dvh] min-w-0">
-      <PendulumWipeHero
-        activeCategory={activeCategory}
-        onSelectCategory={handleCategoryChange}
-        gatewayStatusLabel={gatewayStatusLabel}
-        manifestUpdatedAt={manifestState?.lastSyncedAt || null}
-        onJumpToSection={() => {
-          const el = document.getElementById('crd-category-workspace');
-          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }}
-      />
       <CrdCategoryWorkspace
         activeCategory={activeCategory}
         onSelectCategory={(nextCat) => handleCategoryChange(nextCat)}

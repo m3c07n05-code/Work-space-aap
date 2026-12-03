@@ -30,26 +30,26 @@
     --font-display: 'Plus Jakarta Sans', 'Sarabun', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Minimal 3D Bento-Card Palette (#F5F7FA canvas · #FFFFFF cards · #4F46E5 blue-violet accent) */
-    --background: 216 33% 97%;
+    /* Bright Light-Tone Liquid Glass Palette (#F4F7FB canvas · frosted white panels · #4F46E5 accent) */
+    --background: 214 44% 97%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 243 75% 59%;
+    --primary: 243 75% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 27% 94%;
-    --secondary-foreground: 222 39% 18%;
-    --muted: 216 28% 95%;
-    --muted-foreground: 215 16% 45%;
-    --accent: 258 84% 62%;
+    --secondary: 215 28% 94%;
+    --secondary-foreground: 222 39% 16%;
+    --muted: 214 30% 94%;
+    --muted-foreground: 215 18% 40%;
+    --accent: 258 82% 60%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 76% 56%;
+    --destructive: 0 76% 54%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 30% 91%;
-    --input: 220 26% 89%;
-    --ring: 243 75% 59%;
+    --border: 214 26% 89%;
+    --input: 214 24% 87%;
+    --ring: 243 75% 58%;
     --radius: 1.5rem;
   }
 
@@ -96,19 +96,22 @@
   font-family: var(--font-mono);
 }
 
-/* Minimal 3D Bento-Card tactile surfaces */
+/* Bright Light-Tone Liquid Glass Card Surfaces */
 .bento-card {
-  background: hsl(var(--card));
-  border: 1px solid rgba(226, 232, 240, 0.92);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   border-radius: 28px;
   box-shadow:
     0 12px 32px -12px rgba(15, 23, 42, 0.07),
     0 2px 6px -1px rgba(15, 23, 42, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .dark .bento-card {
+  background: rgba(15, 23, 42, 0.78);
   border-color: rgba(51, 65, 85, 0.65);
   box-shadow:
     0 18px 40px -16px rgba(0, 0, 0, 0.55),
@@ -116,20 +119,47 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Cohesive Liquid Glass Button System (Harmonized with Nimbus UI Waterline & LiquidCard) */
+/* Standardized Semantic Status Badges */
+.crd-badge-verified {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+.dark .crd-badge-verified {
+  color: #6ee7b7;
+}
+
+.crd-badge-pending {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.34);
+}
+.dark .crd-badge-pending {
+  color: #fcd34d;
+}
+
+.crd-badge-fail {
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #be123c;
+  border: 1px solid rgba(244, 63, 94, 0.34);
+}
+.dark .crd-badge-fail {
+  color: #fda4af;
+}
+
+/* Cohesive Liquid Glass Button System (Bright Light-Tone Frosted Glass) */
 .bento-pill-btn,
 .liquid-glass-btn {
   border-radius: 9999px;
-  background: radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.35) 60%), rgba(241, 248, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(12px) saturate(1.25);
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.55) 60%), rgba(244, 247, 251, 0.84);
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  backdrop-filter: blur(10px) saturate(1.18);
+  -webkit-backdrop-filter: blur(10px) saturate(1.18);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -2px 6px rgba(0, 162, 255, 0.14),
-    inset 0 0 0 1px rgba(148, 163, 184, 0.24),
-    0 8px 20px -10px rgba(0, 52, 115, 0.32),
-    0 2px 5px -1px rgba(15, 23, 42, 0.06);
+    inset 0 1px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 6px rgba(79, 70, 229, 0.08),
+    0 6px 16px -8px rgba(15, 23, 42, 0.16),
+    0 1px 3px rgba(15, 23, 42, 0.04);
   transition: transform 160ms cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
@@ -205,12 +235,11 @@
    ========================================================================== */
 
 .crd-canvas-frost {
-  background-image: linear-gradient(
-    to bottom right,
-    #f0f9ff 0%,
-    #ffffff 52%,
-    rgba(255, 251, 235, 0.55) 100%
-  );
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(900px 420px at 12% -6%, rgba(99, 102, 241, 0.08), transparent 60%),
+    radial-gradient(760px 380px at 92% 4%, rgba(56, 189, 248, 0.09), transparent 58%),
+    linear-gradient(180deg, #f9fbfe 0%, #f4f7fb 52%, #eef3fa 100%);
 }
 
 .dark .crd-canvas-frost {
@@ -223,11 +252,11 @@
 }
 
 .crd-glass-card {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(24px) saturate(1.25);
-  -webkit-backdrop-filter: blur(24px) saturate(1.25);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .dark .crd-glass-card {
@@ -350,10 +379,12 @@ body,
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
-#app,
-.main-content,
-.work-list {
-  padding-bottom: calc(85px + env(safe-area-inset-bottom)) !important;
+@media (max-width: 767px) {
+  #app,
+  .main-content,
+  .work-list {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom)) !important;
+  }
 }
 
 /* Custom scrollbar */

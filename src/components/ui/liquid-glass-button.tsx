@@ -10,16 +10,16 @@ const liquidbuttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bento-pill-btn text-foreground",
-        glowing: "bento-pill-primary text-white",
-        prism: "bento-pill-btn text-foreground",
-        ocean: "bento-pill-btn text-foreground",
-        gold: "bento-pill-btn text-foreground",
-        emerald: "bento-pill-btn text-emerald-700 dark:text-emerald-300",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
-        outline: "bento-pill-btn text-foreground",
-        secondary: "bento-pill-btn text-secondary-foreground",
-        ghost: "hover:bg-muted text-foreground",
+        default: "bento-pill-btn text-slate-800 dark:text-slate-100",
+        glowing: "bento-pill-primary text-white shadow-[0_6px_18px_rgba(79,70,229,0.24)]",
+        prism: "bento-pill-btn text-slate-800 dark:text-slate-100",
+        ocean: "bento-pill-btn text-sky-800 dark:text-sky-200",
+        gold: "bento-pill-btn text-amber-800 dark:text-amber-200",
+        emerald: "bento-pill-btn text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+        destructive: "bg-rose-600 text-white hover:bg-rose-700 shadow-sm",
+        outline: "bento-pill-btn text-slate-800 dark:text-slate-100",
+        secondary: "bento-pill-btn text-slate-700 dark:text-slate-200",
+        ghost: "hover:bg-slate-100/80 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-200",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

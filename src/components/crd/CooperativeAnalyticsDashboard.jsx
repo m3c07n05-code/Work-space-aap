@@ -233,8 +233,8 @@ const SOURCE_TO_TARGET_MATRIX = [
   { id: 5, source: 'แฟ้มส่งหักธนาคารรายเดือน', sheet: 'Sheet ส่งหัก (ล็อกชีตตัวอย่าง)', grain: 'ระดับรายการหักบัญชี', key: 'ACC_NO + MEMBER_NO', destWork: 'WORK 8', targetWorkId: 8, status: 'VERIFIED' },
   { id: 6, source: 'ทะเบียนคุมทุนเรือนหุ้นสะสม', sheet: 'Sheet Shares / Cloud SQL shares', grain: 'ระดับบุคคล (MEMBER_NO)', key: 'MEMBER_NO', destWork: 'Dashboard สหกรณ์ / WORK 9', targetWorkId: 9, status: 'PROPOSED' },
   { id: 7, source: 'ทะเบียนใบเสร็จรับชำระเงินกู้', sheet: 'Sheet Receipts / Cloud SQL receipts', grain: 'ระดับใบเสร็จ (แยกต้น/ดอก)', key: 'RECEIPT_NO + LOAN_NEW_ID', destWork: 'Dashboard / กระทบยอด WORK 3', targetWorkId: 3, status: 'PROPOSED' },
-  { id: 8, source: 'แฟ้มทะเบียนคุมงาน WORK 5', sheet: 'UNCONFIRMED (พักไว้ ON HOLD)', grain: 'UNCONFIRMED', key: 'UNCONFIRMED', destWork: 'WORK 5 (ON HOLD)', targetWorkId: 5, status: 'UNCONFIRMED' },
-  { id: 9, source: 'Checklist 2 หน้าฉบับจริง', sheet: 'UNCONFIRMED (ใช้ Draft 20 ข้อ)', grain: 'ระดับเกณฑ์ตรวจรับรอง', key: 'CHECKLIST_ITEM_ID', destWork: 'WORK 6 (Completion Gate)', targetWorkId: 6, status: 'UNCONFIRMED' },
+  { id: 8, source: 'แฟ้มคุมงาน WORK 5', sheet: 'รอเชื่อม (WORK 5)', grain: 'รอระบุ', key: 'WORK5_HOLD', destWork: 'WORK 5', targetWorkId: 5, status: 'PENDING' },
+  { id: 9, source: 'Checklist 2 หน้า', sheet: 'Draft 20 ข้อ', grain: 'เกณฑ์ตรวจ', key: 'CHECKLIST_ITEM_ID', destWork: 'WORK 6', targetWorkId: 6, status: 'PENDING' },
 ];
 
 const TOOL_COMPARISON_ROWS = [
@@ -348,19 +348,11 @@ export default function CooperativeAnalyticsDashboard({
   return (
     <div className="mb-10 bg-card border border-border rounded-3xl p-5 md:p-7 shadow-xs">
       {/* Top Bar of the Cooperative Analytics Dashboard */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-border">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1.5 flex-wrap">
-            <span className="font-semibold text-primary">CRD Operational Dashboard · Dual-Key Audit (Member ID ≠ Contract ID)</span>
-            <span aria-hidden="true">·</span>
-            <span>ข้อมูลสังเคราะห์ 100% (Zero-PII)</span>
-          </div>
-          <h3 className="font-display text-2xl md:text-3xl font-bold text-foreground tracking-tight">
-            แดชบอร์ดวิเคราะห์ภาพรวมสหกรณ์ (สมาชิก · สินเชื่อ · การชำระหนี้ · หุ้นและการเงิน)
+          <h3 className="font-display text-lg sm:text-xl font-bold text-foreground tracking-tight">
+            ภาพรวมวิเคราะห์สหกรณ์
           </h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            คลิกที่การ์ดตัวชี้วัดหรือรายการแจ้งเตือนด้านล่างเพื่อสลับไปยังขั้นตอน WORK 1–9 ที่เกี่ยวข้องและกรองข้อมูลอัตโนมัติ
-          </p>
         </div>
 
         {/* Period Switcher & Primary Actions */}
@@ -982,7 +974,7 @@ export default function CooperativeAnalyticsDashboard({
               </div>
 
               {/* Source-to-Target Mapping Table */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-background border border-border overflow-x-auto">
+              <div className="p-4 sm:p-5 rounded-2xl bg-background border border-border overflow-x-auto min-w-0 max-w-full">
                 <h4 className="font-bold text-base text-foreground mb-3">
                   ตารางจับคู่แหล่งข้อมูลต้นทางสู่ระบบปลายทาง (Source-to-Target Mapping Matrix)
                 </h4>
@@ -1012,7 +1004,7 @@ export default function CooperativeAnalyticsDashboard({
                               ? 'text-amber-600 dark:text-amber-400'
                               : 'text-rose-600 dark:text-rose-400'
                           }>
-                            {item.status === 'VERIFIED' ? '✅ VERIFIED' : item.status === 'PROPOSED' ? '⚠️ PROPOSED' : '❌ UNCONFIRMED'}
+                            {item.status === 'VERIFIED' ? 'พร้อมใช้' : item.status === 'PROPOSED' ? 'รอกำหนด' : 'รอเชื่อม'}
                           </span>
                         </td>
                         <td className="py-2.5 pl-3 text-right">
@@ -1034,18 +1026,18 @@ export default function CooperativeAnalyticsDashboard({
 
           {/* TAB 4: Tool Comparison & Stop Gates 1-6 */}
           {activeTab === 'governance' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-background border border-border overflow-x-auto">
-                <h4 className="font-bold text-base text-foreground mb-3">
-                  ตารางเปรียบเทียบเครื่องมือในสถาปัตยกรรมไฮบริด (Cloud SQL + Google Sheets)
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-w-0">
+              <div className="lg:col-span-7 min-w-0 max-w-full p-4 sm:p-5 rounded-2xl bg-background border border-border overflow-x-auto">
+                <h4 className="font-bold text-sm sm:text-base text-foreground mb-3">
+                  สถาปัตยกรรมไฮบริด
                 </h4>
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-border text-xs text-muted-foreground">
                       <th className="py-2 pr-3 font-semibold">เครื่องมือ</th>
-                      <th className="py-2 px-3 font-semibold">บทบาทในระบบสหกรณ์</th>
-                      <th className="py-2 px-3 font-semibold">จุดเด่นและความเหมาะสม</th>
-                      <th className="py-2 pl-3 font-semibold">ข้อจำกัดที่ต้องควบคุม</th>
+                      <th className="py-2 px-3 font-semibold">บทบาท</th>
+                      <th className="py-2 px-3 font-semibold">จุดเด่น</th>
+                      <th className="py-2 pl-3 font-semibold">ข้อจำกัด</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60 text-xs sm:text-sm">
@@ -1066,53 +1058,49 @@ export default function CooperativeAnalyticsDashboard({
 
               <div className="lg:col-span-5 p-4 sm:p-5 rounded-2xl bg-background border border-border flex flex-col justify-between gap-4">
                 <div>
-                  <h4 className="font-bold text-base text-foreground pb-3 mb-3 border-b border-border">
-                    จุดสกัดกั้นความผิดพลาด (Stop Gates 1–6) & รายการ UNCONFIRMED
+                  <h4 className="font-bold text-sm sm:text-base text-foreground pb-3 mb-3 border-b border-border">
+                    จุดควบคุม Stop Gates 1–6
                   </h4>
                   <div className="space-y-2.5 text-xs sm:text-sm">
                     <div className="p-2.5 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-2">
-                      <span><strong>Gate 1–2:</strong> ห้ามรวมยอดต่างสัญญา & แยกมติพ้น ≠ พ้นจริง</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">✅ บังคับใช้</span>
+                      <span><strong>Gate 1–2:</strong> แยกสัญญา &amp; มติพ้น</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">พร้อมใช้</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-2">
-                      <span><strong>Gate 3:</strong> เลขหนังสือ ก.2 และวันที่หน้าพิมพ์ (WORK 4)</span>
+                      <span><strong>Gate 3:</strong> เลข ก.2 (WORK 4)</span>
                       <button
                         type="button"
-                        onClick={() => handleJumpToWork(4, 'ตรวจสอบการออกเลข ก.2 และวันที่หน้าพิมพ์')}
+                        onClick={() => handleJumpToWork(4, 'ตรวจสอบ WORK 4')}
                         className="text-primary font-semibold hover:underline whitespace-nowrap cursor-pointer"
                       >
                         ตรวจ WORK 4 →
                       </button>
                     </div>
                     <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
-                      <span><strong>Gate 4 (UNCONFIRMED):</strong> WORK 5 พักไว้ (ON HOLD) รอยืนยันบทบาท</span>
+                      <span><strong>Gate 4:</strong> WORK 5 รอเชื่อม</span>
                       <button
                         type="button"
-                        onClick={() => handleJumpToWork(5, 'ตรวจสอบสถานะพักไว้ (ON HOLD) ของ WORK 5')}
+                        onClick={() => handleJumpToWork(5, 'ตรวจสอบ WORK 5')}
                         className="text-amber-700 dark:text-amber-300 font-semibold hover:underline whitespace-nowrap cursor-pointer"
                       >
                         ตรวจ WORK 5 →
                       </button>
                     </div>
                     <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
-                      <span><strong>Gate 5 (UNCONFIRMED):</strong> WORK 6 รอต้นฉบับ Checklist 2 หน้าจริง</span>
+                      <span><strong>Gate 5:</strong> WORK 6 Checklist</span>
                       <button
                         type="button"
-                        onClick={() => handleJumpToWork(6, 'ตรวจสอบ Completion Gate 20 ข้อใน WORK 6')}
+                        onClick={() => handleJumpToWork(6, 'ตรวจสอบ WORK 6')}
                         className="text-amber-700 dark:text-amber-300 font-semibold hover:underline whitespace-nowrap cursor-pointer"
                       >
                         ตรวจ WORK 6 →
                       </button>
                     </div>
                     <div className="p-2.5 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-2">
-                      <span><strong>Gate 6:</strong> ดึง Sheet DATA ตรง (WORK 7) & ล็อกชีตตัวอย่าง (WORK 8)</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">✅ บังคับใช้</span>
+                      <span><strong>Gate 6:</strong> WORK 7 &amp; WORK 8</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">พร้อมใช้</span>
                     </div>
                   </div>
-                </div>
-
-                <div className="text-xs text-muted-foreground pt-2 border-t border-border">
-                  หมายเหตุ: รายการที่ระบุ <strong>UNCONFIRMED</strong> จะถูกกั้นด้วย Stop Gate ไม่ให้เขียนข้อมูลทับฐานข้อมูลหลักจนกว่าจะได้รับเอกสารยืนยัน
                 </div>
               </div>
             </div>

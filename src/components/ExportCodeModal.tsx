@@ -29,7 +29,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       ariaLabel="วิธีนำโค้ดและโปรเจกต์ออกไปใช้งาน (Export & Run)"
-      panelClassName="max-w-3xl"
+      panelClassName="w-[calc(100vw-2rem)] max-w-2xl max-h-[85vh] overflow-hidden flex flex-col"
       titleArea={
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
@@ -61,7 +61,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
       }
     >
       {/* Tab Selector */}
-      <div className="px-6 pt-4 pb-2 border-b border-border flex items-center gap-2 overflow-x-auto text-xs font-semibold">
+      <div className="px-4 sm:px-6 pt-4 pb-2 border-b border-border flex items-center gap-2 overflow-x-auto max-w-full min-w-0 text-xs font-semibold shrink-0">
         <button
           type="button"
           onClick={() => setActiveTab('quick')}
@@ -103,7 +103,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
       </div>
 
       {/* Tab Body */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs leading-relaxed">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 text-xs leading-relaxed min-w-0">
         {activeTab === 'quick' && (
           <div className="space-y-4">
             <div className="p-4 rounded-2xl bg-muted/50 border border-border flex items-start gap-3.5">
@@ -161,7 +161,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
             <div className="space-y-2">
               <span className="text-muted-foreground font-medium">1. ติดตั้ง Dependencies:</span>
               <div className="relative">
-                <pre className="p-3.5 rounded-xl bg-slate-950 text-indigo-200 font-mono text-xs">
+                <pre className="w-full max-w-full p-3.5 rounded-xl bg-slate-950 text-indigo-200 font-mono text-xs overflow-x-auto">
                   npm install
                 </pre>
                 <button
@@ -178,7 +178,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
             <div className="space-y-2">
               <span className="text-muted-foreground font-medium">2. เริ่มรันโปรเจกต์ (พอร์ต 3000):</span>
               <div className="relative">
-                <pre className="p-3.5 rounded-xl bg-slate-950 text-indigo-200 font-mono text-xs">
+                <pre className="w-full max-w-full p-3.5 rounded-xl bg-slate-950 text-indigo-200 font-mono text-xs overflow-x-auto">
                   npm run dev
                 </pre>
                 <button
@@ -195,7 +195,7 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
             <div className="space-y-2">
               <span className="text-muted-foreground font-medium">3. สั่ง Build สำหรับใช้งานจริง (Production):</span>
               <div className="relative">
-                <pre className="p-3.5 rounded-xl bg-slate-950 text-indigo-200 font-mono text-xs">
+                <pre className="w-full max-w-full p-3.5 rounded-xl bg-slate-950 text-indigo-200 font-mono text-xs overflow-x-auto">
                   npm run build
                 </pre>
                 <button
@@ -221,14 +221,14 @@ export const ExportCodeModal: React.FC<ExportCodeModalProps> = ({
             <div className="p-4 rounded-2xl bg-card border border-border space-y-2">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="font-bold text-foreground">
-                  1. ศูนย์ควบคุมหลังบ้าน 4 หมวดหมู่ (Unified Back Office Hub)
+                  1. ศูนย์ปฏิบัติการ 3 กระดานหลัก (3-Board Workspace)
                 </div>
                 <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20">
-                  /src/components/BackOfficeAdminHub.tsx
+                  /src/components/gateway/CrdCategoryWorkspace.tsx
                 </span>
               </div>
               <p className="text-muted-foreground">
-                รวมปุ่มควบคุมหลังบ้านครบทั้ง 4 หมวดหมู่ (Connection &amp; Status, AI &amp; Scope Operations, Audit &amp; Architecture, Code &amp; Export) ในดีไซน์ Minimal 3D Bento-Card เดียวกัน
+                รวมศูนย์ปฏิบัติการทั้ง 3 กระดาน (Front-End · Operations &amp; Work, Back-End · Engine &amp; Scripts, Security &amp; Gateway) พร้อมโมดอลและแผงควบคุมครบทุกส่วน
               </p>
             </div>
 

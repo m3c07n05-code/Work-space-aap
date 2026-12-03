@@ -4,8 +4,6 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sliders, ChevronDown, Check, Zap, Sparkles, Layers, Home, LayoutGrid } from 'lucide-react';
 import { useLogoState } from '@/lib/logo-store';
-import { reopenIntroPortal, enterMainApp } from '@/lib/intro-store';
-import { closeWorkWindow } from '@/lib/crd-work-store';
 
 const LOGO_CLEAN_TRANSPARENT = '/assets/aistudio/natee_logo_clean.png';
 
@@ -637,49 +635,6 @@ export default function NateeLogo({
                     })}
                   </div>
                 )}
-
-                {/* Integrated Portal & 3D Mochi Quick Actions (Visible on all tabs) */}
-                <div className="mt-2.5 pt-2.5 border-t border-border/60 space-y-1.5">
-                  <span className="text-[11px] font-semibold text-muted-foreground px-1 block">
-                    สลับหน้าเว็บหลัก & โหมด 3D
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      closeWorkWindow();
-                      enterMainApp();
-                    }}
-                    className="w-full flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-bold bg-primary/15 hover:bg-primary/25 text-primary border border-primary/40 transition-all cursor-pointer shadow-2xs"
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span className="truncate">CRD WEB (ศูนย์กลางระบบ)</span>
-                  </button>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        reopenIntroPortal('mochi');
-                      }}
-                      className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold bg-muted/70 hover:bg-primary/10 text-foreground hover:text-primary border border-border/80 hover:border-primary/40 transition-all cursor-pointer shadow-2xs"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span className="truncate">หน้า 3D Mochi</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        reopenIntroPortal('tilted-grid');
-                      }}
-                      className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold bg-muted/70 hover:bg-primary/10 text-foreground hover:text-primary border border-border/80 hover:border-primary/40 transition-all cursor-pointer shadow-2xs"
-                    >
-                      <Home className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span className="truncate">หน้าทางเข้า (Home)</span>
-                    </button>
-                  </div>
-                </div>
 
                 {/* Footer Notes */}
                 <div className="mt-2 pt-1.5 border-t border-border/60 text-[10px] text-muted-foreground px-1 flex justify-between items-center">

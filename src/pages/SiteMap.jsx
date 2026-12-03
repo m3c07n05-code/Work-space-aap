@@ -18,7 +18,7 @@ const buildText = () =>
     "",
     ...pages.map((p) => `- ${p.name} (${p.path}) : ${p.desc}`),
     "",
-    "ส่วนประกอบหลัก: 3D Intro Portal, แถบเมนู Single-Layer Bento + ปุ่มโหมดหลังบ้าน, Hero Carousel (WORK 1–9), แดชบอร์ดสหกรณ์, การ์ดงาน WORK 1–9, โหมดหลังบ้าน 4 หมวดหมู่ (/backend)",
+    "ส่วนประกอบหลัก: แถบนำทาง LiquidGlassNavbar, แถบสลับกระดานมือถือ FloatingBottomDock, พื้นที่ปฏิบัติการ 3 กระดาน (Front-End / Back-End / Security & Gateway)",
   ].join("\n");
 
 export default function SiteMap() {

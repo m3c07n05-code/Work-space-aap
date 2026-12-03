@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { setActiveWorkId } from '@/lib/crd-work-store';
-import { PendulumWipeHero } from '@/components/ui/pendulum-wipe-hero';
 import CrdCategoryWorkspace from '@/components/gateway/CrdCategoryWorkspace';
 import { useGatewayCategoryEvent } from '@/lib/workspace-ui-store';
-import { useBackendGatewayState } from '@/lib/user-backend-service';
 
 function parseCategory(raw) {
   if (raw === 'backend' || raw === 'security' || raw === 'frontend') {
@@ -16,7 +14,6 @@ function parseCategory(raw) {
 export default function Home() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { manifestState, config } = useBackendGatewayState();
 
   const [activeCategory, setActiveCategory] = useState(() =>
     parseCategory(searchParams.get('category'))
@@ -108,31 +105,9 @@ export default function Home() {
     }
   }, [location.state]);
 
-  const gatewayStatusLabel =
-    config?.baseUrl || config?.webhookUrl
-      ? 'CONFIGURED · CORS JSON ACK'
-      : 'LOCAL / STANDBY · FAIL-CLOSED';
-
-  const handleJumpToWorkspace = useCallback(() => {
-    const el = document.getElementById('crd-category-workspace');
-    if (!el) return;
-    const headerOffset = window.innerWidth >= 768 ? 92 : 68;
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
-    window.scrollTo({ top, behavior: 'smooth' });
-  }, []);
-
   return (
     <div className="crd-canvas-frost min-h-[100dvh] min-w-0">
-      {/* Entry Gateway: PendulumWipeHero (#141414 Ink & #ece7dd Bone + Category Switcher) */}
-      <PendulumWipeHero
-        activeCategory={activeCategory}
-        onSelectCategory={handleCategoryChange}
-        gatewayStatusLabel={gatewayStatusLabel}
-        manifestUpdatedAt={manifestState?.lastSyncedAt || null}
-        onJumpToSection={handleJumpToWorkspace}
-      />
-
-      {/* Non-Overlapping Isolated View Split (Front-End | Back-End | Security & Others) */}
+      {/* Direct 3-Board Operational Workspace (Front-End | Back-End | Security) */}
       <CrdCategoryWorkspace
         activeCategory={activeCategory}
         onSelectCategory={(nextCat) => handleCategoryChange(nextCat)}

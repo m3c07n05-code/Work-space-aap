@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ChevronLeft,
+  ChevronRight,
   FileText,
+  Info,
   Lock,
-  MailWarning,
   Printer,
   RefreshCw,
-  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -21,15 +22,62 @@ import type {
   Work4StatusResponse,
 } from '@/types';
 
+const A6_BASE_WIDTH_PX = 397; // 105mm at 96 DPI
+const A6_BASE_HEIGHT_PX = 559; // 148mm at 96 DPI
+
+type FormGroupKey = 'CLT' | 'PRM';
+type MobilePreviewTab = 'invoice' | 'a6';
+
+function isPrmCategory(cat: Work4Category): boolean {
+  return cat.form_type.includes('ใบฟ้า') || ['C07', 'C08', 'C09'].includes(cat.code);
+}
+
 export default function Work4A6PreviewPanel() {
   const [statusData, setStatusData] = useState<Work4StatusResponse>(DEFAULT_OFFLINE_MOCK_DATA);
+  const [groupFilter, setGroupFilter] = useState<FormGroupKey>('CLT');
   const [selectedCode, setSelectedCode] = useState<string>('C01');
+  const [recordIndex, setRecordIndex] = useState<number>(1);
+  const [mobileTab, setMobileTab] = useState<MobilePreviewTab>('invoice');
+  const [showMetaInfo, setShowMetaInfo] = useState(false);
+
   const [marginTopMm, setMarginTopMm] = useState<number>(6);
   const [marginLeftMm, setMarginLeftMm] = useState<number>(8);
   const [preview, setPreview] = useState<Work4PreviewResponse | null>(null);
   const [isLoadingStatus, setIsLoadingStatus] = useState(false);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
   const [ownerConfirmedManual, setOwnerConfirmedManual] = useState(false);
+
+  const a6StageRef = useRef<HTMLDivElement | null>(null);
+  const [a6Scale, setA6Scale] = useState<number>(0.72);
+
+  useEffect(() => {
+    const el = a6StageRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const availableWidth = el.clientWidth;
+      if (availableWidth > 0) {
+        const nextScale = Math.min(1, Math.max(0.45, availableWidth / A6_BASE_WIDTH_PX));
+        setA6Scale(Number(nextScale.toFixed(4)));
+      }
+    };
+
+    const rafId = requestAnimationFrame(updateScale);
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateScale);
+      observer.observe(el);
+      return () => {
+        cancelAnimationFrame(rafId);
+        observer.disconnect();
+      };
+    }
+    window.addEventListener('resize', updateScale);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', updateScale);
+    };
+  }, [mobileTab]);
+
   const [lastPrintResponse, setLastPrintResponse] = useState<{
     status: string;
     message: string;
@@ -50,10 +98,41 @@ export default function Work4A6PreviewPanel() {
     void loadStatus();
   }, []);
 
-  const selectedCategory: Work4Category =
-    statusData.categories.find((c) => c.code === selectedCode) || statusData.categories[0];
+  const filteredCategories = useMemo(() => {
+    return statusData.categories.filter((cat) =>
+      groupFilter === 'PRM' ? isPrmCategory(cat) : !isPrmCategory(cat)
+    );
+  }, [statusData.categories, groupFilter]);
 
-  const handleGeneratePreview = async (targetCode = selectedCode, top = marginTopMm, left = marginLeftMm) => {
+  const selectedCategory: Work4Category =
+    filteredCategories.find((c) => c.code === selectedCode) ||
+    filteredCategories[0] ||
+    statusData.categories[0];
+
+  const totalRecords = Math.max(1, selectedCategory.record_count || 0);
+  const safeRecordIndex = Math.min(Math.max(1, recordIndex), totalRecords);
+
+  const handleSelectGroup = (nextGroup: FormGroupKey) => {
+    setGroupFilter(nextGroup);
+    const groupItems = statusData.categories.filter((cat) =>
+      nextGroup === 'PRM' ? isPrmCategory(cat) : !isPrmCategory(cat)
+    );
+    if (groupItems.length > 0) {
+      setSelectedCode(groupItems[0].code);
+    }
+    setRecordIndex(1);
+  };
+
+  const handleSelectCategory = (code: string) => {
+    setSelectedCode(code);
+    setRecordIndex(1);
+  };
+
+  const handleGeneratePreview = async (
+    targetCode = selectedCategory.code,
+    top = marginTopMm,
+    left = marginLeftMm
+  ) => {
     setIsLoadingPreview(true);
     try {
       const res = await work4Service.getPreview({
@@ -70,13 +149,13 @@ export default function Work4A6PreviewPanel() {
   };
 
   useEffect(() => {
-    void handleGeneratePreview(selectedCode, marginTopMm, marginLeftMm);
+    void handleGeneratePreview(selectedCategory.code, marginTopMm, marginLeftMm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCode, marginTopMm, marginLeftMm]);
+  }, [selectedCategory.code, marginTopMm, marginLeftMm]);
 
   const handleManualQueuePrint = async () => {
     if (!ownerConfirmedManual) {
-      toast.error('NO_AUTO_PRINT Locked: กรุณาติ๊กยืนยันด้วยตนเองก่อนทดสอบส่งคิวพิมพ์');
+      toast.error('กรุณาติ๊ก "ตรวจแบบฟอร์มแล้ว" ก่อนส่งคิว');
       return;
     }
 
@@ -87,7 +166,7 @@ export default function Work4A6PreviewPanel() {
       confirmed_by_owner: ownerConfirmedManual,
     });
 
-    const msg = res.message || `สถานะตอบกลับ: ${res.status}`;
+    const msg = res.message || res.status;
     setLastPrintResponse({
       status: res.status,
       message: msg,
@@ -95,118 +174,221 @@ export default function Work4A6PreviewPanel() {
     });
 
     if (res.status === 'BLOCKED_CMS2_OFFLINE') {
-      toast.info(`NO_AUTO_PRINT / BLOCKED_CMS2_OFFLINE: ${msg}`);
+      toast.info(`NO_AUTO_PRINT · BLOCKED_CMS2_OFFLINE`);
     } else if (res.status === 'QUEUED') {
-      toast.success(`ส่งคิว Spooler CMS-2 (${res.job_id}) สำเร็จ`);
+      toast.success(`ส่งคิวพิมพ์ (${res.job_id.slice(0, 8)}) สำเร็จ`);
     } else {
       toast.info(msg);
     }
   };
 
+  const sampleMemberCode = String(safeRecordIndex).padStart(5, '0');
+
   return (
     <section
       id="work4-a6-preview-panel"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 space-y-6"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-4"
     >
-      <div className="bento-card p-5 sm:p-7 space-y-6 min-w-0">
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border/70">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#141414] text-[#ece7dd]">
-                <Printer className="h-3 w-3" />
-                WORK 4 · A6 (105x148mm) PREVIEW STUDIO
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                <Lock className="h-3 w-3" />
-                NO_AUTO_PRINT · PAPER = 0
-              </span>
-            </div>
-            <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
-              พรีวิวจดหมายแจ้งหนี้ &amp; ใบฟ้า EMS ขนาด A6 (work4Service)
+      <div className="bento-card rounded-2xl p-4 sm:p-6 space-y-5 min-w-0">
+        {/* Compact Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/70">
+          <div className="min-w-0 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
+              <Printer className="h-3 w-3" />
+              WORK 4 · 105×148mm
+            </span>
+            <h3 className="font-display text-base sm:text-lg font-bold text-foreground truncate">
+              ตรวจแบบฟอร์ม &amp; ซอง A6
             </h3>
-            <p className="text-xs text-muted-foreground">
-              เชื่อมตรงกับ{' '}
-              <code className="font-mono text-[11px]">src/services/work4Service.ts</code> · สถานะ:{' '}
-              <span className="font-semibold text-foreground">{statusData.mode}</span> ({statusData.printer_status.message})
-            </p>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+              <Lock className="h-3 w-3" />
+              NO_AUTO_PRINT · Paper=0
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => setShowMetaInfo((v) => !v)}
+              aria-expanded={showMetaInfo}
+              className="bento-pill-btn h-8 px-2.5 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Info className="h-3.5 w-3.5 text-indigo-500" />
+              <span>ข้อมูลระบบ</span>
+            </button>
+            <button
+              type="button"
               onClick={loadStatus}
               disabled={isLoadingStatus}
-              className="bento-pill-btn h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="bento-pill-btn h-8 px-3 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isLoadingStatus ? 'animate-spin' : ''}`} />
-              <span>รีเฟรชสถานะ CMS-2</span>
+              <span>รีเฟรช</span>
             </button>
           </div>
         </div>
 
-        {/* Main 2-column A6 layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left 7 cols: 9-category picker (C01 - C09) & Margins */}
-          <div className="lg:col-span-7 space-y-5 min-w-0">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
-                <span>เลือกหมวดหมู่จดหมาย 9 ชุด (C01 – C09)</span>
-                <span className="font-mono">{statusData.month_label}</span>
-              </div>
+        {showMetaInfo && (
+          <div className="px-3.5 py-2 rounded-xl border border-indigo-200/70 dark:border-indigo-800/50 bg-indigo-50/60 dark:bg-indigo-950/30 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground">
+            <span>
+              work4Service.ts · {statusData.mode} · {statusData.month_label}
+            </span>
+            <span>NO_AUTO_PRINT · Gmail Draft-Only</span>
+          </div>
+        )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {statusData.categories.map((cat) => {
-                  const active = cat.code === selectedCategory.code;
-                  const statusColor =
-                    cat.status === 'FOUND'
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : cat.status === 'ERROR'
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : 'text-amber-600 dark:text-amber-400';
-                  return (
-                    <button
-                      key={cat.code}
-                      type="button"
-                      onClick={() => setSelectedCode(cat.code)}
-                      className={`text-left p-3 rounded-2xl border transition-all cursor-pointer min-w-0 ${
-                        active
-                          ? 'bg-[#141414] text-[#ece7dd] border-[#141414] shadow-sm'
-                          : 'bg-card/80 text-foreground border-border hover:border-foreground/40'
+        {/* Group Filter Pills (CLT / PRM) + < 1 / N > Stepper */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-border/70">
+            <button
+              type="button"
+              data-work4-group="CLT"
+              onClick={() => handleSelectGroup('CLT')}
+              className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                groupFilter === 'CLT'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              CLT (ก.2)
+            </button>
+            <button
+              type="button"
+              data-work4-group="PRM"
+              onClick={() => handleSelectGroup('PRM')}
+              className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                groupFilter === 'PRM'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              PRM (ใบฟ้า)
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-1.5 py-1">
+              <button
+                type="button"
+                data-work4-step-prev
+                aria-label="รายการก่อนหน้า"
+                onClick={() => setRecordIndex((i) => Math.max(1, i - 1))}
+                disabled={safeRecordIndex <= 1}
+                className="w-6 h-6 rounded-full flex items-center justify-center text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <span
+                data-work4-record-counter
+                className="px-2 text-xs font-mono font-bold text-foreground tabular-nums"
+              >
+                {safeRecordIndex} / {totalRecords}
+              </span>
+              <button
+                type="button"
+                data-work4-step-next
+                aria-label="รายการถัดไป"
+                onClick={() => setRecordIndex((i) => Math.min(totalRecords, i + 1))}
+                disabled={safeRecordIndex >= totalRecords}
+                className="w-6 h-6 rounded-full flex items-center justify-center text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+              <ShieldCheck className="h-3 w-3" />
+              SAMPLE DATA
+            </span>
+          </div>
+        </div>
+
+        {/* Mobile View Switcher: [ใบแจ้งหนี้] | [ซอง A6] */}
+        <div className="md:hidden grid grid-cols-2 gap-1.5 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-border/70">
+          <button
+            type="button"
+            data-work4-mobile-tab="invoice"
+            onClick={() => setMobileTab('invoice')}
+            className={`h-8 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              mobileTab === 'invoice'
+                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                : 'text-muted-foreground'
+            }`}
+          >
+            ใบแจ้งหนี้
+          </button>
+          <button
+            type="button"
+            data-work4-mobile-tab="a6"
+            onClick={() => setMobileTab('a6')}
+            className={`h-8 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              mobileTab === 'a6'
+                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 shadow-xs'
+                : 'text-muted-foreground'
+            }`}
+          >
+            ซอง A6
+          </button>
+        </div>
+
+        {/* Desktop Side-by-Side / Mobile Single Active Tab */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          {/* Left 7 cols: ใบแจ้งหนี้ (Categories + Margins + Confirm Gate) */}
+          <div
+            className={`md:col-span-7 space-y-4 min-w-0 ${
+              mobileTab === 'invoice' ? 'block' : 'hidden md:block'
+            }`}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {filteredCategories.map((cat) => {
+                const active = cat.code === selectedCategory.code;
+                const statusColor =
+                  cat.status === 'FOUND'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : cat.status === 'ERROR'
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-amber-600 dark:text-amber-400';
+                return (
+                  <button
+                    key={cat.code}
+                    type="button"
+                    onClick={() => handleSelectCategory(cat.code)}
+                    className={`text-left p-3 rounded-2xl border transition-all cursor-pointer min-w-0 ${
+                      active
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                        : 'bg-card/85 text-foreground border-border hover:border-indigo-400/60'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono font-bold">
+                      <span>{cat.code}</span>
+                      <span className={active ? 'text-white/90' : statusColor}>
+                        {cat.status === 'FOUND' ? 'พร้อมใช้' : cat.status === 'ERROR' ? 'ล็อกอยู่' : 'ว่าง'}
+                      </span>
+                    </div>
+                    <div className="font-semibold text-xs sm:text-sm truncate mt-1">
+                      {cat.name}
+                    </div>
+                    <div
+                      className={`text-[10px] font-mono mt-1 truncate tabular-nums ${
+                        active ? 'text-white/80' : 'text-muted-foreground'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono font-bold">
-                        <span>{cat.code}</span>
-                        <span className={active ? 'text-[#ece7dd]/80' : statusColor}>
-                          {cat.status}
-                        </span>
-                      </div>
-                      <div className="font-semibold text-xs sm:text-sm truncate mt-1">
-                        {cat.name}
-                      </div>
-                      <div
-                        className={`text-[10px] font-mono mt-1 truncate ${
-                          active ? 'text-[#ece7dd]/75' : 'text-muted-foreground'
-                        }`}
-                      >
-                        {cat.rpt_prefix} · {cat.record_count} รายการ
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                      {cat.rpt_prefix} · {cat.record_count}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Millimeter Margin Sliders */}
-            <div className="p-4 rounded-2xl border border-border bg-muted/35 space-y-3">
+            <div className="p-3.5 rounded-2xl border border-border bg-muted/30 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
-                <span>ปรับระยะขอบเอกสาร A6 (มิลลิเมตร)</span>
+                <span>ระยะขอบเอกสาร (mm)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="space-y-1 text-xs">
-                  <div className="flex justify-between font-mono">
-                    <span>Margin Top</span>
+                  <div className="flex justify-between font-mono tabular-nums">
+                    <span>Top</span>
                     <span className="font-bold">{marginTopMm} mm</span>
                   </div>
                   <input
@@ -215,12 +397,12 @@ export default function Work4A6PreviewPanel() {
                     max={25}
                     value={marginTopMm}
                     onChange={(e) => setMarginTopMm(Number(e.target.value))}
-                    className="w-full accent-[#141414]"
+                    className="w-full accent-indigo-600"
                   />
                 </label>
                 <label className="space-y-1 text-xs">
-                  <div className="flex justify-between font-mono">
-                    <span>Margin Left</span>
+                  <div className="flex justify-between font-mono tabular-nums">
+                    <span>Left</span>
                     <span className="font-bold">{marginLeftMm} mm</span>
                   </div>
                   <input
@@ -229,133 +411,122 @@ export default function Work4A6PreviewPanel() {
                     max={25}
                     value={marginLeftMm}
                     onChange={(e) => setMarginLeftMm(Number(e.target.value))}
-                    className="w-full accent-[#141414]"
+                    className="w-full accent-indigo-600"
                   />
                 </label>
               </div>
             </div>
 
-            {/* Safety Print Lock & Manual Trigger */}
-            <div className="p-4 rounded-2xl border border-amber-500/35 bg-amber-500/8 space-y-3">
-              <div className="flex items-start gap-2.5 text-xs">
-                <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div className="min-w-0 space-y-1">
-                  <div className="font-bold text-foreground">
-                    คำสั่งล็อกปลอดภัย NO_AUTO_PRINT (Zero Auto Print)
-                  </div>
-                  <p className="text-muted-foreground leading-relaxed">
-                    ระบบไม่อนุญาตให้สั่งพิมพ์จริงอัตโนมัติ (ไม่เรียก <code className="font-mono">window.print()</code>)
-                    หากต้องการทดสอบส่งคิว Spooler ต้องยืนยันด้วยตนเองและ CMS-2 ต้องออนไลน์จริงเท่านั้น
-                  </p>
-                </div>
-              </div>
+            {/* Single Check & Print Trigger */}
+            <div className="p-3.5 rounded-2xl border border-border bg-card/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={ownerConfirmedManual}
+                  onChange={(e) => setOwnerConfirmedManual(e.target.checked)}
+                  className="rounded border-border accent-indigo-600"
+                />
+                <span>ตรวจแบบฟอร์มแล้ว</span>
+              </label>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={ownerConfirmedManual}
-                    onChange={(e) => setOwnerConfirmedManual(e.target.checked)}
-                    className="rounded border-border"
-                  />
-                  <span>ยืนยันการทดสอบคิวพิมพ์ด้วยตนเอง (Manual Confirm Gate)</span>
-                </label>
-
-                <button
-                  type="button"
-                  onClick={handleManualQueuePrint}
-                  className={`h-9 px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
-                    statusData.mode === 'OFFLINE_MOCK'
-                      ? 'bg-muted text-muted-foreground border border-border'
-                      : 'bg-[#141414] text-[#ece7dd] hover:opacity-90'
-                  }`}
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  <span>
-                    {statusData.mode === 'OFFLINE_MOCK'
-                      ? 'CMS-2 ออฟไลน์ (ล็อกพิมพ์จริง)'
-                      : 'ทดสอบส่งคิว Spooler'}
-                  </span>
-                </button>
-              </div>
-
-              {lastPrintResponse && (
-                <div className="text-[11px] font-mono p-2.5 rounded-xl bg-background/80 border border-border">
-                  JOB {lastPrintResponse.job_id.slice(0, 8)} · [{lastPrintResponse.status}]{' '}
-                  {lastPrintResponse.message}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={handleManualQueuePrint}
+                className={`h-9 px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
+                  statusData.mode === 'OFFLINE_MOCK'
+                    ? 'bg-muted text-muted-foreground border border-border'
+                    : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'
+                }`}
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>
+                  {statusData.mode === 'OFFLINE_MOCK' ? 'CMS-2 ออฟไลน์' : 'ส่งคิวพิมพ์'}
+                </span>
+              </button>
             </div>
+
+            {lastPrintResponse && (
+              <div className="text-[11px] font-mono p-2.5 rounded-xl bg-muted/40 border border-border tabular-nums">
+                JOB {lastPrintResponse.job_id.slice(0, 8)} · [{lastPrintResponse.status}]
+              </div>
+            )}
           </div>
 
-          {/* Right 5 cols: Simulated A6 Envelope / Sheet Card (Zero PII) */}
-          <div className="lg:col-span-5 flex flex-col items-center space-y-4 min-w-0">
-            <div className="w-full max-w-[315px] aspect-[105/148] bg-[#ece7dd] text-[#141414] border-2 border-[#141414] shadow-md relative overflow-hidden p-4 flex flex-col justify-between">
+          {/* Right 5 cols: ซอง A6 Preview (Scale-to-Fit 105×148mm) */}
+          <div
+            className={`md:col-span-5 flex-col items-center space-y-3 min-w-0 w-full ${
+              mobileTab === 'a6' ? 'flex' : 'hidden md:flex'
+            }`}
+          >
+            <div
+              ref={a6StageRef}
+              className="w-full max-w-[397px] mx-auto flex justify-center overflow-hidden min-w-0"
+            >
               <div
-                className="w-full h-full border border-dashed border-[#141414]/45 flex flex-col justify-between transition-all"
                 style={{
-                  paddingTop: `${Math.max(4, marginTopMm)}px`,
-                  paddingLeft: `${Math.max(4, marginLeftMm)}px`,
-                  paddingRight: '10px',
-                  paddingBottom: '10px',
+                  width: `${Math.round(A6_BASE_WIDTH_PX * a6Scale)}px`,
+                  height: `${Math.round(A6_BASE_HEIGHT_PX * a6Scale)}px`,
                 }}
+                className="relative overflow-hidden shrink-0"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[10px] font-mono border-b border-[#141414]/25 pb-1">
-                    <span className="font-bold">A6 PREVIEW · NO_AUTO_PRINT</span>
-                    <span>{selectedCategory.code}</span>
-                  </div>
-                  <div className="space-y-0.5">
-                    <div className="text-[10px] font-mono uppercase opacity-70">
-                      {selectedCategory.form_type}
+                <div
+                  data-a6-sheet="105x148mm"
+                  style={{
+                    width: `${A6_BASE_WIDTH_PX}px`,
+                    height: `${A6_BASE_HEIGHT_PX}px`,
+                    transform: `scale(${a6Scale})`,
+                    transformOrigin: 'top left',
+                  }}
+                  className="bg-[#f8fafc] text-slate-900 border-2 border-slate-800 shadow-[0_12px_32px_rgba(15,23,42,0.10)] relative overflow-hidden p-5 flex flex-col justify-between"
+                >
+                  <div
+                    className="w-full h-full border border-dashed border-slate-700/45 flex flex-col justify-between transition-all"
+                    style={{
+                      paddingTop: `${Math.max(4, marginTopMm)}px`,
+                      paddingLeft: `${Math.max(4, marginLeftMm)}px`,
+                      paddingRight: '10px',
+                      paddingBottom: '10px',
+                    }}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[10px] font-mono border-b border-slate-700/25 pb-1 tabular-nums">
+                        <span className="font-bold">A6 · NO_AUTO_PRINT · Paper=0</span>
+                        <span>{selectedCategory.code}</span>
+                      </div>
+                      <div className="space-y-0.5">
+                        <div className="text-[10px] font-mono uppercase opacity-70">
+                          {selectedCategory.form_type}
+                        </div>
+                        <div className="text-sm font-bold leading-tight">{selectedCategory.name}</div>
+                        <div className="text-[11px] font-mono">RPT: {selectedCategory.rpt_prefix}</div>
+                      </div>
                     </div>
-                    <div className="text-sm font-bold leading-tight">{selectedCategory.name}</div>
-                    <div className="text-[11px] font-mono">RPT: {selectedCategory.rpt_prefix}</div>
+
+                    <div className="space-y-1.5 border border-slate-700/25 p-2.5 bg-slate-900/5 text-[11px] font-mono tabular-nums">
+                      <div className="font-bold">[SAMPLE DATA]</div>
+                      <div>MEM_ID: {sampleMemberCode}</div>
+                      <div>ITEM: {safeRecordIndex} / {totalRecords}</div>
+                      <div>SHEETS: {preview?.total_pages ?? selectedCategory.pdf_pages}</div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[10px] font-mono opacity-80 border-t border-slate-700/25 pt-1.5 tabular-nums">
+                      <span>{preview?.page_size || '105x148mm'}</span>
+                      <span>
+                        {isLoadingPreview ? 'SYNC...' : `T:${marginTopMm}mm L:${marginLeftMm}mm`}
+                      </span>
+                    </div>
                   </div>
-                </div>
-
-                <div className="space-y-1.5 border border-[#141414]/25 p-2.5 bg-[#141414]/5 text-[11px] font-mono">
-                  <div className="font-bold">SYNTHETIC ZERO-PII SAMPLE</div>
-                  <div>MEMBER_ID: 00001 (5-DIGIT GUARD)</div>
-                  <div>COUNT: {selectedCategory.record_count} RECORDS</div>
-                  <div>PAGES: {preview?.total_pages ?? selectedCategory.pdf_pages} A6 SHEETS</div>
-                </div>
-
-                <div className="flex items-center justify-between text-[10px] font-mono opacity-80 border-t border-[#141414]/25 pt-1.5">
-                  <span>{preview?.page_size || 'A6 (105x148mm)'}</span>
-                  <span>
-                    {isLoadingPreview ? 'UPDATING...' : `T:${marginTopMm}mm L:${marginLeftMm}mm`}
-                  </span>
                 </div>
               </div>
             </div>
 
             {preview && (
-              <div className="w-full max-w-[315px] text-[10px] font-mono text-muted-foreground break-all bg-muted/40 border border-border rounded-xl p-2.5">
-                <FileText className="h-3 w-3 inline mr-1" />
-                {preview.pdf_blob_url}
+              <div className="w-full max-w-[397px] text-[10px] font-mono text-muted-foreground break-all bg-muted/40 border border-border rounded-xl p-2 flex items-center gap-1.5">
+                <FileText className="h-3 w-3 shrink-0" />
+                <span className="truncate">{preview.pdf_blob_url}</span>
               </div>
             )}
           </div>
-        </div>
-
-        {/* Real Messaging & Dispatch Safeguard Clarification (No SC4MSG Invention) */}
-        <div className="rounded-2xl border border-border bg-muted/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <MailWarning className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-            <div className="min-w-0 text-xs space-y-0.5">
-              <div className="font-bold text-foreground">
-                กติกา Messaging / Staging (`NO_AUTO_SEND` · Gmail Draft-Only Guard)
-              </div>
-              <p className="text-muted-foreground">
-                โค้ดเบสจริงใช้การสร้างฉบับร่าง Gmail Draft เท่านั้น (<code className="font-mono">GoogleWorkspaceHubBento</code>) และล็อก <code className="font-mono">NO_AUTO_SEND_EMAIL</code> ใน GAS Branch Portal (หมายเหตุ: โมดูลคิว SMS <code className="font-mono">SC4MSG</code> ไม่ได้อยู่ในโค้ดเบสปัจจุบัน ระบบจึงไม่สร้างปุ่มส่งข้อความปลอม)
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shrink-0 self-start sm:self-center">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            NO_AUTO_SEND VERIFIED
-          </span>
         </div>
       </div>
     </section>

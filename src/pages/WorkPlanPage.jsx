@@ -14,7 +14,6 @@ import {
   REVIEW_SIGNOFF_CHECKLIST,
   openWorkWindow
 } from '@/lib/crd-work-store';
-import WorkBlueprintSimulator from '@/components/crd/WorkBlueprintSimulator';
 
 export default function WorkPlanPage() {
   const { id } = useParams();
@@ -140,12 +139,6 @@ export default function WorkPlanPage() {
             </div>
           </div>
         </div>
-
-        {/* Interactive Function Simulator Embedded Directly on the Plan Page */}
-        <WorkBlueprintSimulator
-          workId={numericId}
-          onSwitchWork={(nextId) => navigate(`/work/${nextId}/plan`)}
-        />
 
         {/* Detailed Function-by-Function Implementation Matrix */}
         <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs">

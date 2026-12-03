@@ -468,7 +468,7 @@ export const categorizeProjectFiles = (projectFiles = []) => {
     const parts = relPath.split('/');
     let candidate = parts[parts.length - 1];
     if (parts.length > 2) {
-      // Preserve parent folder context to prevent collisions (e.g., ui/demo.tsx vs crd/index.ts)
+      // Preserve parent folder context to prevent collisions (e.g., ui/modal-shell.tsx vs crd/index.ts)
       candidate = `${parts.slice(1, -1).join('__')}__${candidate}`;
     } else if (used.has(candidate)) {
       candidate = parts.join('__');

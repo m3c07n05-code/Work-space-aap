@@ -938,13 +938,229 @@ function verifyGatewayToken_(incomingToken) {
   return String(incomingToken).trim() === String(expected).trim();
 }
 
+function verifyFailClosedToken_(incomingToken) {
+  var props = PropertiesService.getScriptProperties();
+  var expected = String(props.getProperty('CRD_GATEWAY_TOKEN') || '').trim();
+  var provided = String(incomingToken || '').trim();
+  if (!expected || expected.length < 8) {
+    throw new Error('UNAUTHORIZED_FAIL_CLOSED: CRD_GATEWAY_TOKEN ScriptProperty missing or too short.');
+  }
+  if (!provided || provided.length !== expected.length) {
+    throw new Error('UNAUTHORIZED_FAIL_CLOSED: Invalid or missing CRD_GATEWAY_TOKEN.');
+  }
+  var diff = 0;
+  for (var i = 0; i < expected.length; i++) {
+    diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
+  }
+  if (diff !== 0) {
+    throw new Error('UNAUTHORIZED_FAIL_CLOSED: Token mismatch (Fail-Closed).');
+  }
+  return true;
+}
+
+function executeWithScriptLock_(fn) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(SYNC_CONFIG.LOCK_WAIT_MS)) {
+    throw new Error('LOCK_TIMEOUT: Could not acquire ScriptLock within ' + SYNC_CONFIG.LOCK_WAIT_MS + 'ms');
+  }
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function makeAckId_() {
+  return 'ack_' + String(Utilities.getUuid() || '').replace(/-/g, '').slice(0, 16);
+}
+
+function getConfirmGateStatus_() {
+  var props = PropertiesService.getScriptProperties();
+  var raw = String(props.getProperty('CRD_OWNER_CONFIRM_GATE') || 'WAITING_OWNER_CONFIRM').trim().toUpperCase();
+  return raw === 'APPROVED' ? 'APPROVED' : 'WAITING_OWNER_CONFIRM';
+}
+
+function setConfirmGateStatus_(requestedStatus) {
+  return executeWithScriptLock_(function () {
+    var nextGate = String(requestedStatus || '').trim().toUpperCase() === 'APPROVED'
+      ? 'APPROVED'
+      : 'WAITING_OWNER_CONFIRM';
+    var props = PropertiesService.getScriptProperties();
+    props.setProperty('CRD_OWNER_CONFIRM_GATE', nextGate);
+    var ssId = props.getProperty('SYNC_SPREADSHEET_ID') || '';
+    if (ssId) {
+      try {
+        var ss = SpreadsheetApp.openById(ssId);
+        appendExecutionLog_(ss, 'WEB_APP', 'GATE_CONTROL', 200, 1, '', nextGate, 'SET_CONFIRM_GATE -> ' + nextGate);
+      } catch (e) {
+        // Non-fatal if spreadsheet logging unavailable
+      }
+    }
+    return {
+      ok: true,
+      ackId: makeAckId_(),
+      action: 'SET_CONFIRM_GATE',
+      gateStatus: nextGate,
+      serverTimeBangkok: formatBangkokNow_()
+    };
+  });
+}
+
+function ensureColumnRegistrySheet_(ss) {
+  var sheetName = 'Column_Registry_Mapping';
+  var headers = [
+    'col_key',
+    'source_sheet',
+    'raw_header',
+    'freq_rank',
+    'status',
+    'confirmed_meaning_th',
+    'dict_hint_th',
+    'updated_at_bangkok'
+  ];
+  ensureSheetHeaders_(ss, sheetName, headers, [1, 2, 3, 5]);
+  return ss.getSheetByName(sheetName);
+}
+
+function readColumnRegistry_(params) {
+  var props = PropertiesService.getScriptProperties();
+  var ss = openOrCreateSyncSpreadsheet_(props);
+  var sh = ensureColumnRegistrySheet_(ss);
+  var lastRow = sh.getLastRow();
+  var allRows = [];
+
+  if (lastRow > 1) {
+    var values = sh.getRange(2, 1, lastRow - 1, 8).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var colKey = String(values[i][0] || '').trim();
+      if (!colKey) continue;
+      var statusVal = String(values[i][4] || '').trim() === 'ยืนยันแล้ว' ? 'ยืนยันแล้ว' : 'รอระบุ';
+      allRows.push({
+        colKey: colKey,
+        sourceSheet: String(values[i][1] || ''),
+        rawHeader: String(values[i][2] || ''),
+        freqRank: Number(values[i][3] || i + 1),
+        status: statusVal,
+        confirmedMeaningTh: String(values[i][5] || ''),
+        dictHintTh: String(values[i][6] || ''),
+        updatedAt: String(values[i][7] || '') || null
+      });
+    }
+  }
+
+  var filterStatus = params && params.status ? String(params.status).trim() : '';
+  var query = params && params.q ? String(params.q).trim().toLowerCase() : '';
+  var filtered = [];
+  for (var r = 0; r < allRows.length; r++) {
+    var entry = allRows[r];
+    if (filterStatus && filterStatus !== 'ALL' && entry.status !== filterStatus) continue;
+    if (query) {
+      var haystack = (entry.colKey + ' ' + entry.rawHeader + ' ' + entry.sourceSheet + ' ' + entry.confirmedMeaningTh).toLowerCase();
+      if (haystack.indexOf(query) === -1) continue;
+    }
+    filtered.push(entry);
+  }
+
+  var offset = Math.max(0, Number(params && params.offset ? params.offset : 0) || 0);
+  var limit = Math.min(250, Math.max(1, Number(params && params.limit ? params.limit : 100) || 100));
+
+  return {
+    ok: true,
+    ackId: makeAckId_(),
+    action: 'READ_COLUMN_REGISTRY',
+    gateStatus: getConfirmGateStatus_(),
+    totalCount: filtered.length,
+    rows: filtered.slice(offset, offset + limit),
+    serverTimeBangkok: formatBangkokNow_()
+  };
+}
+
+function upsertColumnMapping_(payload) {
+  if (getConfirmGateStatus_() !== 'APPROVED') {
+    return {
+      ok: false,
+      error: 'FAIL_CLOSED_GATE: Owner Confirm Gate must be APPROVED before UPSERT_COLUMN_MAPPING.'
+    };
+  }
+  validateZeroPiiPayload_(payload);
+
+  var entries = Array.isArray(payload.entries)
+    ? payload.entries
+    : payload.entry
+      ? [payload.entry]
+      : [];
+
+  if (entries.length === 0) {
+    return { ok: false, error: 'UPSERT_COLUMN_MAPPING requires entries array.' };
+  }
+
+  return executeWithScriptLock_(function () {
+    var props = PropertiesService.getScriptProperties();
+    var ss = openOrCreateSyncSpreadsheet_(props);
+    var sh = ensureColumnRegistrySheet_(ss);
+    var nowBangkok = formatBangkokNow_();
+    var sheetRows = [];
+
+    for (var i = 0; i < entries.length; i++) {
+      var item = entries[i] || {};
+      var colKey = String(item.colKey || '').trim();
+      if (!colKey) continue;
+      var confirmedText = String(item.confirmedMeaningTh || '').trim();
+      var nextStatus = (String(item.status || '').trim() === 'ยืนยันแล้ว' && confirmedText)
+        ? 'ยืนยันแล้ว'
+        : 'รอระบุ';
+      sheetRows.push([
+        colKey,
+        String(item.sourceSheet || 'UNKNOWN'),
+        String(item.rawHeader || colKey),
+        Number(item.freqRank || 9999),
+        nextStatus,
+        confirmedText,
+        String(item.dictHintTh || ''),
+        nowBangkok
+      ]);
+    }
+
+    var updatedCount = upsertRowsByKey_(sh, 0, sheetRows, [0, 1, 2, 4]);
+    appendExecutionLog_(ss, 'WEB_APP', 'COLUMN_REGISTRY', 200, updatedCount, '', 'UPSERT_OK', 'UPSERT_COLUMN_MAPPING rows=' + updatedCount);
+
+    return {
+      ok: true,
+      ackId: makeAckId_(),
+      action: 'UPSERT_COLUMN_MAPPING',
+      gateStatus: 'APPROVED',
+      updatedCount: updatedCount,
+      serverTimeBangkok: nowBangkok
+    };
+  });
+}
+
 function doGetSync(e) {
   try {
     var params = (e && e.parameter) ? e.parameter : {};
-    if (!verifyGatewayToken_(params.token || params.gatewayToken || params.CRD_GATEWAY_TOKEN)) {
-      return jsonOut_({ ok: false, error: 'Unauthorized: Invalid or missing CRD_GATEWAY_TOKEN (Fail-Closed)' });
-    }
+    verifyFailClosedToken_(params.token || params.gatewayToken || params.CRD_GATEWAY_TOKEN);
     var action = String(params.action || 'GET_STATUS').toUpperCase();
+    if (action === 'PING') {
+      return jsonOut_({
+        ok: true,
+        ackId: makeAckId_(),
+        action: 'PING',
+        gateStatus: getConfirmGateStatus_(),
+        serverTimeBangkok: formatBangkokNow_()
+      });
+    }
+    if (action === 'GET_GATE_STATUS') {
+      return jsonOut_({
+        ok: true,
+        ackId: makeAckId_(),
+        action: 'GET_GATE_STATUS',
+        gateStatus: getConfirmGateStatus_(),
+        serverTimeBangkok: formatBangkokNow_()
+      });
+    }
+    if (action === 'READ_COLUMN_REGISTRY') {
+      return jsonOut_(readColumnRegistry_(params));
+    }
     if (action === 'GET_TRIGGERS') {
       return jsonOut_(listSyncTriggers());
     }
@@ -960,13 +1176,35 @@ function doPostSync(e) {
       return jsonOut_({ ok: false, error: 'Empty POST body' });
     }
     var payload = JSON.parse(e.postData.contents);
-    if (!verifyGatewayToken_(payload.token || payload.gatewayToken || payload.CRD_GATEWAY_TOKEN)) {
-      return jsonOut_({ ok: false, error: 'Unauthorized: Invalid or missing CRD_GATEWAY_TOKEN (Fail-Closed)' });
-    }
+    verifyFailClosedToken_(payload.token || payload.gatewayToken || payload.CRD_GATEWAY_TOKEN);
     var action = String(payload.action || '').toUpperCase();
 
     if (action === 'PING') {
-      return jsonOut_({ ok: true, action: 'PING', serverTimeBangkok: formatBangkokNow_() });
+      return jsonOut_({
+        ok: true,
+        ackId: makeAckId_(),
+        action: 'PING',
+        gateStatus: getConfirmGateStatus_(),
+        serverTimeBangkok: formatBangkokNow_()
+      });
+    }
+    if (action === 'GET_GATE_STATUS') {
+      return jsonOut_({
+        ok: true,
+        ackId: makeAckId_(),
+        action: 'GET_GATE_STATUS',
+        gateStatus: getConfirmGateStatus_(),
+        serverTimeBangkok: formatBangkokNow_()
+      });
+    }
+    if (action === 'SET_CONFIRM_GATE') {
+      return jsonOut_(setConfirmGateStatus_(payload.gateStatus));
+    }
+    if (action === 'READ_COLUMN_REGISTRY') {
+      return jsonOut_(readColumnRegistry_(payload));
+    }
+    if (action === 'UPSERT_COLUMN_MAPPING') {
+      return jsonOut_(upsertColumnMapping_(payload));
     }
     if (action === 'SYNC_NOW') {
       return jsonOut_(syncCms2OrOneDriveToDatabase({
@@ -1025,8 +1263,10 @@ function getSyncStatusSummary_() {
 
   return {
     ok: true,
+    ackId: makeAckId_(),
     spreadsheetId: ssId,
     configuredSourceType: props.getProperty('SYNC_SOURCE_TYPE') || 'AUTO',
+    gateStatus: getConfirmGateStatus_(),
     triggers: triggers.triggers,
     metadata: metadata,
     serverTimeBangkok: formatBangkokNow_()

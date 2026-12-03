@@ -277,113 +277,96 @@ export default function SmartFirstScriptFlow({ onApplyDraft }: SmartFirstScriptF
   };
 
   return (
-    <div id="smart-first-script-flow" className="bento-card p-5 sm:p-7 space-y-5 min-w-0">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/70">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#141414] text-[#ece7dd]">
-              <Sparkles className="h-3 w-3" />
-              SMART FIRST SCRIPT WORKFLOW
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-              NO HARDCODED SCRIPT LIST ON INIT
-            </span>
+    <div id="smart-first-script-flow" className="bento-card p-5 sm:p-6 space-y-4 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/60">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+            <Sparkles className="h-4 w-4" />
           </div>
-          <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
-            วิเคราะห์อินพุตก่อนสร้างหรืออัปเดตสคริปต์ (Analyze Input First)
+          <h3 className="font-display text-base sm:text-lg font-bold text-foreground truncate">
+            สร้าง/อัปเดตสคริปต์
           </h3>
-          <p className="text-xs text-muted-foreground">
-            ป้อนโจทย์ความต้องการหรือโค้ดของคุณก่อน -&gt; ตรวจสอบ Zero-PII &amp; Manifest -&gt;
-            จากนั้นเลือก &ldquo;สร้างสคริปต์ใหม่&rdquo; หรือ &ldquo;อัปเดตสคริปต์ที่มีอยู่&rdquo;
-          </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSyncManifestModules}
-          disabled={isSyncingManifest}
-          className="bento-pill-btn h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start md:self-auto"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${isSyncingManifest ? 'animate-spin' : ''}`} />
-          <span>ซิงก์ Manifest ({manifestModules.length})</span>
-        </button>
-      </div>
-
-      {/* Step 1: Blank Input Area */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label
-            htmlFor="smart-first-script-input"
-            className="text-xs font-semibold text-foreground"
-          >
-            Step 1 · อธิบายงานที่ต้องการหรือวางโค้ดเพื่อตรวจสอบก่อน
-          </label>
-          <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-muted border border-border text-[11px] font-mono">
-            <button
-              type="button"
-              onClick={() => setPreferredMode('javascript')}
-              className={`px-2.5 py-1 rounded-full cursor-pointer ${
-                preferredMode === 'javascript'
-                  ? 'bg-[#141414] text-[#ece7dd] font-bold'
-                  : 'text-muted-foreground'
-              }`}
-            >
-              JavaScript
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreferredMode('html')}
-              className={`px-2.5 py-1 rounded-full cursor-pointer ${
-                preferredMode === 'html'
-                  ? 'bg-[#141414] text-[#ece7dd] font-bold'
-                  : 'text-muted-foreground'
-              }`}
-            >
-              HTML/UI
-            </button>
-          </div>
-        </div>
-
-        <textarea
-          id="smart-first-script-input"
-          rows={4}
-          value={userInput}
-          onChange={(e) => setUserInput(e.target.value)}
-          placeholder="เช่น: สร้างฟังก์ชันตรวจรหัสสมาชิก 5 หลักใน WORK 1 พร้อมรายงานผล Zero-PII โดยไม่ Auto-Print..."
-          className="w-full rounded-2xl border border-border bg-background/90 px-4 py-3 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#141414]/35 min-w-0"
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[11px] text-muted-foreground font-mono">
-            เริ่มต้นหน้าจอว่าง (0 pre-populated presets loaded automatically)
-          </span>
+        <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-[11px] font-mono shrink-0">
           <button
             type="button"
-            onClick={handleAnalyzeInput}
-            className="h-10 px-5 rounded-full bg-[#141414] text-[#ece7dd] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer hover:opacity-90"
+            onClick={() => setPreferredMode('javascript')}
+            className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+              preferredMode === 'javascript'
+                ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
           >
-            <SearchCode className="h-4 w-4" />
-            <span>วิเคราะห์อินพุต (Analyze Input)</span>
+            JS
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreferredMode('html')}
+            className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+              preferredMode === 'html'
+                ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                : 'text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            HTML
           </button>
         </div>
       </div>
 
-      {/* Step 2: Analysis Output + Explicit Create vs Update Choice */}
+      {/* Initial Clean Surface: Input Box + Analyze Button Only */}
+      <div className="space-y-3">
+        <textarea
+          id="smart-first-script-input"
+          rows={3}
+          value={userInput}
+          onChange={(e) => setUserInput(e.target.value)}
+          placeholder="พิมพ์ความต้องการหรือวางโค้ด Zero-PII..."
+          className="w-full rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-white/85 dark:bg-slate-900/75 px-4 py-3 text-xs sm:text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/35 min-w-0"
+        />
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleAnalyzeInput}
+            data-smart-analyze-btn
+            className="bento-pill-primary h-10 px-5 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+          >
+            <SearchCode className="h-4 w-4" />
+            <span>วิเคราะห์งาน</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Revealed Only After Analysis Completes */}
       {analysis && (
-        <div className="rounded-2xl border border-border bg-muted/35 p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/60">
+        <div
+          data-smart-analysis-panel
+          className="rounded-2xl border border-border bg-muted/35 p-4 space-y-3.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border/60">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
               <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Step 2 · ผลการวิเคราะห์: {analysis.detectedScope}</span>
+              <span>{analysis.detectedScope}</span>
             </div>
-            <span className="text-[11px] font-mono text-muted-foreground">
-              Suggested ID: {analysis.suggestedComponentId} · Runtime: {analysis.suggestedMode}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                {analysis.suggestedComponentId}
+              </span>
+              <button
+                type="button"
+                onClick={handleSyncManifestModules}
+                disabled={isSyncingManifest}
+                className="bento-pill-btn h-7 px-2.5 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <RefreshCw className={`h-3 w-3 ${isSyncingManifest ? 'animate-spin' : ''}`} />
+                <span className="tabular-nums">Manifest ({manifestModules.length})</span>
+              </button>
+            </div>
           </div>
 
           {analysis.warnings.length > 0 ? (
-            <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 space-y-1 text-xs">
+            <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-2.5 space-y-1 text-xs">
               {analysis.warnings.map((w) => (
                 <div key={w} className="flex items-start gap-2 text-amber-800 dark:text-amber-300">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
@@ -392,17 +375,16 @@ export default function SmartFirstScriptFlow({ onApplyDraft }: SmartFirstScriptF
               ))}
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
               <ShieldCheck className="h-4 w-4 shrink-0" />
-              <span>ผ่านเกณฑ์ Zero-PII, NO_AUTO_PRINT, NO_AUTO_SEND และ Zero-Secret Check</span>
+              <span>Zero-PII พร้อมใช้</span>
             </div>
           )}
 
-          {/* Optional Existing Module Selector if synced manifest has modules or user pastes target */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div className="space-y-1">
               <label className="font-semibold text-muted-foreground block">
-                เป้าหมายหากเลือกอัปเดตสคริปต์เดิม (componentId)
+                โมดูลเดิม
               </label>
               {manifestModules.length > 0 ? (
                 <select
@@ -410,7 +392,7 @@ export default function SmartFirstScriptFlow({ onApplyDraft }: SmartFirstScriptF
                   onChange={(e) => setSelectedExistingId(e.target.value)}
                   className="w-full h-9 px-3 rounded-xl bg-background border border-border font-mono text-xs"
                 >
-                  <option value="">-- เลือกโมดูลจาก {MANIFEST_FILE_NAME} --</option>
+                  <option value="">-- เลือกโมดูล --</option>
                   {manifestModules.map((m) => (
                     <option key={m.componentId} value={m.componentId}>
                       {m.componentId} · {m.title}
@@ -422,7 +404,7 @@ export default function SmartFirstScriptFlow({ onApplyDraft }: SmartFirstScriptF
                   type="text"
                   value={selectedExistingId}
                   onChange={(e) => setSelectedExistingId(e.target.value)}
-                  placeholder={`ยังไม่ได้ซิงก์โมดูลเดิม (หรือกรอกรหัส เช่น ${analysis.suggestedComponentId})`}
+                  placeholder={analysis.suggestedComponentId}
                   className="w-full h-9 px-3 rounded-xl bg-background border border-border font-mono text-xs"
                 />
               )}
@@ -430,36 +412,36 @@ export default function SmartFirstScriptFlow({ onApplyDraft }: SmartFirstScriptF
 
             <div className="space-y-1">
               <label className="font-semibold text-muted-foreground block">
-                โค้ดเดิมเพิ่มเติม (กรณีอัปเดตแบบ Offline ไม่เชื่อม Manifest)
+                แพตช์โค้ดเพิ่มเติม
               </label>
               <input
                 type="text"
                 value={manualUpdateCode}
                 onChange={(e) => setManualUpdateCode(e.target.value)}
-                placeholder="วางเฉพาะบรรทัดหรือฟังก์ชันเดิม (ถ้ามี)"
+                placeholder="เฉพาะส่วนแก้ไข (ถ้ามี)"
                 className="w-full h-9 px-3 rounded-xl bg-background border border-border font-mono text-xs"
               />
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
             <button
               type="button"
               onClick={() => handleDispatchChoice('create')}
-              className="flex-1 h-10 px-4 rounded-xl bg-[#141414] text-[#ece7dd] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:opacity-90"
+              className="bento-pill-primary flex-1 h-10 px-4 text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <FilePlus2 className="h-4 w-4" />
-              <span>สร้างสคริปต์ใหม่ (Create New Script)</span>
+              <span>สร้างใหม่</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
 
             <button
               type="button"
               onClick={() => handleDispatchChoice('update')}
-              className="flex-1 h-10 px-4 rounded-xl border border-border bg-card text-foreground text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-muted/60"
+              className="bento-pill-btn flex-1 h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Edit3 className="h-4 w-4" />
-              <span>อัปเดตสคริปต์ที่มีอยู่ (Update Existing Script)</span>
+              <span>อัปเดตต่อเติม</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>

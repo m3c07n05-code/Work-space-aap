@@ -273,27 +273,22 @@ export const GasCodeSection: React.FC<GasCodeSectionProps> = ({ onOpenGasModal }
   };
 
   return (
-    <section className="bento-card p-6 sm:p-7 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold font-display text-foreground flex items-center gap-2.5">
-            <Code2 className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-            <span>โค้ดหลังบ้าน Google Apps Script (Code.gs Viewer)</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            นำโค้ดนี้ไปวางใน Google Apps Script ของคุณเพื่อรองรับการรับคำสั่ง, ตรวจ CRD_GATEWAY_TOKEN แบบ Fail-Closed และบันทึกลง Google Drive อัตโนมัติ
-          </p>
+    <section className="space-y-4 min-w-0 overflow-hidden pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3 min-w-0">
+        <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground min-w-0">
+          <FolderGit2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+          <span className="truncate">AI_Project_Workspace / {`00_Project_Manifest.json`}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {onOpenGasModal && (
             <button
               type="button"
               onClick={onOpenGasModal}
-              className="bento-pill-btn h-10 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+              className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>เปิดในหน้าต่าง Modal</span>
+              <span>เปิดหน้าต่าง</span>
             </button>
           )}
           <LiquidButton
@@ -304,29 +299,16 @@ export const GasCodeSection: React.FC<GasCodeSectionProps> = ({ onOpenGasModal }
             className="text-xs font-bold cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'คัดลอกโค้ดเรียบร้อย!' : 'คัดลอก Code.gs (1-Click)'}</span>
+            <span>{copied ? 'คัดลอกแล้ว' : 'คัดลอกโค้ด'}</span>
           </LiquidButton>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-        <div className="p-4 rounded-2xl bg-muted/45 border border-border flex items-center gap-2.5 text-foreground">
-          <FolderGit2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-          <span>
-            โฟลเดอร์ Drive ปลายทาง: <code className="font-mono text-indigo-600 dark:text-indigo-400 font-bold">AI_Project_Workspace</code>
-          </span>
-        </div>
-        <div className="p-4 rounded-2xl bg-muted/45 border border-border flex items-center gap-2.5 text-foreground">
-          <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>
-            ไฟล์ Manifest: <code className="font-mono text-indigo-600 dark:text-indigo-400 font-bold">00_Project_Manifest.json</code>
-          </span>
-        </div>
+      <div className="w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-slate-800">
+        <pre className="w-full max-w-full p-4 bg-slate-950 text-xs font-mono text-slate-100 overflow-x-auto max-h-[380px] leading-relaxed">
+          {GAS_BACKEND_CODE}
+        </pre>
       </div>
-
-      <pre className="p-5 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-100 overflow-x-auto max-h-[420px] leading-relaxed">
-        {GAS_BACKEND_CODE}
-      </pre>
     </section>
   );
 };

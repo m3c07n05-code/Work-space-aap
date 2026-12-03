@@ -974,10 +974,10 @@ export const INCONSISTENCY_REGISTER = [
 ];
 
 export const REVIEW_SIGNOFF_CHECKLIST = [
-  { id: 1, item: "รักษาโครงสร้างและดีไซน์หน้าเว็บเดิมไว้ครบถ้วน 100% โดยไม่ลบคอมโพเนนต์เดิม", status: "PASS", evidence: "HeroCarousel, Navbar, GlassFolder, WorkProcessSection, WorkWindowModal อยู่ครบ" },
+  { id: 1, item: "รักษาโครงสร้างและดีไซน์หน้าเว็บเดิมไว้ครบถ้วน 100% โดยไม่ลบคอมโพเนนต์เดิม", status: "PASS", evidence: "LiquidGlassNavbar, FloatingBottomDock, GlassFolder, WorkProcessSection, WorkWindowModal, CrdCategoryWorkspace อยู่ครบ" },
   { id: 2, item: "แยกแยะเลขสมาชิก (Member ID) และเลขสัญญา (Contract ID) ออกจากกันอย่างชัดเจน", status: "PASS", evidence: "Synthetic Member Registry แยก memberId และ contracts[] รายสัญญา" },
   { id: 3, item: "ห้ามนำยอดหนี้ต่างสัญญามาบวกรวมกันโดยเด็ดขาด", status: "PASS", evidence: "WORK 1 / 2 / 3 / 9 แสดงยอดแยกตามเลขสัญญาทุกตาราง" },
-  { id: 4, item: "WORK 1 แยกตารางที่ 1 (พม. ล้วน) และตารางที่ 2 (พม. + สัญญาอื่น) พร้อมคำนวณจำนวนก่อน/หลังลบแถว", status: "PASS", evidence: "WorkBlueprintSimulator โหมด WORK 1 แยก 2 ตารางและแสดงตัวนับ Before/After" },
+  { id: 4, item: "WORK 1 แยกตารางที่ 1 (พม. ล้วน) และตารางที่ 2 (พม. + สัญญาอื่น) พร้อมคำนวณจำนวนก่อน/หลังลบแถว", status: "PASS", evidence: "WORK 1 แยก 2 ตาราง (พม. ล้วน vs พม. + สัญญาอื่น) พร้อมตัวนับ Before/After" },
   { id: 5, item: "WORK 1 แสดงตัวอย่างรายงานครบ 13 คอลัมน์ และส่งต่อรายชื่อไป WORK 2 โดยคงกฎ 'มีมติพ้น ≠ พ้นจริง'", status: "PASS", evidence: "ตาราง Preview 13 คอลัมน์ และปุ่มส่งต่อ WORK 2 พร้อมป้ายกำกับชัดเจน" },
   { id: 6, item: "WORK 2 รับคิวจาก WORK 1 โดยไม่เปลี่ยนเป็นพ้นจริงอัตโนมัติ และตรวจสถานะผิดนัดจากแหล่ง Late แยกสัญญา", status: "PASS", evidence: "WORK 2 Queue + ปุ่มยืนยันพ้นจริงโดยผู้ปฏิบัติงาน + ตาราง Late รายสัญญา" },
   { id: 7, item: "WORK 3 เปิดเคสตาม สมาชิก+สัญญา บันทึกการติดต่อ คำมั่นว่าจะจ่าย (ไม่ใช่ชำระจริง) และ Timeline แยกสัญญา", status: "PASS", evidence: "WORK 3 Contract Picker + Promise-to-Pay + Reconciliation + Timeline" },
