@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-05T04:40:00+07:00",
+  "policy": {
+    "zero_pii": true,
+    "zero_secrets": true,
+    "write_gate_locked_paths": [
+      "OneDrive\\CRD PROJECT\\2026",
+      "S:\\2026",
+      "OneDrive\\CRD PROJECT\\#05_แม่แบบและแผนงาน_Project work1-9",
+      "OneDrive\\CRD PROJECT\\00_MASTER_SOURCE_งานผู้จัดการ_รอตรวจสอบ",
+      "D:\\COOP\\VIEWREPORT"
+    ],
+    "canonical_review_hub": "OneDrive\\CRD PROJECT\\#00_ศูนย์รวมงานพร้อมตรวจ_ก่อนเข้า2026",
+    "synthetic_data_only_for_dev_tests": true,
+    "data_grain_rule": "Separate Mem_ID (5-digit member level) from NewLoanID (contract level); never double-count member-level penalty across contracts.",
+    "status_honesty_levels": [
+      "Documented",
+      "Prepared",
+      "Test Pass",
+      "Live Verified",
+      "Owner Accepted"
+    ],
+    "branch_intake_reconciliation": "Reconcile by Message ID + SHA-256 attachment hash; never trust Gmail labels alone.",
+    "work4_single_target_rule": "Use locked scripts in ??????????????? only; never create duplicate runners or switch to DEV copies."
+  },
+  "blocks": [
+    {
+      "id": "COORD_CENTER",
+      "name": "ศปง. (ดึงเมล 10 สาขา)",
+      "status": "LOCKED",
+      "progress": 100,
+      "runner": "SCRIPTS\\COORDINATION_CENTER\\run_coord_autopull_silent.pyw",
+      "schedule": "CRD_Coord_AutoPull_Monthly_5_7 (Day 5 & 7 at 09:00)",
+      "output_hub": "#ศูนย์ประสานงาน\\<YYYY-MM>\\<01-07>\\<Branch>"
+    },
+    {
+      "id": "WORK_1",
+      "name": "WORK 1 (รายงานพ้นสมาชิกภาพ 4 ชีต)",
+      "status": "LOCKED",
+      "progress": 100,
+      "runner": "SCRIPTS\\WORK1\\build_work1_unified_workbook.py",
+      "source_readonly": "#05 + FTCPrg_TK_01_U20250206 (3).xlsm",
+      "output_hub": "#00_ศูนย์รวมงานพร้อมตรวจ_ก่อนเข้า2026\\01_งานพ้นสมาชิกภาพ_และ_ดึงเมลสาขา\\WORK1_DRAFT"
+    },
+    {
+      "id": "WORK_4",
+      "name": "WORK 4 (พิมพ์ใบฟ้า EMS A6 + ใบนำส่ง A4)",
+      "status": "LOCKED",
+      "progress": 100,
+      "runner": "ระบบพิมพ์จดหมาย\\EMS_MANUAL_PRINT.ps1",
+      "config": "ระบบพิมพ์จดหมาย\\ems_a6_config.json",
+      "source_readonly": "D:\\COOP\\VIEWREPORT\\หนังสือบอกกล่าวการชำระหนี้_CLT",
+      "output_hub": "WORK_4_OUTPUT"
+    },
+    {
+      "id": "WORK_6",
+      "name": "WORK 6 (OCR เช็คลิสต์เอกสารผ่อนผัน 21 ช่อง)",
+      "status": "LOCKED",
+      "progress": 100,
+      "runner": "WORK_6_CHECKLIST\\build_locked_work6.py",
+      "spec": "WORK_6_CHECKLIST\\WORK6_LOCKED_STANDARD_SPEC.md",
+      "output_hub": "#00_ศูนย์รวมงานพร้อมตรวจ_ก่อนเข้า2026\\06_งานผ่อนผัน_เช็คลิสต์และปรับค่างวด"
+    },
+    {
+      "id": "SYNC_2026",
+      "name": "ซิงก์โฟลเดอร์ 2026 (One-Way Sync)",
+      "status": "LOCKED",
+      "progress": 100,
+      "runner": "2026_UPDATE_SYSTEM\\crd_updater.py",
+      "launcher": "อัปเดตข้อมูล 2026.cmd",
+      "source_readonly": "\\\\FTC-FS01\\PublicData\\@ฝ่ายสมาชิกสัมพันธ์\\2026"
+    },
+    {
+      "id": "WORK_9",
+      "name": "WORK 9 (จดหมายเฉพาะราย แจ้งชำระหนี้/ลาออก)",
+      "status": "IN_PROGRESS",
+      "progress": 80,
+      "runner": "SCRIPTS\\WORK9\\build_work9_letter_draft.py",
+      "source_readonly": "#05\\เพิ่มเติม\\จดหมายเฉพาะราย\\เงินเหลือเยอะให้มาลาออกเอง.docx",
+      "output_hub": "#00_ศูนย์รวมงานพร้อมตรวจ_ก่อนเข้า2026\\04_งานพิมพ์จดหมาย\\WORK9_จดหมายเฉพาะราย_ธค2569",
+      "next_step": "เติมยอดดอกเบี้ยค้างจริงและรันครบชุด ธ.ค. 69 เพื่อล็อก 100%"
+    },
+    {
+      "id": "WORK_2_3_7_8",
+      "name": "WORK 2 / 3 / 7 / 8 (สั่งงานนธี / ติดตามหนี้ / SMS / หักบัญชี)",
+      "status": "REGISTERED",
+      "progress": 40,
+      "sources": [
+        "#ส่งงานที่ต้องทำออกให้นธี 2569.xlsx",
+        "พ.ย. 69.xlsb",
+        "WORK_7_LOCAL_STAGING"
+      ],
+      "next_step": "ไล่ปิดและล็อกทีละบล็อกหลังจบ WORK 9"
+    },
+    {
+      "id": "CRD_WEB",
+      "name": "ศูนย์ควบคุมเว็บ (crd.nateework.cloud)",
+      "status": "INTEGRATION",
+      "progress": 60,
+      "repo": "m3c07n05-code/Work-space-aap",
+      "next_step": "แสดง workLockManifest.json บนหน้าเว็บ + แก้ปุ่มบันทึก Token และปุ่มสั่งงานแล้ว push ขึ้น main"
+    }
+  ],
+  "deprecated_do_not_reuse": [
+    "WORK9_STANDALONE",
+    "ระบบกรอกแบบคำขอพักชำระหนี้",
+    "Zip",
+    "_ARCHIVE_DUPLICATES",
+    "GitLab-Copies"
+  ],
+  "pre_lock_automated_gates": [
+    "ZERO_TOUCH_SOURCE_GATE (size & mtime unchanged on protected sources)",
+    "ZERO_PII_AND_SECRETS_GATE (no member PII, baht amounts, or tokens in logs/JSON)",
+    "OUTPUT_INTEGRITY_GATE (non-empty valid output, zero legacy template remnants)",
+    "WORK9_SPECIFIC_GATE (0 appendix tables, signature preserved, typo-free, no silent 0.00 interest)"
+  ],
+  "roadmap": [
+    {
+      "phase": 1,
+      "scope": "Embed workLockManifest + fix Token & action buttons on crd.nateework.cloud",
+      "owner": "Owner + AI",
+      "timeline": "2026-12-05 to 2026-12-07"
+    },
+    {
+      "phase": 2,
+      "scope": "Complete Dec 2026 WORK 9 batch + pass 4 gates -> LOCKED 100%",
+      "owner": "Owner + AI",
+      "timeline": "2026-12-08 to 2026-12-12"
+    },
+    {
+      "phase": 3,
+      "scope": "Lock WORK 2 -> WORK 3 -> WORK 7 -> WORK 8 block-by-block",
+      "owner": "Owner + AI",
+      "timeline": "2026-12-13 to 2026-12-30"
+    }
+  ],
+  "disaster_recovery": {
+    "onedrive_sync_error": "NEVER use full OneDrive Restore. Use per-file Version History or S:\\@??????????????????\\2026 / #05 readonly templates.",
+    "web_portal_down": "1-click Rollback in Vercel (m3c07n05-code/Work-space-aap); run local CMS-2 SCRIPTS directly as fallback.",
+    "cms2_offline": "Reconnect via Chrome Remote Desktop / AnyDesk and restart Desktop Commander or crd_worker.py."
+  }
+}
