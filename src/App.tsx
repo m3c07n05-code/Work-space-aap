@@ -23,6 +23,7 @@ import WorkWindowModal from '@/components/crd/WorkWindowModal';
 import GoogleDriveExportModal from '@/components/drive/GoogleDriveExportModal';
 import UserBackendConfigModal from '@/components/crd/UserBackendConfigModal';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
+import MobileWorkHubPage from '@/pages/MobileWorkHubPage';
 import About from '@/pages/About';
 import SiteMap from '@/pages/SiteMap';
 import WorkPlanPage from '@/pages/WorkPlanPage';
@@ -214,6 +215,7 @@ function WorkspaceShell() {
         <Routes>
           {/* Direct 3-Board Workspace Entry */}
           <Route path="/" element={workspaceElement} />
+          <Route path="/hub" element={<MobileWorkHubPage />} />
 
           {/* Direct Back-End / Security Board Aliases */}
           <Route path="/backend" element={workspaceElement} />
