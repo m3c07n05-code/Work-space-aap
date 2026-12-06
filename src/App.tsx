@@ -25,6 +25,7 @@ import UserBackendConfigModal from '@/components/crd/UserBackendConfigModal';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
 import MobileWorkHubPage from '@/pages/MobileWorkHubPage';
 import CorbelDemoPage from '@/pages/CorbelDemoPage';
+import HoviraDemoPage from '@/pages/HoviraDemoPage';
 import About from '@/pages/About';
 import SiteMap from '@/pages/SiteMap';
 import WorkPlanPage from '@/pages/WorkPlanPage';
@@ -218,6 +219,7 @@ function WorkspaceShell() {
           <Route path="/" element={workspaceElement} />
           <Route path="/hub" element={<MobileWorkHubPage />} />
           <Route path="/corbel" element={<CorbelDemoPage />} />
+          <Route path="/hovira" element={<HoviraDemoPage />} />
 
           {/* Direct Back-End / Security Board Aliases */}
           <Route path="/backend" element={workspaceElement} />
