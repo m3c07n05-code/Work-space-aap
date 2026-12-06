@@ -1,6 +1,6 @@
 {
   "run_id": "RUN-W1-202612-01",
-  "run_time": "2026-12-06 16:10:49",
+  "run_time": "2026-12-06 18:19:01",
   "work_block": "WORK 1",
   "report_month": "2026-12",
   "rebuild_status": "SKIP (Verify Mode)",
@@ -14,7 +14,7 @@
   ],
   "status_level": "Prepared",
   "output_file_local": "WORK1_DRAFT\\รายงานพ้นสมาชิกภาพ_ธค2569_ร่าง.xlsx",
-  "owner_note": "อัปเดตล่าสุด 2026-12-06 16:10:49 (4.4.1=13, 4.4.2=6; ขาด: นครศรีธรรมราช)",
+  "owner_note": "อัปเดตล่าสุด 2026-12-06 18:19:01 (4.4.1=13, 4.4.2=6; ขาด: นครศรีธรรมราช)",
   "branches": [
     {
       "row_id": "202612-B01",
