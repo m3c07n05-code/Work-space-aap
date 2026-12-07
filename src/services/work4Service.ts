@@ -166,19 +166,11 @@ class Work4Service {
             ? 'CMS2_LIVE'
             : this.currentMode;
 
-      if (effectiveMode === 'OFFLINE_MOCK') {
-        return {
-          job_id: req.job_id,
-          status: 'BLOCKED_CMS2_OFFLINE',
-          message: 'เครื่อง CMS-2 ออฟไลน์ ไม่สามารถส่งคิวพิมพ์จริงได้',
-        };
-      }
-
+      // Safety Honesty: Public web portal has no direct printer spooler endpoint; never fake QUEUED/SUBMITTED.
       return {
         job_id: req.job_id,
-        status: 'QUEUED',
-        spooler_state: 'SUBMITTED',
-        message: 'ส่งงานพิมพ์เข้า Spooler บนเครื่อง CMS-2 สำเร็จ',
+        status: 'BLOCKED_CMS2_OFFLINE',
+        message: 'เว็บสาธารณะเป็นโหมดดูสถานะเท่านั้น — กรุณาสั่งพิมพ์จริงจากเครื่อง CMS-2 (ระบบพิมพ์จดหมาย) หรือเว็บส่วนตัว :2223 ผ่าน Tailscale',
       };
     } finally {
       setTimeout(() => {

@@ -3,7 +3,7 @@
   "run_time": "2026-12-06 18:19:01",
   "work_block": "WORK 1",
   "report_month": "2026-12",
-  "rebuild_status": "SKIP (Verify Mode)",
+  "rebuild_status": "LIVE_VERIFIED (work1_engine.py)",
   "agenda_441": 13,
   "agenda_442": 6,
   "total_cases": 19,
