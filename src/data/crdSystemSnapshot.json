@@ -1,0 +1,212 @@
+{
+  "updated_at": "2026-12-07 07:20:22",
+  "zero_pii": true,
+  "stations": [
+    {
+      "id": "S1",
+      "label": "ต้นทางสด",
+      "folder": "00_MASTER_SOURCE",
+      "mode": "Read-Only",
+      "files": 46,
+      "latest": "2026-11-22"
+    },
+    {
+      "id": "S2",
+      "label": "คลังแม่แบบ",
+      "folder": "#05 แม่แบบ WORK 1–9",
+      "mode": "Read-Only",
+      "files": 78,
+      "latest": "2026-12-03"
+    },
+    {
+      "id": "S3",
+      "label": "จุดพักตรวจ",
+      "folder": "#00 ศูนย์รวมงานพร้อมตรวจ",
+      "mode": "Script Output",
+      "files": 59,
+      "latest": "2026-12-07"
+    },
+    {
+      "id": "S4",
+      "label": "จุดจบงานจริง",
+      "folder": "2026 (Write-Gate)",
+      "mode": "Owner Only",
+      "files": 1038,
+      "latest": "2026-12-03"
+    }
+  ],
+  "finish_groups": [
+    {
+      "id": "G2_LETTERS",
+      "pipeline": "p2",
+      "title": "จดหมายตามหนี้ & EMS",
+      "works": "WORK 4 & 9",
+      "files": 22,
+      "staging_files": 0,
+      "latest": "-",
+      "target_2026": "2026 จดหมายตามหนี้ + พิมพ์จดหมาย"
+    },
+    {
+      "id": "G1_DEBT",
+      "pipeline": "p1",
+      "title": "งานตามหนี้ ศปง.+สนง.ใหญ่",
+      "works": "WORK 3 (7 หมวด)",
+      "files": 0,
+      "staging_files": 0,
+      "latest": "-",
+      "target_2026": "2026 งานตามหนี้ ศปง.+สนง.ใหญ่"
+    },
+    {
+      "id": "G3_DEFER",
+      "pipeline": "p3",
+      "title": "งานผ่อนผันทั้งหมด",
+      "works": "WORK 6–7 (9 หมวด)",
+      "files": 0,
+      "staging_files": 0,
+      "latest": "-",
+      "target_2026": "2026 งานผ่อนผันทั้งหมด"
+    },
+    {
+      "id": "G1_TERM",
+      "pipeline": "p1",
+      "title": "พ้นสมาชิกภาพ & วาระ คณง.",
+      "works": "WORK 1–2",
+      "files": 0,
+      "staging_files": 0,
+      "latest": "-",
+      "target_2026": "2026 พ้นสมาชิกภาพ + ขอวาระ คณง."
+    }
+  ],
+  "works": [
+    {
+      "id": "COORD",
+      "pipeline": "p1",
+      "name": "ศปง. (ดึงเมล 10 สาขา)",
+      "status": "LOCKED",
+      "progress": 100,
+      "script": "COORDINATION_CENTER\\run_coord_autopull_silent.pyw",
+      "staging": "01_...\\COORD_SUMMARY",
+      "staging_files": 0,
+      "target_2026": "2026 งานตามหนี้ + พ้นฯ",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_1",
+      "pipeline": "p1",
+      "name": "WORK 1 รายงานมติพ้นสมาชิกภาพ (4 ชีต)",
+      "status": "LOCKED",
+      "progress": 100,
+      "script": "WORK1\\build_work1_unified_workbook.py",
+      "staging": "01_...\\WORK1_DRAFT",
+      "staging_files": 0,
+      "target_2026": "2026 พ้นสมาชิกภาพ + ขอวาระ คณง.",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_2",
+      "pipeline": "p1",
+      "name": "WORK 2 สรุปพ้นจริงหลังมีมติ",
+      "status": "MANUAL",
+      "progress": 40,
+      "script": "ทำมือจากร่าง W1 + ฐาน Late",
+      "staging": "02_สรุปรายงานพ้น_หลังมีมติ",
+      "staging_files": 0,
+      "target_2026": "2026 พ้นสมาชิกภาพ",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_3",
+      "pipeline": "p1",
+      "name": "WORK 3 ติดตามหนี้ 077 (7 หมวด)",
+      "status": "AUTO_SYNC",
+      "progress": 75,
+      "script": "AutoSync_Tamnee.ps1 + coord_03",
+      "staging": "03_งานติดตามหนี้",
+      "staging_files": 0,
+      "target_2026": "2026 งานตามหนี้ ศปง.+สนง.ใหญ่",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_4",
+      "pipeline": "p2",
+      "name": "WORK 4 พิมพ์จดหมาย .RPT / ใบฟ้า A6 / EMS",
+      "status": "LOCKED",
+      "progress": 100,
+      "script": "ระบบพิมพ์จดหมาย\\EMS_MANUAL_PRINT.ps1",
+      "staging": "04_งานพิมพ์จดหมาย",
+      "staging_files": 0,
+      "target_2026": "2026 จดหมายตามหนี้",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_9",
+      "pipeline": "p2",
+      "name": "WORK 9 จดหมายเฉพาะราย (1 สัญญา/ฉบับ)",
+      "status": "IN_PROGRESS",
+      "progress": 80,
+      "script": "WORK9\\build_work9_letter_draft.py",
+      "staging": "04_...\\WORK9_จดหมายเฉพาะราย",
+      "staging_files": 0,
+      "target_2026": "พิมพ์จดหมาย",
+      "target_files": 22,
+      "latest": "2026-08-21"
+    },
+    {
+      "id": "WORK_6",
+      "pipeline": "p3",
+      "name": "WORK 6 OCR เช็คลิสต์ผ่อนผัน 21 ช่อง",
+      "status": "LOCKED",
+      "progress": 100,
+      "script": "WORK_6_CHECKLIST\\build_locked_work6.py",
+      "staging": "06_งานผ่อนผัน_เช็คลิสต์ฯ",
+      "staging_files": 0,
+      "target_2026": "2026 งานผ่อนผันทั้งหมด",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_7",
+      "pipeline": "p3",
+      "name": "WORK 7 ส่งปรับค่างวดหลังอนุมัติ",
+      "status": "MANUAL",
+      "progress": 45,
+      "script": "ทำมือจากชีต DATA อนุมัติผ่อนผัน",
+      "staging": "06_งานผ่อนผัน_เช็คลิสต์ฯ",
+      "staging_files": 0,
+      "target_2026": "2026 งานผ่อนผันทั้งหมด",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_8",
+      "pipeline": "p3",
+      "name": "WORK 8 ส่งหักนอกระบบ & มาตรการพิเศษ",
+      "status": "MANUAL",
+      "progress": 30,
+      "script": "ทำมือเฉพาะรอบ",
+      "staging": "—",
+      "staging_files": 0,
+      "target_2026": "2026 ส่งหักนอกระบบ + มาตรการ",
+      "target_files": 0,
+      "latest": "-"
+    },
+    {
+      "id": "WORK_5",
+      "pipeline": "p3",
+      "name": "WORK 5 ทะเบียนส่งงานออก (พักไว้)",
+      "status": "ON_HOLD",
+      "progress": 15,
+      "script": "พักการพัฒนาตามนโยบาย",
+      "staging": "05_งานส่งออก_สั่งงานนธี",
+      "staging_files": 0,
+      "target_2026": "2026 ส่งงานฝ่าย + #ส่งงานฯ",
+      "target_files": 0,
+      "latest": "-"
+    }
+  ]
+}
