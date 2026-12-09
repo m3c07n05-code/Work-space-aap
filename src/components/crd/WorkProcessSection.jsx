@@ -552,7 +552,7 @@ export default function WorkProcessSection() {
                 className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="h-3.5 w-3.5 text-muted-foreground" />
-                <span>พิมพ์</span>
+                <span>พิมพ์สรุปหน้าเว็บ</span>
               </button>
               <button
                 type="button"

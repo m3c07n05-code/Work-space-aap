@@ -18,17 +18,60 @@ import {
   Code2,
   Lock,
   Download,
+  ArrowRight,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toaster';
 import { LiquidCard, CardContent } from '@/components/ui/liquid-glass-card';
 import { backendGateway } from '@/lib/backend-gateway';
 import { dispatchCrdJob } from '@/lib/crd-job-dispatcher';
 import { resolveGateLockAction, useCrdGateSync } from '@/lib/workspace-ui-store';
+import work1LiveStatusRaw from '@/data/work1LiveStatus.json';
+import crdSystemSnapshotRaw from '@/data/crdSystemSnapshot.json';
 
 export const CRD_APPSHEET_SHORTCUT_URL =
   'https://www.appsheet.com/newshortcut/545c8e25-4d3b-44e4-8267-cf06caca4f15';
 
 export const LIVE_RUNNER_URL = 'http://100.124.240.34:2223/';
+
+/* Latest status snapshots (counts only — Zero-PII) */
+interface Work1LiveStatusLite {
+  report_month: string;
+  agenda_441: number;
+  agenda_442: number;
+  total_cases: number;
+  branches_with_w1: number;
+  missing_branches: string[];
+}
+
+interface SnapshotWorkLite {
+  id: string;
+  status: string;
+  progress: number;
+}
+
+const W1_LIVE = work1LiveStatusRaw as Work1LiveStatusLite;
+const SNAPSHOT_WORKS = (crdSystemSnapshotRaw as { works: SnapshotWorkLite[] }).works;
+
+const STATUS_LABEL_TH: Record<string, string> = {
+  LOCKED: 'ล็อกสคริปต์',
+  MANUAL: 'ทำมือ',
+  AUTO_SYNC: 'ซิงก์อัตโนมัติ',
+  IN_PROGRESS: 'กำลังพัฒนา',
+  ON_HOLD: 'พักไว้',
+};
+
+const snapshotBadge = (workKey: string, fallback: string): string => {
+  const w = SNAPSHOT_WORKS.find((item) => item.id === workKey);
+  if (!w) return fallback;
+  return `${STATUS_LABEL_TH[w.status] ?? w.status} · ${w.progress}%`;
+};
+
+const formatReportMonth = (ym: string): string => {
+  const [y, m] = ym.split('-');
+  return y && m ? `${m}/${y}` : ym;
+};
+
+export const WORK1_LIVE_BADGE = `${formatReportMonth(W1_LIVE.report_month)} · ${W1_LIVE.total_cases} ราย (${W1_LIVE.agenda_441}/${W1_LIVE.agenda_442})`;
 
 export interface LiveOpItem {
   id: 'work1' | 'work2' | 'work4' | 'work6';
@@ -38,9 +81,11 @@ export interface LiveOpItem {
   accentClass: string;
   iconBgClass: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** `href` = external (new tab), `to` = internal react-router route */
   directLink?: {
     label: string;
-    href: string;
+    href?: string;
+    to?: string;
   };
   payload: Record<string, unknown>;
 }
@@ -50,7 +95,7 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     id: 'work1',
     workId: 1,
     title: 'WORK 1 · ดึงเมลสาขา',
-    badge: 'รอบ 21–5',
+    badge: WORK1_LIVE_BADGE,
     accentClass: 'border-blue-500/25 hover:border-blue-500/60',
     iconBgClass: 'bg-blue-500/12 text-blue-600 dark:text-blue-400 border-blue-500/25',
     icon: Mail,
@@ -61,7 +106,7 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     payload: {
       action: 'WORK1_GMAIL_PULL',
       workstream: 'WORK1',
-      month: '2026-11',
+      month: W1_LIVE.report_month,
       window: '21-5',
       zeroPii: true,
     },
@@ -70,7 +115,7 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     id: 'work2',
     workId: 2,
     title: 'WORK 2 · ส่งพ้นค้าง',
-    badge: '15 ราย',
+    badge: snapshotBadge('WORK_2', '15 ราย'),
     accentClass: 'border-emerald-500/25 hover:border-emerald-500/60',
     iconBgClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
     icon: UserCheck,
@@ -89,12 +134,12 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     id: 'work4',
     workId: 4,
     title: 'WORK 4 · ออก PDF',
-    badge: '9 หมวด',
+    badge: snapshotBadge('WORK_4', '9 หมวด'),
     accentClass: 'border-sky-500/25 hover:border-sky-500/60',
     iconBgClass: 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25',
     icon: Printer,
     directLink: {
-      label: 'พรีวิว PDF',
+      label: 'พรีวิว PDF (:2223)',
       href: LIVE_RUNNER_URL,
     },
     payload: {
@@ -108,10 +153,14 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     id: 'work6',
     workId: 6,
     title: 'WORK 6 · ผ่อนผัน 39',
-    badge: 'Checklist',
+    badge: snapshotBadge('WORK_6', 'Checklist'),
     accentClass: 'border-indigo-500/25 hover:border-indigo-500/60',
     iconBgClass: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 border-indigo-500/25',
     icon: CheckSquare,
+    directLink: {
+      label: 'เปิดแผน WORK 6',
+      to: '/work/6/plan',
+    },
     payload: {
       action: 'WORK6_CHECKLIST_VERIFY',
       workstream: 'WORK6',
@@ -234,15 +283,17 @@ export default function CrdLiveOperationsPanel({
             <button
               type="button"
               data-gate-lock-badge
+              title={gateSync.lockBadgeText}
               onClick={() => resolveGateLockAction(gateSync.lockReason)}
-              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer shrink-0 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer shrink-0 transition-colors"
             >
-              {gateSync.lockBadgeText}
+              <Lock className="h-3 w-3 shrink-0" />
+              <span>ล็อกอยู่</span>
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {!compact && (
             <button
               type="button"
@@ -372,28 +423,31 @@ export default function CrdLiveOperationsPanel({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {item.directLink && (
+                  {item.directLink?.to && (
+                    <Link
+                      to={item.directLink.to}
+                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-3 text-xs font-semibold !border-indigo-500/40 !bg-indigo-500/12 !text-indigo-700 dark:!text-indigo-300 hover:!bg-indigo-500/20"
+                    >
+                      <span>{item.directLink.label}</span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                    </Link>
+                  )}
+                  {item.directLink?.href && (
                     <a
                       href={item.directLink.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-2.5 text-xs !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
+                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-3 text-xs font-semibold !border-emerald-500/40 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300 hover:!bg-emerald-500/20"
                     >
-                      <ExternalLink className="h-3 w-3 shrink-0" />
+                      {item.id === 'work2' ? (
+                        <Download className="h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      )}
                       <span>{item.directLink.label}</span>
                     </a>
                   )}
-                  {!gateSync.isUnlocked ? (
-                    <button
-                      type="button"
-                      disabled
-                      data-live-dispatch-locked
-                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-3 text-xs opacity-60 cursor-not-allowed"
-                    >
-                      <Lock className="h-3 w-3 shrink-0" />
-                      <span>ล็อกอยู่</span>
-                    </button>
-                  ) : (
+                  {gateSync.isUnlocked && (
                     <button
                       type="button"
                       disabled={isLoading}

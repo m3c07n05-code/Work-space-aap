@@ -3,6 +3,34 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-10 01:22:31 Asia/Bangkok] — Live 4-Card Direct Action Buttons Preview (`feat/live-buttons-preview`, Isolated from `main`)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-LIVE-BUTTONS-PREVIEW-BRANCH-20261210`
+- สร้างตัวทดลองชุดปุ่มใช้งานจริง 100% บน branch แยก `feat/live-buttons-preview` จาก `main` (`fffb174`) โดยห้ามแก้ไขหรือ merge/push เข้า `main` เด็ดขาด
+- Category: Front-End (`CrdLiveOperationsPanel.tsx` 4-Card Live Direct Buttons + Header Lock Pill + JSON Snapshot Badges, `WorkProcessSection.jsx` Web Summary Print Button Label)
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/components/crd/CrdLiveOperationsPanel.tsx`:
+  - **ป้ายสถานะล็อกส่วนหัว (Header Lock Pill)**: เมื่อ Gateway ยังไม่ปลดล็อก ย่อป้ายเหลือ `"🔒 ล็อกอยู่"` กะทัดรัดที่หัวกล่องด้านบนจุดเดียว (คลิกเพื่อตั้งค่า/ปลดล็อก Gateway พร้อม `title` แสดงเหตุผลเต็ม) และถอดปุ่มเทา `"ล็อกอยู่"` ออกจากท้ายการ์ดทั้ง 4 ใบเพื่อไม่ให้บังปุ่มใช้งานจริง (เมื่อปลดล็อก Gateway แล้ว ปุ่ม `รัน WORK X` จะปรากฏคู่กับปุ่มลัดทันที)
+  - **ผูกปุ่มตรงครบทั้ง 4 การ์ด**:
+    - `WORK 1 · ดึงเมลสาขา` → ปุ่ม `"เปิด :2223"` (`http://100.124.240.34:2223/`)
+    - `WORK 2 · ส่งพ้นค้าง` → ปุ่ม `"โหลด Drive S"` (`http://100.124.240.34:2223/download/kng_master.xlsx`)
+    - `WORK 4 · ออก PDF` → ปุ่ม `"พรีวิว PDF (:2223)"` (`http://100.124.240.34:2223/`)
+    - `WORK 6 · ผ่อนผัน 39` → ปุ่ม `"เปิดแผน WORK 6"` (Internal React Router `<Link to="/work/6/plan">`)
+  - **อัปเดตป้ายตัวเลข/สถานะจากข้อมูลจริงแบบ Zero-PII**: ดึงยอดล่าสุดจาก `src/data/work1LiveStatus.json` (`12/2026 · 19 ราย (13/6)` และ `payload.month = "2026-12"`) และ `src/data/crdSystemSnapshot.json` (`WORK 2`: `ทำมือ · 40%`, `WORK 4`: `ล็อกสคริปต์ · 100%`, `WORK 6`: `ล็อกสคริปต์ · 100%`) พร้อมแก้ `min-w-0 max-w-full` แถวปุ่มหัวกล่องไม่ให้ตัดขอบขวาบนจอมือถือ `390px`
+- `src/components/crd/WorkProcessSection.jsx`: เปลี่ยนป้ายปุ่ม `"พิมพ์"` ในแผงควบคุมตารางล่างเป็น `"พิมพ์สรุปหน้าเว็บ"` เพื่อไม่ให้สับสนกับคิวพิมพ์จริงบนเครื่อง `CMS-2`
+- ยืนยันไม่แก้ไข `src/pages/MobileWorkHubPage.tsx`, `Code.gs`, `src/services/backendGateway.ts` (`src/lib/backend-gateway.ts`), และ `src/services/work4Service.ts`
+
+### การตรวจสอบ (Verification Results — 2026-12-10 01:22:31 Asia/Bangkok)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npm run build` (`vite build`): PASS (`3.03s`, 0 errors)
+- Unit / Contract Tests (`npx tsx --test tests/*.test.ts`): PASS 4/4 suites (`backend_gateway_robustness` 10/10, `phase1_lean_guards` 4/4, `work1_cloudflare_prep` 4/4, `work4_contract` 5/5)
+- Headless Chrome Preview & Route Verification:
+  - Desktop `1920×1080`: `headerLock = "ล็อกอยู่"`, `cardLockBtns = 0`, ครบ 4 ปุ่มตรงตาม URL/Route, ป้าย `"พิมพ์สรุปหน้าเว็บ"` แสดงชัดเจน, `overflowX = false`, ทดสอบคลิก `"เปิดแผน WORK 6"` นำทางไป `/work/6/plan` สำเร็จ
+  - Mobile `390×844`: `overflowX = false` (`scrollWidth = 390`), ปุ่มหัวกล่องตัดบรรทัดสะอาดไม่ล้นขอบ
+- Branch Isolation: Commit & Push เฉพาะ `origin/feat/live-buttons-preview` (`main` ไม่ถูกแก้ไขและไม่ถูก merge)
+
 ## [2026-12-09 20:59:22 Asia/Bangkok] — Wide Desktop Layout (`max-w-[1680px]`) & Multi-Column `xl`/`2xl` Grid Expansion
 
 ### ข้อกำหนดที่เกี่ยวข้อง
