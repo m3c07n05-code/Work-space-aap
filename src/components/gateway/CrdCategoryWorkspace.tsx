@@ -156,7 +156,7 @@ export default function CrdCategoryWorkspace({
           label: 'WORK 1–9',
           icon: NimbusIcons.work,
           fx: 'pop',
-          onClick: () => scrollSmoothToId('work-isolated-panel'),
+          onClick: () => scrollSmoothToId('crd-live-operations-panel'),
         },
         {
           label: 'WORK 4 (A6)',
@@ -248,11 +248,15 @@ export default function CrdCategoryWorkspace({
             )}
           </span>
 
-          <div className="max-w-full overflow-x-auto scrollbar-hide">
+          <div
+            className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1 -mx-1 px-1"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
             <LiquidNavbar
               items={viewSubNavItems}
               active={subNavIndex}
               tone={tone}
+              compact={false}
               onChange={(idx) => setSubNavIndex(idx)}
             />
           </div>

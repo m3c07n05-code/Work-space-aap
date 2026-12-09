@@ -3,6 +3,37 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-10 02:27:41 Asia/Bangkok] — Unified WORK 1–9 Hub, Nimbus Waterline Full Labels, WORK 2 2-Lock Master Table & `/corbel` Preview (`feat/live-buttons-preview`)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement IDs**:
+  - `REQ-UNIFY-WORK1-9-AND-WATERLINE-LABELS-20261210`
+  - `REQ-WORK2-2LOCK-MASTER-TABLE-SAMPLE-20261210`
+  - `REQ-CORBEL-EXECUTIVE-PREVIEW-ROUTE-20261210`
+- พัฒนาต่อยอดบน branch แยก `feat/live-buttons-preview` เท่านั้น (ห้ามแก้ไข ไม่ merge และไม่ push เข้า `main`)
+- Category: Front-End (Nimbus Waterline Sub-Nav, Unified WORK 1–9 Operations Hub, `Work2MasterRegistryTable` `@tanstack/react-table` v8, Standalone `/corbel` Executive Preview)
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/components/gateway/CrdCategoryWorkspace.tsx`: ใส่ `compact={false}` ให้ `<LiquidNavbar />` ภายใน `max-w-full overflow-x-auto` (ซ่อนแถบ scrollbar แนวนอน) เพื่อคงเอฟเฟกต์หยดน้ำ Nimbus UI Waterline และแสดงป้ายข้อความ (`WORK 1–9`, `WORK 4 (A6)`, `10 สาขา`, `Workspace`) ครบทั้งบน Desktop และ Mobile โดยไม่แก้ไข `src/components/ui/liquid-glass-navbar.tsx`
+- `src/components/crd/CrdLiveOperationsPanel.tsx` & `src/components/crd/WorkProcessSection.jsx`:
+  - ยุบรวม `"สั่งงานด่วน 4 สายงาน"` กับการ์ด `"WORK 1, 2, 4, 6"` ใน `"ขั้นตอนงาน WORK 1–9"` และถอดชั้นซ้ำออก เหลือการ์ดชุดเดียว (`primaryGridsCount = 1`) ที่แสดงทั้งคำอธิบายย่อย ป้ายสถานะสด ปุ่มใช้งานจริงครบทั้ง 4 การ์ด (`เปิด :2223` / `โหลด Drive S` / `พรีวิว PDF (:2223)` / `เปิดแผน WORK 6`) และคลิกการ์ดเพื่อสลับดูตาราง Active WORK ด้านล่างได้ในจุดเดียว
+  - จัด `WORK 3, 5, 7, 8, 9` เป็นแถบชิปสายงานรองต่อท้ายในกล่องเดียวกัน (`secondaryRowsCount = 1`) เลือกสลับดูตาราง Active WORK ด้านล่างได้ทั้งบน Desktop และ Mobile
+- `package.json`, `package-lock.json` & `src/components/crd/Work2MasterRegistryTable.tsx`:
+  - ติดตั้ง `@tanstack/react-table` (`^8.21.3`) และสร้างตาราง **WORK 2 · ทะเบียนคลุมส่งพ้นทั้งหมด (2-Lock Preview)** ดีไซน์การ์ด `p-table-4` ร่วมกับ `shadcn/ui` (`Badge`, `Button`, `Input`, `Select`, `Tabs`)
+  - ข้อมูลจำลอง Zero-PII 100% ติดป้ายชัดเจน `"SAMPLE DATA · ข้อมูลจำลองรอเชื่อม :2223"`, แยก 2 แท็บ (`พ้น พม.` 15 แถว และ `พ้น พม+สัญญาอื่น` 15 แถวพร้อม `NewLoanID` จำลอง `SIM-LN69-0101..0115` และเคส `รอมติ` ท้ายตาราง), ครบคอลัมน์ Lock 1 + Lock 2 (จุดสีสถานะ `รอมติ` [amber], `มีมติพ้น` [blue], `พ้นจริง` [emerald], `ชำระปิดจบ` [slate]), Checkbox เลือกแถว, Sort หัวคอลัมน์, ค้นหา + กรองสถานะ, ปุ่ม `โหลด Drive S (.xlsx)`, และ Footer `"1-10 of 15 results"` + `Previous`/`Next`
+- `src/components/ui/corbel-sales-dashboard.tsx`, `src/pages/CorbelPreviewPage.tsx`, `src/App.tsx`:
+  - เพิ่ม `CorbelDashboard` ฉบับเต็ม 100% (ครบทุกปุ่ม กราฟ Sales gauge, Monthly bars lens, Visits heatmap, Donut, Orders queue + Fulfilment sheet, Settings 5 หมวด)
+  - สร้าง `CorbelPreviewPage.tsx` (`storeName="CRD Executive"`, `ownerName="Natee"`, `palette="ocean"`, `theme="light"`) พร้อมปุ่มลอยกะทัดรัด `← หน้าหลัก` (`Link to="/"`) ที่ไม่ทับ Floating Dock ทั้งบน Desktop (มุมล่างซ้าย) และ Mobile (มุมบนขวาข้าง Avatar) และลงทะเบียน `<Route path="/corbel" element={<CorbelPreviewPage />} />` ใน `<Routes>` ชั้นนอกระดับเดียวกับ `/hub`
+- ยืนยันไม่แก้ไข `src/pages/MobileWorkHubPage.tsx`, `Code.gs`, `src/services/backendGateway.ts`, `src/services/work4Service.ts`, และ `src/components/ui/liquid-glass-navbar.tsx`
+
+### การตรวจสอบ (Verification Results — 2026-12-10 02:27:41 Asia/Bangkok)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npm run build` (`vite build`): PASS (`3.55s`, 0 errors)
+- Unit / Contract Tests (`npx tsx --test tests/*.test.ts`): PASS 4/4 suites (`backend_gateway_robustness` 10/10, `phase1_lean_guards` 4/4, `work1_cloudflare_prep` 4/4, `work4_contract` 5/5)
+- Headless Chrome Verification (`1920×1080` Desktop & `390×844` Mobile):
+  - Front Office: `nimbusCompactAttr = "false"` แสดงป้ายข้อความครบ 4 ปุ่มทั้งคอม/มือถือ, `primaryGridsCount = 1`, `Work2MasterRegistryTable` แบ่งหน้า `1-10` → `11-15 of 15 results` + สลับแท็บ `NewLoanID` สำเร็จ, `overflowX = false`
+  - `/corbel`: `palette = "ocean"`, `theme = "light"`, `noWorkspaceShell = true`, `dockOverlap = false`, Orders & Settings (`Natee`) ทำงานครบ, คลิก `← หน้าหลัก` กลับ `/` สำเร็จ, `overflowX = false`
+
 ## [2026-12-10 01:22:31 Asia/Bangkok] — Live 4-Card Direct Action Buttons Preview (`feat/live-buttons-preview`, Isolated from `main`)
 
 ### ข้อกำหนดที่เกี่ยวข้อง

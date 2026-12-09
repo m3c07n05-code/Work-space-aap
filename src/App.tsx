@@ -24,6 +24,7 @@ import GoogleDriveExportModal from '@/components/drive/GoogleDriveExportModal';
 import UserBackendConfigModal from '@/components/crd/UserBackendConfigModal';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
 import MobileWorkHubPage from '@/pages/MobileWorkHubPage';
+import CorbelPreviewPage from '@/pages/CorbelPreviewPage';
 import About from '@/pages/About';
 import SiteMap from '@/pages/SiteMap';
 import WorkPlanPage from '@/pages/WorkPlanPage';
@@ -268,6 +269,7 @@ export function App(): React.ReactElement {
       <Router>
         <Routes>
           <Route path="/hub" element={<MobileWorkHubPage />} />
+          <Route path="/corbel" element={<CorbelPreviewPage />} />
           <Route path="/*" element={<WorkspaceShell />} />
         </Routes>
       </Router>

@@ -19,6 +19,8 @@ import {
   Lock,
   Download,
   ArrowRight,
+  Eye,
+  Layers,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toaster';
 import { LiquidCard, CardContent } from '@/components/ui/liquid-glass-card';
@@ -77,6 +79,7 @@ export interface LiveOpItem {
   id: 'work1' | 'work2' | 'work4' | 'work6';
   workId: number;
   title: string;
+  subtitle: string;
   badge: string;
   accentClass: string;
   iconBgClass: string;
@@ -90,11 +93,27 @@ export interface LiveOpItem {
   payload: Record<string, unknown>;
 }
 
+export interface SecondaryWorkChip {
+  id: number;
+  label: string;
+  count: string;
+  isOnHold?: boolean;
+}
+
+export const DEFAULT_SECONDARY_WORKS: SecondaryWorkChip[] = [
+  { id: 3, label: 'WORK 3 ติดตามหนี้ระยะยาว', count: '5 รายการ' },
+  { id: 5, label: 'WORK 5 พักไว้ (ON HOLD)', count: 'พักไว้', isOnHold: true },
+  { id: 7, label: 'WORK 7 อนุมัติผ่อนผัน Excel', count: '4 รายการ' },
+  { id: 8, label: 'WORK 8 ส่งหักนอกระบบ', count: '9 รายการ' },
+  { id: 9, label: 'WORK 9 จดหมายเฉพาะราย', count: '22 ฉบับ' },
+];
+
 export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
   {
     id: 'work1',
     workId: 1,
     title: 'WORK 1 · ดึงเมลสาขา',
+    subtitle: 'รับเรื่อง / มติพ้นสมาชิกภาพ',
     badge: WORK1_LIVE_BADGE,
     accentClass: 'border-blue-500/25 hover:border-blue-500/60',
     iconBgClass: 'bg-blue-500/12 text-blue-600 dark:text-blue-400 border-blue-500/25',
@@ -115,6 +134,7 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     id: 'work2',
     workId: 2,
     title: 'WORK 2 · ส่งพ้นค้าง',
+    subtitle: 'ติดตามพ้นจริง / ทะเบียน 2-Lock',
     badge: snapshotBadge('WORK_2', '15 ราย'),
     accentClass: 'border-emerald-500/25 hover:border-emerald-500/60',
     iconBgClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
@@ -134,6 +154,7 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     id: 'work4',
     workId: 4,
     title: 'WORK 4 · ออก PDF',
+    subtitle: 'ระบบจดหมาย / ซองใบฟ้า A6',
     badge: snapshotBadge('WORK_4', '9 หมวด'),
     accentClass: 'border-sky-500/25 hover:border-sky-500/60',
     iconBgClass: 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25',
@@ -153,6 +174,7 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     id: 'work6',
     workId: 6,
     title: 'WORK 6 · ผ่อนผัน 39',
+    subtitle: 'AI ตรวจ PDF Checklist 21 ช่อง',
     badge: snapshotBadge('WORK_6', 'Checklist'),
     accentClass: 'border-indigo-500/25 hover:border-indigo-500/60',
     iconBgClass: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 border-indigo-500/25',
@@ -180,9 +202,17 @@ interface OpExecutionResult {
 export default function CrdLiveOperationsPanel({
   compact = false,
   useLiquidCards = false,
+  selectedWorkId,
+  onSelectWorkId,
+  onOpenWorkWindow,
+  secondaryWorks = DEFAULT_SECONDARY_WORKS,
 }: {
   compact?: boolean;
   useLiquidCards?: boolean;
+  selectedWorkId?: number;
+  onSelectWorkId?: (workId: number) => void;
+  onOpenWorkWindow?: (workId: number) => void;
+  secondaryWorks?: SecondaryWorkChip[];
 }) {
   const gateSync = useCrdGateSync();
   const [results, setResults] = useState<Record<string, OpExecutionResult>>({});
@@ -269,15 +299,16 @@ export default function CrdLiveOperationsPanel({
   return (
     <div
       id="crd-live-operations-panel"
-      className="crd-glass-card rounded-2xl p-5 sm:p-6 space-y-4"
+      className="scroll-mt-24 crd-glass-card rounded-2xl p-5 sm:p-6 space-y-4 min-w-0"
     >
+      {/* Unified Header: ขั้นตอนงาน WORK 1–9 + Header-Only Lock Pill + Quick Links */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-slate-700/70">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
             <ShieldCheck className="h-4 w-4" />
           </div>
           <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
-            สั่งงานด่วน 4 สายงาน
+            ขั้นตอนงาน WORK 1–9 · สั่งงานด่วน
           </h2>
           {!gateSync.isUnlocked && (
             <button
@@ -341,8 +372,11 @@ export default function CrdLiveOperationsPanel({
         </div>
       </div>
 
-      {/* 4 Crisp Independent Trigger Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      {/* Single Set of 4 Primary Cards: WORK 1, 2, 4, 6 (Click card to inspect Active WORK below + Direct Live Buttons) */}
+      <div
+        data-work-primary-grid
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5"
+      >
         {CRD_LIVE_OPERATIONS.map((item) => {
           const Icon = item.icon;
           const opState = results[item.id] || { status: 'idle' };
@@ -350,14 +384,23 @@ export default function CrdLiveOperationsPanel({
           const isSuccess = opState.status === 'success';
           const isError = opState.status === 'error';
           const isPayloadVisible = Boolean(expandedPayloads[item.id]);
+          const isSelected = selectedWorkId === item.workId;
+
+          const selectThisWork = () => {
+            onSelectWorkId?.(item.workId);
+          };
 
           const cardInner = (
             <>
               <div className="space-y-2.5">
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center ${item.iconBgClass}`}
+                      className={`w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center mt-0.5 ${
+                        isSelected
+                          ? 'bg-indigo-600 text-white border-indigo-500 shadow-2xs'
+                          : item.iconBgClass
+                      }`}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
@@ -365,7 +408,10 @@ export default function CrdLiveOperationsPanel({
                       <h3 className="font-display font-bold text-sm text-slate-900 dark:text-white truncate">
                         {item.title}
                       </h3>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-mono tabular-nums text-muted-foreground">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {item.subtitle}
+                      </p>
+                      <div className="flex items-center gap-1.5 mt-1 text-[11px] font-mono tabular-nums text-muted-foreground">
                         <span>{item.badge}</span>
                         {opState.latencyMs != null && (
                           <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -375,24 +421,67 @@ export default function CrdLiveOperationsPanel({
                       </div>
                     </div>
                   </div>
+
+                  {onOpenWorkWindow && (
+                    <button
+                      type="button"
+                      title={`เปิดหน้าต่างรายละเอียด WORK ${item.workId}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectWorkId?.(item.workId);
+                        onOpenWorkWindow(item.workId);
+                      }}
+                      className="h-7 w-7 rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-white/75 dark:bg-slate-800/70 text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-300 inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
 
                 {isPayloadVisible && (
-                  <pre className="rounded-xl bg-slate-950 text-sky-200 border border-slate-800 px-3 py-2 font-mono text-[10px] overflow-x-auto leading-relaxed">
+                  <pre
+                    onClick={(e) => e.stopPropagation()}
+                    className="rounded-xl bg-slate-950 text-sky-200 border border-slate-800 px-3 py-2 font-mono text-[10px] overflow-x-auto leading-relaxed"
+                  >
                     {JSON.stringify(item.payload, null, 2)}
                   </pre>
                 )}
               </div>
 
               <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0 text-[11px]">
+                <div className="flex items-center gap-2 min-w-0 text-[11px]">
+                  {onSelectWorkId && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        selectThisWork();
+                      }}
+                      className={`inline-flex items-center gap-1 font-semibold cursor-pointer truncate transition-colors ${
+                        isSelected
+                          ? 'text-indigo-600 dark:text-indigo-400'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-indigo-600'
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                          isSelected ? 'bg-indigo-600' : 'bg-slate-400'
+                        }`}
+                      />
+                      <span>{isSelected ? 'กำลังดูตาราง' : 'ดูตาราง ↓'}</span>
+                    </button>
+                  )}
+
                   {isLoading && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600 shrink-0" />
                   )}
                   {isSuccess && (
                     <button
                       type="button"
-                      onClick={() => setActiveLogId(item.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveLogId(item.id);
+                      }}
                       className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer truncate tabular-nums"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -402,7 +491,10 @@ export default function CrdLiveOperationsPanel({
                   {isError && (
                     <button
                       type="button"
-                      onClick={() => setActiveLogId(item.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveLogId(item.id);
+                      }}
                       className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer truncate"
                     >
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
@@ -412,9 +504,12 @@ export default function CrdLiveOperationsPanel({
                   {!isLoading && !isSuccess && !isError && (
                     <button
                       type="button"
-                      onClick={() => togglePayloadView(item.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        togglePayloadView(item.id);
+                      }}
                       aria-expanded={isPayloadVisible}
-                      className="inline-flex items-center gap-1 text-slate-500 hover:text-foreground font-mono cursor-pointer"
+                      className="inline-flex items-center gap-1 text-slate-400 hover:text-foreground font-mono cursor-pointer shrink-0"
                     >
                       <Code2 className="h-3 w-3" />
                       <span>{isPayloadVisible ? 'ซ่อน' : 'Payload'}</span>
@@ -426,6 +521,7 @@ export default function CrdLiveOperationsPanel({
                   {item.directLink?.to && (
                     <Link
                       to={item.directLink.to}
+                      onClick={(e) => e.stopPropagation()}
                       className="crd-btn-secondary !h-8 !min-h-[32px] !px-3 text-xs font-semibold !border-indigo-500/40 !bg-indigo-500/12 !text-indigo-700 dark:!text-indigo-300 hover:!bg-indigo-500/20"
                     >
                       <span>{item.directLink.label}</span>
@@ -437,6 +533,7 @@ export default function CrdLiveOperationsPanel({
                       href={item.directLink.href}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                       className="crd-btn-secondary !h-8 !min-h-[32px] !px-3 text-xs font-semibold !border-emerald-500/40 !bg-emerald-500/12 !text-emerald-700 dark:!text-emerald-300 hover:!bg-emerald-500/20"
                     >
                       {item.id === 'work2' ? (
@@ -451,7 +548,10 @@ export default function CrdLiveOperationsPanel({
                     <button
                       type="button"
                       disabled={isLoading}
-                      onClick={() => handleRunOperation(item)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRunOperation(item);
+                      }}
                       className="crd-btn-primary !h-8 !min-h-[32px] !px-3 text-xs"
                     >
                       {isLoading ? (
@@ -467,11 +567,19 @@ export default function CrdLiveOperationsPanel({
             </>
           );
 
+          const activeCardClasses = isSelected
+            ? 'border-indigo-500 ring-2 ring-indigo-500/25 bg-white dark:bg-slate-900'
+            : `bg-white/85 dark:bg-slate-900/65 ${item.accentClass}`;
+
           if (useLiquidCards) {
             return (
               <LiquidCard
                 key={item.id}
-                className={`rounded-2xl h-full py-4 border-white/85 dark:border-slate-700/70 bg-white/75 dark:bg-slate-900/65 ${item.accentClass}`}
+                data-work-card={item.workId}
+                onClick={onSelectWorkId ? selectThisWork : undefined}
+                className={`rounded-2xl h-full py-4 ${activeCardClasses} ${
+                  onSelectWorkId ? 'cursor-pointer' : ''
+                }`}
               >
                 <CardContent className="px-4 flex flex-col justify-between gap-3 h-full">
                   {cardInner}
@@ -483,13 +591,65 @@ export default function CrdLiveOperationsPanel({
           return (
             <div
               key={item.id}
-              className={`rounded-2xl bg-white/85 dark:bg-slate-900/65 border p-4 flex flex-col justify-between gap-3 transition-all ${item.accentClass}`}
+              data-work-card={item.workId}
+              onClick={onSelectWorkId ? selectThisWork : undefined}
+              className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all ${activeCardClasses} ${
+                onSelectWorkId ? 'cursor-pointer' : ''
+              }`}
             >
               {cardInner}
             </div>
           );
         })}
       </div>
+
+      {/* Clean Trailing Secondary Chips Strip: WORK 3, 5, 7, 8, 9 */}
+      {secondaryWorks.length > 0 && (
+        <div
+          data-work-secondary-row
+          className="pt-2.5 border-t border-slate-200/75 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center gap-2 min-w-0"
+        >
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+            <Layers className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+            <span>สายงานรอง (WORK 3, 5, 7, 8, 9):</span>
+          </span>
+
+          <div
+            className="flex items-center gap-2 max-w-full overflow-x-auto sm:flex-wrap scrollbar-hide py-0.5"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
+            {secondaryWorks.map((chip) => {
+              const isChipSelected = selectedWorkId === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  data-work-card={chip.id}
+                  onClick={() => onSelectWorkId?.(chip.id)}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    isChipSelected
+                      ? 'border-indigo-500 bg-indigo-600 text-white font-semibold shadow-2xs'
+                      : 'border-slate-200/90 dark:border-slate-700/80 bg-white/80 dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 hover:border-indigo-400/60 hover:bg-white dark:hover:bg-slate-900'
+                  }`}
+                >
+                  <span className="font-medium">{chip.label}</span>
+                  <span
+                    className={`font-mono text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
+                      isChipSelected
+                        ? 'bg-white/20 text-white'
+                        : chip.isOnHold
+                        ? 'bg-slate-500/12 text-slate-500 dark:text-slate-400'
+                        : 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                    }`}
+                  >
+                    {chip.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Live Response Inspector */}
       {selectedItem && selectedResult && selectedResult.status !== 'idle' && (

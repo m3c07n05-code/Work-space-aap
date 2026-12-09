@@ -29,7 +29,7 @@ import CrdLiveOperationsPanel from '@/components/crd/CrdLiveOperationsPanel';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
 import GoogleWorkspaceHubBento from '@/components/crd/GoogleWorkspaceHubBento';
 import BranchAndOneDriveHub from '@/components/crd/BranchAndOneDriveHub';
-import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
+import Work2MasterRegistryTable from '@/components/crd/Work2MasterRegistryTable';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
 
@@ -304,198 +304,35 @@ export default function WorkProcessSection() {
           </div>
         </div>
 
-        {/* 2. Fast Live Triggers & Active Stage Selector */}
-        <CrdLiveOperationsPanel compact />
-
-        <WorkIsolatedPanel
+        {/* 2. Unified WORK 1–9 Live Operations & Stage Selector (Single Set of Primary Cards + Trailing Secondary Chips) */}
+        <CrdLiveOperationsPanel
+          compact
           selectedWorkId={selectedWorkId}
-          onSelectWorkId={handleDockJump}
+          onSelectWorkId={(nextWorkId) => {
+            const targetWork = workConfigs.find((w) => w.id === nextWorkId);
+            dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
+              workId: nextWorkId,
+              workName: targetWork?.name || `WORK ${nextWorkId}`,
+              source: 'unified-work-operations-hub',
+              scrollTarget: false,
+              onSelectWorkStage: (resolvedId) => {
+                setSelectedWorkId(resolvedId);
+                if (setActiveWorkId) setActiveWorkId(resolvedId);
+              },
+            });
+          }}
+          onOpenWorkWindow={openWorkWindow}
+          secondaryWorks={workConfigs
+            .filter((w) => [3, 5, 7, 8, 9].includes(w.id))
+            .map((w) => ({
+              id: w.id,
+              label: w.shortTitle || w.name,
+              count: w.id === 5 ? 'พักไว้' : w.count,
+              isOnHold: w.id === 5,
+            }))}
         />
 
-        {/* 3. WORK 1 – 9 Clean Hierarchy */}
-        <div className="space-y-4 pt-1">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
-              ขั้นตอนงาน WORK 1–9
-            </h2>
-            <span className="text-xs font-mono text-muted-foreground tabular-nums">
-              {workConfigs.length} ขั้นตอน
-            </span>
-          </div>
-
-          {/* Mobile Compact 3x3 Icon-First Tile Grid (<640px) */}
-          <div
-            data-work-mobile-grid
-            className="grid grid-cols-3 gap-2 sm:hidden"
-          >
-            {workConfigs.map((w) => {
-              const Icon = w.icon;
-              const isSelected = selectedWorkId === w.id;
-              const isSecondary = [3, 5, 7, 8, 9].includes(w.id);
-              return (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedWorkId(w.id);
-                    if (setActiveWorkId) setActiveWorkId(w.id);
-                    openWorkWindow(w.id);
-                  }}
-                  className={`rounded-2xl p-2.5 border text-left flex flex-col items-start justify-between gap-1.5 min-w-0 transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
-                      : isSecondary
-                      ? 'bg-white/65 dark:bg-slate-900/50 border-slate-200/75 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-                      : 'bg-white/90 dark:bg-slate-900/80 border-white dark:border-slate-700/80 text-foreground shadow-2xs'
-                  }`}
-                >
-                  <div className="flex items-center justify-between w-full gap-1">
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="font-mono text-[10px] font-bold tabular-nums opacity-85">
-                      W{w.id}
-                    </span>
-                  </div>
-                  <div className="w-full min-w-0">
-                    <div className="text-[11px] font-bold leading-tight truncate">
-                      {w.shortTitle || `WORK ${w.id}`}
-                    </div>
-                    <div className="text-[10px] font-mono tabular-nums opacity-75 truncate mt-0.5">
-                      {isSecondary ? 'รอเชื่อม' : w.count}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Desktop/Tablet Primary Workflows: WORK 1, 2, 4, 6 */}
-          <div
-            data-work-primary-grid
-            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 xl:gap-4"
-          >
-            {workConfigs
-              .filter((w) => [1, 2, 4, 6].includes(w.id))
-              .map((w) => {
-                const isSelected = selectedWorkId === w.id;
-                const Icon = w.icon;
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    data-work-card={w.id}
-                    onClick={() =>
-                      dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-                        workId: w.id,
-                        workName: w.name,
-                        source: 'work-bento-grid',
-                        scrollTarget: false,
-                        onSelectWorkStage: (nextWorkId) => {
-                          setSelectedWorkId(nextWorkId);
-                          if (setActiveWorkId) setActiveWorkId(nextWorkId);
-                          openWorkWindow(nextWorkId);
-                        },
-                      })
-                    }
-                    className={`bento-card p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition-all ${
-                      isSelected
-                        ? 'border-indigo-500 ring-2 ring-indigo-500/25 -translate-y-0.5'
-                        : 'hover:border-indigo-400/60 hover:-translate-y-0.5'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2.5 min-w-0">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center border ${
-                            isSelected
-                              ? 'bg-indigo-600 text-white border-indigo-500'
-                              : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
-                          }`}
-                        >
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-display font-bold text-sm text-foreground truncate">
-                            {w.shortTitle || w.name}
-                          </div>
-                          <div className="font-mono text-xs text-muted-foreground tabular-nums mt-0.5">
-                            {w.count}
-                          </div>
-                        </div>
-                      </div>
-                      <span
-                        className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 mt-1"
-                        title={w.status}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
-                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                        พร้อมใช้
-                      </span>
-                      <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                        เปิดงาน →
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-          </div>
-
-          {/* Desktop/Tablet Secondary & Pending Workflows: WORK 3, 5, 7, 8, 9 */}
-          <div
-            data-work-secondary-row
-            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 xl:gap-3.5"
-          >
-            {workConfigs
-              .filter((w) => [3, 5, 7, 8, 9].includes(w.id))
-              .map((w) => {
-                const isSelected = selectedWorkId === w.id;
-                const Icon = w.icon;
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    data-work-card={w.id}
-                    onClick={() =>
-                      dispatchCrdJob(CRD_JOB_ACTIONS.SELECT_WORK_STAGE, {
-                        workId: w.id,
-                        workName: w.name,
-                        source: 'work-bento-grid',
-                        scrollTarget: false,
-                        onSelectWorkStage: (nextWorkId) => {
-                          setSelectedWorkId(nextWorkId);
-                          if (setActiveWorkId) setActiveWorkId(nextWorkId);
-                          openWorkWindow(nextWorkId);
-                        },
-                      })
-                    }
-                    className={`rounded-2xl border px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition-all cursor-pointer min-w-0 ${
-                      isSelected
-                        ? 'bg-white/95 dark:bg-slate-900 border-indigo-500 ring-1 ring-indigo-500/25'
-                        : 'bg-white/60 dark:bg-slate-900/45 border-border/75 hover:bg-white/85 dark:hover:bg-slate-900/70'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Icon className="h-4 w-4 text-slate-500 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-foreground truncate">
-                          {w.shortTitle || `WORK ${w.id}`}
-                        </div>
-                        <div className="text-[10px] font-mono text-muted-foreground tabular-nums truncate">
-                          {w.count}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10px] font-semibold shrink-0">
-                      รอเชื่อม
-                    </span>
-                  </button>
-                );
-              })}
-          </div>
-        </div>
-
-        {/* 4. Active WORK Control Workspace */}
+        {/* 3. Active WORK Control Workspace */}
         <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-border/60">
             <div className="flex items-center gap-2.5 flex-wrap min-w-0">
@@ -506,6 +343,19 @@ export default function WorkProcessSection() {
               <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${activeWork.badgeColor}`}>
                 {selectedWorkId === 5 ? 'รอเชื่อม' : activeWork.status}
               </span>
+              {selectedWorkId === 2 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById('work2-master-registry-table')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer transition-colors"
+                >
+                  ดูทะเบียนคลุมส่งพ้น 2-Lock ↓
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -993,6 +843,9 @@ export default function WorkProcessSection() {
             <span>{filteredRows.length} / {currentItems.length}</span>
           </div>
         </div>
+
+        {/* 4. WORK 2 Master Expulsion Registry Table (2-Lock Preview · Zero-PII SAMPLE DATA) */}
+        <Work2MasterRegistryTable isActiveWork2={selectedWorkId === 2} />
 
         <BranchAndOneDriveHub />
         <CooperativeAnalyticsDashboard
