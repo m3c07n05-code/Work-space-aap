@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Mail,
   UserCheck,
@@ -16,6 +17,7 @@ import {
   Play,
   Code2,
   Lock,
+  Download,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toaster';
 import { LiquidCard, CardContent } from '@/components/ui/liquid-glass-card';
@@ -26,6 +28,8 @@ import { resolveGateLockAction, useCrdGateSync } from '@/lib/workspace-ui-store'
 export const CRD_APPSHEET_SHORTCUT_URL =
   'https://www.appsheet.com/newshortcut/545c8e25-4d3b-44e4-8267-cf06caca4f15';
 
+export const LIVE_RUNNER_URL = 'http://100.124.240.34:2223/';
+
 export interface LiveOpItem {
   id: 'work1' | 'work2' | 'work4' | 'work6';
   workId: number;
@@ -34,6 +38,10 @@ export interface LiveOpItem {
   accentClass: string;
   iconBgClass: string;
   icon: React.ComponentType<{ className?: string }>;
+  directLink?: {
+    label: string;
+    href: string;
+  };
   payload: Record<string, unknown>;
 }
 
@@ -46,6 +54,10 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     accentClass: 'border-blue-500/25 hover:border-blue-500/60',
     iconBgClass: 'bg-blue-500/12 text-blue-600 dark:text-blue-400 border-blue-500/25',
     icon: Mail,
+    directLink: {
+      label: 'เปิด :2223',
+      href: LIVE_RUNNER_URL,
+    },
     payload: {
       action: 'WORK1_GMAIL_PULL',
       workstream: 'WORK1',
@@ -62,6 +74,10 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     accentClass: 'border-emerald-500/25 hover:border-emerald-500/60',
     iconBgClass: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
     icon: UserCheck,
+    directLink: {
+      label: 'โหลด Drive S',
+      href: `${LIVE_RUNNER_URL}download/kng_master.xlsx`,
+    },
     payload: {
       action: 'WORK2_EXPEL_SYNC',
       workstream: 'WORK2',
@@ -77,6 +93,10 @@ export const CRD_LIVE_OPERATIONS: LiveOpItem[] = [
     accentClass: 'border-sky-500/25 hover:border-sky-500/60',
     iconBgClass: 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25',
     icon: Printer,
+    directLink: {
+      label: 'พรีวิว PDF',
+      href: LIVE_RUNNER_URL,
+    },
     payload: {
       action: 'WORK4_QUEUE_PRINT_JOB',
       workstream: 'WORK4',
@@ -239,6 +259,25 @@ export default function CrdLiveOperationsPanel({
           )}
 
           <a
+            href={`${LIVE_RUNNER_URL}download/kng_master.xlsx`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
+          >
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span>รวมส่งพ้น (Drive S)</span>
+            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />
+          </a>
+
+          <Link
+            to="/hub"
+            className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
+          >
+            <Smartphone className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span>Hub มือถือ</span>
+          </Link>
+
+          <a
             href={CRD_APPSHEET_SHORTCUT_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -333,6 +372,17 @@ export default function CrdLiveOperationsPanel({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
+                  {item.directLink && (
+                    <a
+                      href={item.directLink.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-2.5 text-xs !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
+                    >
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                      <span>{item.directLink.label}</span>
+                    </a>
+                  )}
                   {!gateSync.isUnlocked ? (
                     <button
                       type="button"
