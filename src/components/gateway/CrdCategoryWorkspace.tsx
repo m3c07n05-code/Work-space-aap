@@ -228,7 +228,7 @@ export default function CrdCategoryWorkspace({
     <div id="crd-category-workspace" className="w-full min-w-0 crd-canvas-frost">
       {/* Compact Inside-View Navigation Capsule */}
       <div className="border-b border-border/60 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 w-fit shrink-0">
             {activeCategory === 'frontend' ? (
               <>
@@ -271,7 +271,7 @@ export default function CrdCategoryWorkspace({
       {activeCategory === 'backend' && (
         <section
           key="category-backend"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6 min-w-0"
+          className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
           <React.Suspense
             fallback={
@@ -284,9 +284,15 @@ export default function CrdCategoryWorkspace({
             <ColumnMapperStudio />
           </React.Suspense>
 
-          <SmartFirstScriptFlow onApplyDraft={handleApplySmartDraft} />
-
-          <LiveScriptRunnerStudio startBlank={true} externalDraft={scriptDraft} />
+          {/* Wide Desktop Multi-Column: Smart Script Generator + Live Sandbox Runner */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-w-0">
+            <div className="xl:col-span-4 min-w-0">
+              <SmartFirstScriptFlow onApplyDraft={handleApplySmartDraft} />
+            </div>
+            <div className="xl:col-span-8 min-w-0">
+              <LiveScriptRunnerStudio startBlank={true} externalDraft={scriptDraft} />
+            </div>
+          </div>
 
           {/* Collapsed Additive Code.gs + Single Export Trigger */}
           <div id="backend-engine-tools" className="bento-card p-5 sm:p-6 space-y-4 min-w-0">
@@ -332,7 +338,7 @@ export default function CrdCategoryWorkspace({
       {activeCategory === 'security' && (
         <section
           key="category-security"
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6 min-w-0"
+          className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
           <React.Suspense
             fallback={
@@ -341,8 +347,14 @@ export default function CrdCategoryWorkspace({
               </div>
             }
           >
-            <OwnerGateBanner />
-            <ConfirmedStopGatesPanel />
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-w-0">
+              <div className="xl:col-span-7 min-w-0">
+                <OwnerGateBanner />
+              </div>
+              <div className="xl:col-span-5 min-w-0">
+                <ConfirmedStopGatesPanel />
+              </div>
+            </div>
           </React.Suspense>
 
           <div id="security-gateway-hub" className="min-w-0">
@@ -388,7 +400,7 @@ export default function CrdCategoryWorkspace({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
                   {siteAuditReport.checks.map((chk) => (
                     <div
                       key={chk.id}
@@ -423,7 +435,7 @@ export default function CrdCategoryWorkspace({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Central Job Dispatcher History */}
-              <div className="lg:col-span-7 bento-card p-5 space-y-4 min-w-0">
+              <div className="lg:col-span-7 xl:col-span-8 bento-card p-5 space-y-4 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-bold text-sm text-foreground">
                     <History className="h-4 w-4 text-indigo-500" />
@@ -463,7 +475,7 @@ export default function CrdCategoryWorkspace({
               </div>
 
               {/* Quick System Utilities & Plan Documentation Links */}
-              <div className="lg:col-span-5 bento-card p-5 space-y-4 min-w-0">
+              <div className="lg:col-span-5 xl:col-span-4 bento-card p-5 space-y-4 min-w-0">
                 <div className="flex items-center gap-2 font-bold text-sm text-foreground">
                   <BookOpen className="h-4 w-4 text-indigo-500" />
                   <span>เครื่องมือและแผนงานระบบ (Utilities &amp; Docs)</span>

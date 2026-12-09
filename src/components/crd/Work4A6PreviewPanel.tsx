@@ -187,7 +187,7 @@ export default function Work4A6PreviewPanel() {
   return (
     <section
       id="work4-a6-preview-panel"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-4"
+      className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 pb-8 space-y-4"
     >
       <div className="bento-card rounded-2xl p-4 sm:p-6 space-y-5 min-w-0">
         {/* Compact Header */}
@@ -331,14 +331,14 @@ export default function Work4A6PreviewPanel() {
         </div>
 
         {/* Desktop Side-by-Side / Mobile Single Active Tab */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-          {/* Left 7 cols: ใบแจ้งหนี้ (Categories + Margins + Confirm Gate) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 xl:gap-6 items-start">
+          {/* Left 7/8 cols: ใบแจ้งหนี้ (Categories + Margins + Confirm Gate) */}
           <div
-            className={`md:col-span-7 space-y-4 min-w-0 ${
+            className={`md:col-span-7 xl:col-span-8 space-y-4 min-w-0 ${
               mobileTab === 'invoice' ? 'block' : 'hidden md:block'
             }`}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 xl:gap-3">
               {filteredCategories.map((cat) => {
                 const active = cat.code === selectedCategory.code;
                 const statusColor =
@@ -379,70 +379,71 @@ export default function Work4A6PreviewPanel() {
               })}
             </div>
 
-            {/* Millimeter Margin Sliders */}
-            <div className="p-3.5 rounded-2xl border border-border bg-muted/30 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
-                <span>ระยะขอบเอกสาร (mm)</span>
+            {/* Millimeter Margin Sliders + Single Check & Print Trigger (Side-by-side on xl/2xl) */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+              <div className="xl:col-span-7 p-3.5 rounded-2xl border border-border bg-muted/30 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                  <span>ระยะขอบเอกสาร (mm)</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="space-y-1 text-xs">
+                    <div className="flex justify-between font-mono tabular-nums">
+                      <span>Top</span>
+                      <span className="font-bold">{marginTopMm} mm</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={25}
+                      value={marginTopMm}
+                      onChange={(e) => setMarginTopMm(Number(e.target.value))}
+                      className="w-full accent-indigo-600"
+                    />
+                  </label>
+                  <label className="space-y-1 text-xs">
+                    <div className="flex justify-between font-mono tabular-nums">
+                      <span>Left</span>
+                      <span className="font-bold">{marginLeftMm} mm</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={25}
+                      value={marginLeftMm}
+                      onChange={(e) => setMarginLeftMm(Number(e.target.value))}
+                      className="w-full accent-indigo-600"
+                    />
+                  </label>
+                </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="space-y-1 text-xs">
-                  <div className="flex justify-between font-mono tabular-nums">
-                    <span>Top</span>
-                    <span className="font-bold">{marginTopMm} mm</span>
-                  </div>
+
+              <div className="xl:col-span-5 p-3.5 rounded-2xl border border-border bg-card/80 flex flex-col sm:flex-row xl:flex-col 2xl:flex-row sm:items-center xl:items-stretch 2xl:items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
                   <input
-                    type="range"
-                    min={0}
-                    max={25}
-                    value={marginTopMm}
-                    onChange={(e) => setMarginTopMm(Number(e.target.value))}
-                    className="w-full accent-indigo-600"
+                    type="checkbox"
+                    checked={ownerConfirmedManual}
+                    onChange={(e) => setOwnerConfirmedManual(e.target.checked)}
+                    className="rounded border-border accent-indigo-600"
                   />
+                  <span>ตรวจแบบฟอร์มแล้ว</span>
                 </label>
-                <label className="space-y-1 text-xs">
-                  <div className="flex justify-between font-mono tabular-nums">
-                    <span>Left</span>
-                    <span className="font-bold">{marginLeftMm} mm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={25}
-                    value={marginLeftMm}
-                    onChange={(e) => setMarginLeftMm(Number(e.target.value))}
-                    className="w-full accent-indigo-600"
-                  />
-                </label>
+
+                <button
+                  type="button"
+                  onClick={handleManualQueuePrint}
+                  className={`h-9 px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
+                    statusData.mode === 'OFFLINE_MOCK'
+                      ? 'bg-muted text-muted-foreground border border-border'
+                      : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'
+                  }`}
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>
+                    {statusData.mode === 'OFFLINE_MOCK' ? 'CMS-2 ออฟไลน์' : 'ส่งคิวพิมพ์'}
+                  </span>
+                </button>
               </div>
-            </div>
-
-            {/* Single Check & Print Trigger */}
-            <div className="p-3.5 rounded-2xl border border-border bg-card/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={ownerConfirmedManual}
-                  onChange={(e) => setOwnerConfirmedManual(e.target.checked)}
-                  className="rounded border-border accent-indigo-600"
-                />
-                <span>ตรวจแบบฟอร์มแล้ว</span>
-              </label>
-
-              <button
-                type="button"
-                onClick={handleManualQueuePrint}
-                className={`h-9 px-4 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
-                  statusData.mode === 'OFFLINE_MOCK'
-                    ? 'bg-muted text-muted-foreground border border-border'
-                    : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs'
-                }`}
-              >
-                <Printer className="h-3.5 w-3.5" />
-                <span>
-                  {statusData.mode === 'OFFLINE_MOCK' ? 'CMS-2 ออฟไลน์' : 'ส่งคิวพิมพ์'}
-                </span>
-              </button>
             </div>
 
             {lastPrintResponse && (
@@ -452,9 +453,9 @@ export default function Work4A6PreviewPanel() {
             )}
           </div>
 
-          {/* Right 5 cols: ซอง A6 Preview (Scale-to-Fit 105×148mm) */}
+          {/* Right 5/4 cols: ซอง A6 Preview (Scale-to-Fit 105×148mm) */}
           <div
-            className={`md:col-span-5 flex-col items-center space-y-3 min-w-0 w-full ${
+            className={`md:col-span-5 xl:col-span-4 flex-col items-center space-y-3 min-w-0 w-full ${
               mobileTab === 'a6' ? 'flex' : 'hidden md:flex'
             }`}
           >

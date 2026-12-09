@@ -256,12 +256,12 @@ export default function WorkProcessSection() {
 
   return (
     <section id="crd-work-section" className="work-list pt-5 pb-10 md:pt-7 md:pb-12 crd-canvas-frost">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
 
         {/* 1. Compact 4-Pill KPI Summary Row */}
         <div
           data-front-kpi-strip
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-4"
         >
           <div className="bento-card px-4 py-3 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-500/12 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
@@ -371,7 +371,7 @@ export default function WorkProcessSection() {
           {/* Desktop/Tablet Primary Workflows: WORK 1, 2, 4, 6 */}
           <div
             data-work-primary-grid
-            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
+            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 xl:gap-4"
           >
             {workConfigs
               .filter((w) => [1, 2, 4, 6].includes(w.id))
@@ -444,7 +444,7 @@ export default function WorkProcessSection() {
           {/* Desktop/Tablet Secondary & Pending Workflows: WORK 3, 5, 7, 8, 9 */}
           <div
             data-work-secondary-row
-            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
+            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 xl:gap-3.5"
           >
             {workConfigs
               .filter((w) => [3, 5, 7, 8, 9].includes(w.id))
@@ -914,7 +914,7 @@ export default function WorkProcessSection() {
 
           {/* Table Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
-            <div className="relative flex-1 max-w-md">
+            <div className="relative flex-1 max-w-md xl:max-w-xl">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 value={searchQuery}
@@ -999,8 +999,16 @@ export default function WorkProcessSection() {
           selectedWorkId={selectedWorkId}
           onSelectWorkStage={handleSelectWorkFromDashboard}
         />
-        <GoogleWorkspaceHubBento selectedWorkId={selectedWorkId} />
-        <GeminiCopilotBento selectedWorkId={selectedWorkId} />
+
+        {/* Wide Desktop Multi-Column: Google Workspace Hub + Gemini AI Copilot */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-w-0">
+          <div className="xl:col-span-7 min-w-0">
+            <GoogleWorkspaceHubBento selectedWorkId={selectedWorkId} />
+          </div>
+          <div className="xl:col-span-5 min-w-0">
+            <GeminiCopilotBento selectedWorkId={selectedWorkId} />
+          </div>
+        </div>
 
       </div>
     </section>

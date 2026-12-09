@@ -3,6 +3,31 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-09 20:59:22 Asia/Bangkok] — Wide Desktop Layout (`max-w-[1680px]`) & Multi-Column `xl`/`2xl` Grid Expansion
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-DESKTOP-WIDE-LAYOUT-1680PX-MULTICOL-20261209`
+- ขยาย container หลักจาก `max-w-7xl` / `max-w-6xl` เป็น `max-w-[1680px]` (`px-4 sm:px-6 lg:px-10`) บน 5 ไฟล์หลักของหน้า Desktop โดยไม่แก้ไข `MobileWorkHubPage.tsx`
+- จัดเลย์เอาต์ multi-column บนหน้าจอใหญ่ (`xl`/`2xl`) เพื่อลดการเรียงแนวตั้งยาวเกินไป พร้อมคง Responsive บนมือถือ (`390×844`, `0px` horizontal overflow)
+- Category: Front-End (Desktop Wide Layout & Multi-Column Grid across Front Office / Back Office / Security & Gateway)
+
+### ไฟล์ที่เปลี่ยนแปลง (before → after)
+- `src/components/layout/LiquidGlassNavbar.tsx`: ขยายแคปซูลนำทาง Desktop จาก `max-w-6xl px-3.5` → ครอบด้วย `max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-10` และ `<nav>` กว้างเต็มแนบขอบตรงกับเนื้อหาทุกความกว้างจอ (`x: 157, w: 1600` ที่ 1920px); คงแถบมือถือเดิม 100%
+- `src/components/layout/Footer.jsx`: ขยาย container จาก `max-w-7xl px-4 sm:px-6 lg:px-8` → `max-w-[1680px] px-4 sm:px-6 lg:px-10` และขยายกรอบคำอธิบาย `max-w-xl` → `max-w-2xl xl:max-w-3xl`
+- `src/components/crd/WorkProcessSection.jsx`: ขยาย container หลักเป็น `max-w-[1680px] px-4 sm:px-6 lg:px-10`, เพิ่มช่องว่างกริด KPI และ WORK 1–9 บน `xl`, ขยายช่องค้นหา `xl:max-w-xl`, และจัดวาง `GoogleWorkspaceHubBento` (`xl:col-span-7`) คู่กับ `GeminiCopilotBento` (`xl:col-span-5`) แบบ 2 คอลัมน์บนหน้าจอใหญ่
+- `src/components/crd/Work4A6PreviewPanel.tsx`: ขยาย container หลักเป็น `max-w-[1680px] px-4 sm:px-6 lg:px-10`, ปรับสัดส่วนบน `xl` เป็น `xl:col-span-8` (ซ้าย) / `xl:col-span-4` (ซอง A6 ขวา), และจัดแถบปรับระยะขอบ (`xl:col-span-7`) คู่กับกล่องยืนยัน/ส่งคิวพิมพ์ (`xl:col-span-5`) ในแถวเดียวกัน
+- `src/components/gateway/CrdCategoryWorkspace.tsx`: ขยายแถบ Sub-Nav, Board 2 (Back Office) และ Board 3 (Security & Gateway) เป็น `max-w-[1680px] px-4 sm:px-6 lg:px-10`; จัด Board 2 ให้ `SmartFirstScriptFlow` (`xl:col-span-4`) วางคู่กับ `LiveScriptRunnerStudio` (`xl:col-span-8`); จัด Board 3 ให้ `OwnerGateBanner` (`xl:col-span-7`) วางคู่กับ `ConfirmedStopGatesPanel` (`xl:col-span-5`), ขยาย Site Audit เป็น `xl:grid-cols-4`, และปรับอัตราส่วน Utilities เป็น `xl:col-span-8` / `xl:col-span-4`
+- ยืนยันไม่แก้ไข `src/pages/MobileWorkHubPage.tsx` และไม่แก้ไข `Code.gs` / `backendGateway.ts` / `work4Service.ts`
+
+### การตรวจสอบ (Verification Results — 2026-12-09 20:59:22 Asia/Bangkok)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npm run build` (`vite build`): PASS (`2.85s`, 0 errors)
+- Unit / Contract Tests (`npx tsx --test tests/*.test.ts`): PASS 4/4 suites (`backend_gateway_robustness` 10/10, `phase1_lean_guards` 4/4, `work1_cloudflare_prep` 4/4, `work4_contract` 5/5)
+- Headless Chrome Preview Verification:
+  - Desktop `1920×1080` & `1440×900` (Front Office, Back Office, Security & Gateway): `overflowX = false`, ขอบซ้าย-ขวา Navbar/KPI/Work4/Footer ตรงกัน `x=157..1757 (w=1600)` และทุกคู่ multi-column วางขนานกันจริง
+  - Mobile `390×844` (Front Office, Back Office, Security & Gateway, `/hub`): `overflowX = false` (`scrollWidth = 390`), กลับเป็นคอลัมน์เดี่ยวสะอาดตา
+- Zero-PII / Zero-Secrets scan: PASS (0 leaks)
+
 ## [2026-12-03 14:55:46 Asia/Bangkok] — Release: Push Phase 1–3 Bright Liquid Glass UI + Lean Modular Phase 1 to `origin/main`
 
 ### ข้อกำหนดที่เกี่ยวข้อง

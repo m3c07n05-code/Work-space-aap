@@ -6,9 +6,9 @@ import { openAiCopilot } from '@/lib/workspace-ui-store';
 export default function Footer() {
   return (
     <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-[#F4F7FB]/80 dark:bg-slate-950/60 pt-10 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-w-0">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 min-w-0">
         <div className="bento-card p-5 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 min-w-0">
-          <div className="space-y-2 max-w-xl min-w-0">
+          <div className="space-y-2 max-w-2xl xl:max-w-3xl min-w-0">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-display font-extrabold text-sm shrink-0">
                 C

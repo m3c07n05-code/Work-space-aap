@@ -138,11 +138,12 @@ export default function LiquidGlassNavbar({
       )}
 
       {/* Desktop Top Floating Frosted-White Capsule */}
-      <header className="hidden md:flex fixed top-3.5 inset-x-0 z-40 justify-center px-4 pointer-events-none">
-        <nav
-          aria-label="แถบนำทางหลัก CRD WEB 3 กระดาน"
-          className="pointer-events-auto max-w-6xl w-full flex items-center justify-between gap-3 rounded-full bg-white/88 dark:bg-slate-900/86 backdrop-blur-xl border border-white/95 dark:border-slate-700/75 shadow-[0_14px_38px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.96)] px-3.5 py-2"
-        >
+      <header className="hidden md:flex fixed top-3.5 inset-x-0 z-40 justify-center pointer-events-none">
+        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-10">
+          <nav
+            aria-label="แถบนำทางหลัก CRD WEB 3 กระดาน"
+            className="pointer-events-auto w-full flex items-center justify-between gap-3 rounded-full bg-white/88 dark:bg-slate-900/86 backdrop-blur-xl border border-white/95 dark:border-slate-700/75 shadow-[0_14px_38px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.96)] px-4 lg:px-5 py-2"
+          >
           <div className="flex items-center gap-2.5 shrink-0 pl-1.5">
             <NateeLogo to="/" size="sm" showSubtitle={false} interactive={false} />
             <span className="hidden xl:inline-block text-xs font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -200,7 +201,8 @@ export default function LiquidGlassNavbar({
               </button>
             )}
           </div>
-        </nav>
+          </nav>
+        </div>
       </header>
 
       {/* Mobile Compact Frosted-White Top Bar */}
