@@ -1,7 +1,7 @@
-import { handleCrdGatewayGet } from './crdGateway';
-import { getGatewaySessionStatus } from './gatewaySession';
-import { getGeminiCapabilities } from './geminiService';
-import { jsonResponse } from './http';
+import { handleCrdGatewayGet } from './crdGateway.js';
+import { getGatewaySessionStatus } from './gatewaySession.js';
+import { getGeminiCapabilities } from './geminiService.js';
+import { jsonResponse } from './http.js';
 
 export async function handleHealthGet(request?: Request): Promise<Response> {
   const [aiCaps, crdRes] = await Promise.all([

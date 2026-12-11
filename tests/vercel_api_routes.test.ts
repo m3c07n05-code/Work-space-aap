@@ -5,21 +5,21 @@ import path from 'node:path';
 import {
   handleCrdGatewayGet,
   handleCrdGatewayPost,
-} from '../api/_lib/crdGateway';
+} from '../api/_lib/crdGateway.js';
 import {
   GATEWAY_COOKIE_NAME,
   handleGatewayDispatchPost,
   handleGatewayLoginPost,
   handleGatewayLogoutPost,
   handleGatewaySessionGet,
-} from '../api/_lib/gatewaySession';
+} from '../api/_lib/gatewaySession.js';
 import {
   handleGeminiChatPost,
   handleGeminiHealthGet,
-} from '../api/_lib/geminiService';
-import { handleHealthGet } from '../api/_lib/healthService';
-import { handleProjectExportGet } from '../api/_lib/projectExportService';
-import { collectProjectFiles } from '../api/_lib/projectFiles';
+} from '../api/_lib/geminiService.js';
+import { handleHealthGet } from '../api/_lib/healthService.js';
+import { handleProjectExportGet } from '../api/_lib/projectExportService.js';
+import { collectProjectFiles } from '../api/_lib/projectFiles.js';
 
 function buildSyntheticMod11Id(prefix12: string): string {
   let sum = 0;

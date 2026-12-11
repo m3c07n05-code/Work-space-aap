@@ -1,9 +1,9 @@
-import { jsonResponse, readJsonObject } from './http';
+import { jsonResponse, readJsonObject } from './http.js';
 import {
   findZeroPiiViolation,
   looksLikeHtmlOrLoginRedirect,
   validateExternalHttpsUrl,
-} from './security';
+} from './security.js';
 
 export const CRD_GATEWAY_ALLOWED_ACTIONS = new Set([
   'PING',

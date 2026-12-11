@@ -3,16 +3,16 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
-import { handleCrdGatewayGet, handleCrdGatewayPost } from './api/_lib/crdGateway';
+import { handleCrdGatewayGet, handleCrdGatewayPost } from './api/_lib/crdGateway.js';
 import {
   handleGatewayDispatchPost,
   handleGatewayLoginPost,
   handleGatewayLogoutPost,
   handleGatewaySessionGet,
-} from './api/_lib/gatewaySession';
-import { handleGeminiChatPost, handleGeminiHealthGet } from './api/_lib/geminiService';
-import { handleHealthGet } from './api/_lib/healthService';
-import { handleProjectExportGet } from './api/_lib/projectExportService';
+} from './api/_lib/gatewaySession.js';
+import { handleGeminiChatPost, handleGeminiHealthGet } from './api/_lib/geminiService.js';
+import { handleHealthGet } from './api/_lib/healthService.js';
+import { handleProjectExportGet } from './api/_lib/projectExportService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

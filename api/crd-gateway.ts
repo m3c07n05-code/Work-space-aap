@@ -1,4 +1,4 @@
-import { handleCrdGatewayGet, handleCrdGatewayPost } from './_lib/crdGateway';
+import { handleCrdGatewayGet, handleCrdGatewayPost } from './_lib/crdGateway.js';
 
 export async function GET(): Promise<Response> {
   return handleCrdGatewayGet();

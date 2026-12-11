@@ -1,4 +1,4 @@
-import { handleProjectExportGet } from './_lib/projectExportService';
+import { handleProjectExportGet } from './_lib/projectExportService.js';
 
 export async function GET(): Promise<Response> {
   return handleProjectExportGet();

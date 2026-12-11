@@ -1,5 +1,5 @@
-import { jsonResponse } from './http';
-import { collectProjectFiles } from './projectFiles';
+import { jsonResponse } from './http.js';
+import { collectProjectFiles } from './projectFiles.js';
 
 export async function handleProjectExportGet(): Promise<Response> {
   try {

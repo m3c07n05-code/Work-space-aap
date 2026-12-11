@@ -1,7 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { getVercelOidcToken } from '@vercel/oidc';
 import { createGateway, generateText, type ModelMessage } from 'ai';
-import { jsonResponse, readJsonObject } from './http';
+import { jsonResponse, readJsonObject } from './http.js';
 
 export type GeminiMode = 'auto' | 'fast' | 'smart' | 'deep';
 export type ReasoningLevel = 'minimal' | 'medium' | 'high';

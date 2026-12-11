@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
-import { isHttpsRequest, jsonResponse, parseCookies, readJsonObject } from './http';
+import { isHttpsRequest, jsonResponse, parseCookies, readJsonObject } from './http.js';
 import {
   findZeroPiiViolation,
   looksLikeHtmlOrLoginRedirect,
   validateExternalHttpsUrl,
-} from './security';
+} from './security.js';
 
 export const GATEWAY_COOKIE_NAME = 'crd_gw_sid';
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
