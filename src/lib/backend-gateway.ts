@@ -405,30 +405,36 @@ export const backendGateway = {
         } catch {
           data = {};
         }
-        if (!serverRes.ok) {
-          throw new Error(
-            String(data?.error || data?.message || `Gateway ปฏิเสธการยืนยัน (HTTP ${serverRes.status})`)
+        const shouldFallbackDirect =
+          serverRes.status === 501 ||
+          serverRes.status === 503 ||
+          data?.fallback === true;
+        if (!shouldFallbackDirect) {
+          if (!serverRes.ok) {
+            throw new Error(
+              String(data?.error || data?.message || `Gateway ปฏิเสธการยืนยัน (HTTP ${serverRes.status})`)
+            );
+          }
+          const ack = extractVerifiedAck(
+            data,
+            Number(data.latencyMs) || 1,
+            String(data.endpointHost || urlCheck.host)
           );
+          saveUserBackendConfig({ webhookUrl: urlCheck.normalized, apiKey: cleanToken });
+          inMemoryGatewayToken = cleanToken;
+          writeSessionMeta(
+            {
+              authenticated: true,
+              verifiedAt: new Date().toISOString(),
+              syncedAt: ack.syncedAt,
+              eventId: ack.eventId,
+              endpointHost: urlCheck.host,
+              viaServerCookie: true,
+            },
+            rememberDevice
+          );
+          return ack;
         }
-        const ack = extractVerifiedAck(
-          data,
-          Number(data.latencyMs) || 1,
-          String(data.endpointHost || urlCheck.host)
-        );
-        saveUserBackendConfig({ webhookUrl: urlCheck.normalized, apiKey: cleanToken });
-        inMemoryGatewayToken = cleanToken;
-        writeSessionMeta(
-          {
-            authenticated: true,
-            verifiedAt: new Date().toISOString(),
-            syncedAt: ack.syncedAt,
-            eventId: ack.eventId,
-            endpointHost: urlCheck.host,
-            viaServerCookie: true,
-          },
-          rememberDevice
-        );
-        return ack;
       }
     } catch (serverErr: unknown) {
       // Only rethrow if it was an explicit JSON auth rejection from our server

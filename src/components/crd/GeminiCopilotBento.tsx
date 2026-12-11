@@ -224,7 +224,17 @@ export default function GeminiCopilotBento({
           }),
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data: Record<string, any> = {};
+        try {
+          data = rawText ? (JSON.parse(rawText) as Record<string, any>) : {};
+        } catch {
+          throw new Error(
+            res.ok
+              ? 'เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON ที่ถูกต้อง'
+              : `Gemini Endpoint Error (HTTP ${res.status})`
+          );
+        }
         if (!res.ok) {
           throw new Error(data?.error || `HTTP ${res.status}`);
         }

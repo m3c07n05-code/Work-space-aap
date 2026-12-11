@@ -3,6 +3,29 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-11 20:53:09 Asia/Bangkok] — Full Vercel API Surface, Vercel AI Gateway (`ai@7`), Stateless AES-256-GCM Gateway Cookie & Release Push to `origin/main`
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-VERCEL-AI-GATEWAY-FULL-API-AUDIT-20261211`
+- ตรวจสอบ repo ปัจจุบัน (`D:\Documents\GitHub\Work-space-aap`, branch `main` sync `fffb174`), Vercel config (`vercel.json`), Environment Variables และ AI Gateway / API routes ทั้งชุด พร้อมเทียบผลสดบน `https://work-space-aap.vercel.app`
+- ติดตั้ง Vercel AI SDK (`ai@7.1.4`) และเพิ่ม Vercel Serverless Web API routes ให้ครบทุก endpoint ที่ frontend เรียกใช้งาน พร้อมคง Express server (`server.ts`) ใช้ logic ชุดเดียวกัน (Zero duplication)
+- แก้ security hygiene ใน `/api/project-export` (exclude `.env*`, `scripts/`, `runtime/`, `.vercel/`, `*.pem`/`*.key`) และแก้ non-JSON error handling + stateless fallback ใน `GeminiCopilotBento.tsx` / `backend-gateway.ts`
+- Category: Back-End (Vercel AI Gateway, Serverless API `/api/*`, `server.ts`, `vite.config.ts`), Front-End (Error/Fallback Resilience), Security & Others (AES-256-GCM Stateless Session Cookie, Fail-Closed SSRF & Zero-PII/Zero-Secrets)
+
+### ไฟล์ที่เปลี่ยนแปลง (created / modified)
+- `api/_lib/{http.ts,security.ts,crdGateway.ts,gatewaySession.ts,geminiService.ts,healthService.ts,projectFiles.ts,projectExportService.ts}` (Created): shared Web-Standard helpers สำหรับ JSON/cookies, SSRF/Thai Mod-11/Zero-PII guards, Fail-Closed `/api/crd-gateway`, AES-256-GCM stateless `HttpOnly` cookie session (รองรับ `fallback: true` เมื่อยังไม่ตั้ง `GATEWAY_SESSION_SECRET` บน Vercel), Vercel AI Gateway routing (`google/gemini-3.1-flash-lite` + `google/gemini-4-hydrogen` via OIDC / `AI_GATEWAY_API_KEY` พร้อม auto failover ไป `@google/genai` เมื่อมี `GEMINI_API_KEY` และกันค่า placeholder), health readiness และตัวกรองไฟล์ปลอดภัยสำหรับ project export
+- `api/{health.ts,project-export.ts}`, `api/gemini/{health.ts,chat.ts}`, `api/gateway/{session.ts,login.ts,logout.ts,dispatch.ts}` (Created) & `api/crd-gateway.ts` (Modified): เพิ่ม `GET /api/crd-gateway` health probe และเปิดครบทุก Serverless route บน Vercel
+- `server.ts`, `vite.config.ts`, `src/components/crd/GeminiCopilotBento.tsx`, `src/lib/backend-gateway.ts`, `.env.example`, `package.json`, `package-lock.json` (Modified): ให้ `server.ts` ใช้ Web route handlers ชุดเดียวกับ `api/`, แก้ `vite.config.ts` ใช้ shared secret-filtered collector + ESM `import.meta.url` ตัด warning, ปรับ `GeminiCopilotBento.tsx` อ่าน single-stream text ก่อน `JSON.parse`, ปรับ `backend-gateway.ts` fallback ไป direct CORS เมื่อ `/api/gateway/login` คืน `501`/`503`/`fallback: true`, เอกสาร env vars ใน `.env.example`, เพิ่ม `"engines": { "node": "22.x" }` และ `"test"` script ใน `package.json`
+- `tests/vercel_api_routes.test.ts` (Created): ทดสอบครบ `/api/health`, `/api/gemini/health`, `/api/gemini/chat` (AI Gateway + direct failover), `/api/crd-gateway` `GET`/`POST` Fail-Closed/Zero-PII, `/api/gateway/*` AES-256-GCM cookie lifecycle & SSRF block, และ `.env*` exclusion
+
+### การตรวจสอบ (Verification Results — 2026-12-11 20:53:09 Asia/Bangkok)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npx eslint .`: PASS (0 errors)
+- `npm run build` (`vite build`): PASS (`955ms`, 0 errors)
+- `npm test` (5 suites): PASS 5/5 (`phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `work1_cloudflare_prep` 4/4, `vercel_api_routes` 6/6)
+- Local `NODE_ENV=production` Express Runtime Probe (`server.ts`): PASS (`GET /` 200, `/api/health` 200, `/api/gemini/health` 200, `POST /api/gemini/chat` 400/503, `GET /api/crd-gateway` 200, `POST /api/crd-gateway` 503, `/api/gateway/{session,logout}` 200, `/api/project-export` 200 / 229 files 0 secrets)
+- Vercel Step 4 (`https://work-space-aap.vercel.app`): ผู้ใช้อนุมัติ commit & `git push origin main` (exclude `dist/index.html`) เพื่อให้ Vercel GitHub Auto-Deploy ทำงาน และตรวจ live HTTP routes ต่อ (ผู้ใช้จัดการ Env Vars ฝั่ง Vercel Dashboard)
+
 ## [2026-12-09 20:59:22 Asia/Bangkok] — Wide Desktop Layout (`max-w-[1680px]`) & Multi-Column `xl`/`2xl` Grid Expansion
 
 ### ข้อกำหนดที่เกี่ยวข้อง
