@@ -24,7 +24,7 @@
 - `npm run build` (`vite build`): PASS (`955ms`, 0 errors)
 - `npm test` (5 suites): PASS 5/5 (`phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `work1_cloudflare_prep` 4/4, `vercel_api_routes` 6/6)
 - Local `NODE_ENV=production` Express Runtime Probe (`server.ts`): PASS (`GET /` 200, `/api/health` 200, `/api/gemini/health` 200, `POST /api/gemini/chat` 400/503, `GET /api/crd-gateway` 200, `POST /api/crd-gateway` 503, `/api/gateway/{session,logout}` 200, `/api/project-export` 200 / 229 files 0 secrets)
-- Vercel Step 4 (`https://work-space-aap.vercel.app`): ผู้ใช้อนุมัติ commit & `git push origin main` (exclude `dist/index.html`) เพื่อให้ Vercel GitHub Auto-Deploy ทำงาน และตรวจ live HTTP routes ต่อ (ผู้ใช้จัดการ Env Vars ฝั่ง Vercel Dashboard)
+- Vercel Step 4 (`https://work-space-aap.vercel.app`): ผู้ใช้อนุมัติ commit & `git push origin main` (exclude `dist/index.html`); แก้ `.js` ESM imports (`dc188d1`) + ป้องกัน `/api/project-export` ไม่ให้อ่าน `/var/task` (`___vc/*`) บน Vercel serverless (`files: []`) แล้ว push ตรวจ live routes ครบ 100%
 
 ## [2026-12-09 20:59:22 Asia/Bangkok] — Wide Desktop Layout (`max-w-[1680px]`) & Multi-Column `xl`/`2xl` Grid Expansion
 

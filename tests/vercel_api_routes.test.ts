@@ -373,6 +373,9 @@ async function runTests() {
       fs.writeFileSync(path.join(tmpRoot, 'scripts', 'local.ps1'), 'echo 1');
       fs.mkdirSync(path.join(tmpRoot, 'docs'));
       fs.writeFileSync(path.join(tmpRoot, 'docs', 'DOC_B_SYNC_QUEUE.md'), 'pending');
+      fs.mkdirSync(path.join(tmpRoot, '___vc'));
+      fs.writeFileSync(path.join(tmpRoot, '___vc', '__env.encrypted'), 'ENCRYPTED');
+      fs.writeFileSync(path.join(tmpRoot, 'foo.encrypted'), 'ENCRYPTED');
       fs.mkdirSync(path.join(tmpRoot, 'src'));
       fs.writeFileSync(path.join(tmpRoot, 'src', 'App.tsx'), 'export default function App() {}');
 
@@ -380,13 +383,31 @@ async function runTests() {
       const paths = collected.map((f) => f.path);
       assert.deepEqual(paths, ['src/App.tsx']);
 
+      const prevVercel = process.env.VERCEL;
+      try {
+        process.env.VERCEL = '1';
+        const serverlessRes = await handleProjectExportGet();
+        assert.equal(serverlessRes.status, 200);
+        const serverlessData = (await serverlessRes.json()) as {
+          ok: boolean;
+          files: Array<{ path: string }>;
+          source: string;
+        };
+        assert.equal(serverlessData.ok, true);
+        assert.equal(serverlessData.files.length, 0);
+        assert.equal(serverlessData.source, 'vercel-serverless');
+      } finally {
+        if (prevVercel === undefined) delete process.env.VERCEL;
+        else process.env.VERCEL = prevVercel;
+      }
+
       const exportRes = await handleProjectExportGet();
       assert.equal(exportRes.status, 200);
       const exportData = (await exportRes.json()) as { ok: boolean; files: Array<{ path: string }> };
       assert.equal(exportData.ok, true);
       assert.ok(Array.isArray(exportData.files) && exportData.files.length > 0);
-      assert.ok(!exportData.files.some((f) => f.path.includes('.env')));
-      console.log('✅ Test 6: projectFiles strictly excludes .env*, keys, scripts/, and queue logs');
+      assert.ok(!exportData.files.some((f) => f.path.includes('.env') || f.path.includes('___vc')));
+      console.log('✅ Test 6: projectFiles strictly excludes .env*, ___vc, keys, scripts/, and serverless cwd');
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }

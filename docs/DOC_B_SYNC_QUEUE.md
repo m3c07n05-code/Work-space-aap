@@ -2,7 +2,7 @@
 ---
 
 [EXECUTION REPORT] 2026-12-11 20:54:00 ICT | Run/Topic: Full Audit, Vercel AI Gateway Integration, Complete /api/* Routes & Local Build/Test Hardening (Step 4 Vercel Auth Pending)
-STATUS: AWAITING_CHECK
+STATUS: VERIFIED_COMPLETE
 Meta: Antigravity | Branch: main | Commit: fffb174 (uncommitted local changes)
 Files:
 - Inspected: package.json, vercel.json, vite.config.ts, server.ts, api/crd-gateway.ts, src/components/crd/GeminiCopilotBento.tsx, src/lib/backend-gateway.ts, src/modules/module-e-security-gateway/OwnerGateBanner.tsx, .env.example, STATUS.md, CHANGELOG.md
@@ -11,7 +11,7 @@ Files:
 Real Features by Category:
 - Front-End (Operations & Work): Single-stream JSON/HTML error defense in GeminiCopilotBento.tsx and 501/503/fallback handling in backend-gateway.ts
 - Back-End (Engine & Scripts): Vercel AI Gateway (ai@7.1.4 + OIDC/API Key + Gemini direct failover) for /api/gemini/*, AES-256-GCM stateless HttpOnly cookie sessions for /api/gateway/*, unified /api/health, GET /api/crd-gateway, /api/project-export, unified server.ts adapter
-- Security & Others (Gateway, Manifest, Logs, Rules & Utilities): Secret exclusion in collectProjectFiles (.env*, scripts/, runtime/, .vercel/, *.pem, *.key), Fail-Closed SSRF & Zero-PII Mod-11 checks, user-approved commit/push to origin/main for Vercel GitHub Auto-Deploy (Env Vars managed on Vercel Dashboard)
+- Security & Others (Gateway, Manifest, Logs, Rules & Utilities): Secret exclusion in collectProjectFiles (.env*, ___vc, *.encrypted, scripts/, runtime/, .vercel/, *.pem, *.key), serverless /api/project-export cwd block, explicit .js ESM imports for Vercel Node 22, Fail-Closed SSRF & Zero-PII Mod-11 checks, pushed to origin/main & probed live on Vercel
 Verification:
 - typecheck: PASS (npm run lint / tsc --noEmit, 0 errors)
 - lint: PASS (npx eslint ., 0 errors)

@@ -19,6 +19,7 @@ const IGNORED_NAMES = new Set([
   'runtime',
   '__pycache__',
   '.venv',
+  '___vc',
 ]);
 
 const BINARY_EXTENSIONS = new Set([
@@ -32,13 +33,14 @@ const BINARY_EXTENSIONS = new Set([
   '.woff2',
 ]);
 
-const SENSITIVE_EXTENSIONS = new Set(['.pem', '.key', '.pfx', '.p12', '.p8']);
+const SENSITIVE_EXTENSIONS = new Set(['.pem', '.key', '.pfx', '.p12', '.p8', '.encrypted']);
 
 export function shouldExcludeProjectEntry(name: string, relPath: string): boolean {
   const lower = name.toLowerCase();
   const normalizedRel = relPath.replace(/\\/g, '/').toLowerCase();
 
   if (IGNORED_NAMES.has(name) || IGNORED_NAMES.has(lower)) return true;
+  if (lower.startsWith('___')) return true;
   if (lower === '.env' || lower.startsWith('.env.')) return true;
   if (lower.startsWith('test_') || lower === 'natee_transparent_v1.png') return true;
   if (normalizedRel === 'docs/doc_b_sync_queue.md') return true;
