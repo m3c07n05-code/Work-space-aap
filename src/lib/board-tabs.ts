@@ -9,7 +9,6 @@ export interface BoardTabDef {
 export const BOARD_TABS: Record<CrdGatewayCategory, BoardTabDef[]> = {
   frontend: [
     { id: 'works', label: 'WORK 1–9' },
-    { id: 'work1', label: 'WORK 1' },
     { id: 'a6', label: 'WORK 4 (A6)' },
     { id: 'branches', label: '10 สาขา' },
     { id: 'workspace', label: 'Workspace' },
@@ -39,7 +38,7 @@ export function resolveTab(category: CrdGatewayCategory, raw: string | null): st
 /** element id ที่โค้ดเดิมเลื่อนไปหา → แท็บที่ต้องเปิดก่อน */
 export const ELEMENT_TAB: Record<string, { category: CrdGatewayCategory; tab: string }> = {
   'work-isolated-panel': { category: 'frontend', tab: 'works' },
-  'crd-work1-board': { category: 'frontend', tab: 'work1' },
+  'crd-work1-board': { category: 'frontend', tab: 'works' },
   'active-work-control-panel': { category: 'frontend', tab: 'works' },
   'work4-a6-preview-panel': { category: 'frontend', tab: 'a6' },
   'crd-branch-onedrive-hub': { category: 'frontend', tab: 'branches' },

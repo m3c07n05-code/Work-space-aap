@@ -3,6 +3,29 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-13 01:36:00 Asia/Bangkok] — Restore Nimbus Waterline `LiquidNavbar` Tabs Across 3 Boards & Merge Standalone WORK 1 Tab into `WORK 1–9`
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-UI-LIQUID-TABS-MERGE-WORK1-20261213`
+- เปลี่ยนแถบแท็บของทั้ง 3 กระดานใน `CrdCategoryWorkspace.tsx` จาก `BoardTabs` แบบ flat pill กลับมาใช้ Nimbus Waterline `LiquidNavbar` (`liquid-glass-navbar.tsx`) + `NimbusIcons` พร้อม `compact={false}`, WebGL water-drop/icon fx, isolated tab rendering, scroll-to-top, URL `?category=&tab=` sync และ `overflow-x-auto scrollbar-hide`
+- ยุบแท็บแยก `{ id: 'work1', label: 'WORK 1' }` ออกจาก `BOARD_TABS.frontend` ให้เหลือ 4 แท็บ (`WORK 1–9` | `WORK 4 (A6)` | `10 สาขา` | `Workspace`), อัปเดต `ELEMENT_TAB['crd-work1-board']` ไป `frontend/works`, ย้าย `<Work1Board showKpi={false} />` เข้าไปใน `WorkProcessSection.jsx` เมื่อ `selectedWorkId === 1` (ไม่ซ้ำ `<Work1KpiStrip />`), และเชื่อมปุ่ม `ไปขั้น WORK 2` ใน `Work1Board.tsx` ให้สลับไป WORK 2 ภายใน `WORK 1–9`
+- Category: Front-End (Liquid Glass Navigation, WORK 1 Consolidation inside `WORK 1–9`, Mobile 390px & Desktop 1280px Responsive A11y)
+
+### ไฟล์ที่เปลี่ยนแปลง
+- `src/components/ui/liquid-glass-navbar.tsx`: เพิ่ม optional ARIA tablist mode (`roleVariant="tabs"`, `ariaLabel`, `panelId`, `id`, `Home`/`End` keys, CSS `[aria-selected="true"]`) โดยคง `'nav'` mode เดิมครบ 100%
+- `src/lib/board-tabs.ts`: นำแท็บ `work1` ออกจาก `BOARD_TABS.frontend` (เหลือ `works`, `a6`, `branches`, `workspace`) และชี้ `ELEMENT_TAB['crd-work1-board']` ไป `{ category: 'frontend', tab: 'works' }`
+- `src/components/gateway/CrdCategoryWorkspace.tsx`: เปลี่ยนจาก `BoardTabs` เป็น `<LiquidNavbar key={\`board-liquid-nav-\${activeCategory}\`} tone={tone} compact={false} sound={false} roleVariant="tabs" ... />` พร้อม `NimbusIcons` + container `overflow-x-auto scrollbar-hide`, ตัด `activeTab === 'work1'` branch และเพิ่ม `role="tabpanel"` ให้ Board 2 & 3
+- `src/components/work/Work1Board.tsx` & `src/components/crd/WorkProcessSection.jsx`: เพิ่ม `showKpi?: boolean` (`default true`) และ `onSelectWork2?: () => void` ใน `Work1Board.tsx`, ฝัง `<Work1Board showKpi={false} ... />` ภายใต้ `#crd-work1-board` เมื่อ `selectedWorkId === 1` ใน `WorkProcessSection.jsx` (`view === 'works'`) พร้อมเชื่อมปุ่ม `ไปขั้น WORK 2`
+- `tests/ui_tabs_work1_contract.test.ts` & `package.json`: เพิ่ม contract test สำหรับ 4 แท็บ Front Office, fallback `?tab=work1` และ `summarizeWork1`
+
+### การตรวจสอบ (Verification Results — 2026-12-13 01:36:00 Asia/Bangkok)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npx eslint .`: PASS (0 errors)
+- `npm run build` (`vite build`): PASS (0 errors)
+- `npm test` (6/6 suites): PASS (`phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `work1_cloudflare_prep` 4/4, `vercel_api_routes` 6/6, `ui_tabs_work1_contract` 4/4)
+- Headless Chrome (`1280×800` & `390×844` on built `dist/`): PASS (0 overflow, 4 LiquidNavbar tabs + WebGL canvas + 1 KPI strip + `ไปขั้น WORK 2` + isolated `tab=a6` + fallback `?tab=work1`, 0 app JS runtime errors)
+- Git Status: Local commit ready on `main` (Hold `git push` per Doc B pending owner confirmation)
+
 ## [2026-12-11 20:53:09 Asia/Bangkok] — Full Vercel API Surface, Vercel AI Gateway (`ai@7`), Stateless AES-256-GCM Gateway Cookie & Release Push to `origin/main`
 
 ### ข้อกำหนดที่เกี่ยวข้อง

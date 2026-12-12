@@ -33,7 +33,7 @@ import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
 import { focusBoardElement } from '@/lib/board-tabs';
-import { Work1KpiStrip } from '@/components/work/Work1Board';
+import Work1Board, { Work1KpiStrip } from '@/components/work/Work1Board';
 
 export default function WorkProcessSection({ view = 'works' } = {}) {
   const { workData, workConfigs = WORK_CONFIGS, addWorkItem, activeWorkId, setActiveWorkId } = useWorkStore();
@@ -453,6 +453,23 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
               })}
           </div>
         </div>
+
+        {/* 3.5 Detailed WORK 1 Stage 1 & 2 Panel (Merged inside WORK 1–9 flow) */}
+        {selectedWorkId === 1 && (
+          <section
+            id="crd-work1-board"
+            aria-label="รายละเอียด WORK 1"
+            className="scroll-mt-20 md:scroll-mt-28 min-w-0"
+          >
+            <Work1Board
+              showKpi={false}
+              onSelectWork2={() => {
+                handleDockJump(2);
+                focusBoardElement('work-isolated-panel');
+              }}
+            />
+          </section>
+        )}
 
         {/* 4. Active WORK Control Workspace */}
         <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-6">

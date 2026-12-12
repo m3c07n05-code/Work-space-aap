@@ -8,7 +8,7 @@ import {
   type BranchState,
 } from '@/lib/work1-live';
 import { setActiveWorkId } from '@/lib/crd-work-store';
-import { dispatchBoardTab } from '@/lib/board-tabs';
+import { dispatchBoardTab, focusBoardElement } from '@/lib/board-tabs';
 
 const STATE_CLASS: Record<BranchState, string> = {
   w1: 'bg-emerald-600 text-white',
@@ -43,13 +43,23 @@ export function Work1KpiStrip(): React.ReactElement {
   );
 }
 
+export interface Work1BoardProps {
+  /** แสดงแถบ KPI ด้านบน (ค่าเริ่มต้น true; ส่ง false เมื่อฝังใน WORK 1–9 เพื่อลดการซ้ำซ้อน) */
+  showKpi?: boolean;
+  /** callback เมื่อกดปุ่ม "ไปขั้น WORK 2" */
+  onSelectWork2?: () => void;
+}
+
 /** แท็บ WORK 1: Stage 1 รับเข้า/ตรวจ 10 สาขา → Stage 2 มติ คณง. ส่งต่อ WORK 2–4 */
-export default function Work1Board(): React.ReactElement {
+export default function Work1Board({
+  showKpi = true,
+  onSelectWork2,
+}: Work1BoardProps): React.ReactElement {
   const s = useMemo(getWork1Summary, []);
 
   return (
     <div className="space-y-6">
-      <Work1KpiStrip />
+      {showKpi && <Work1KpiStrip />}
 
       <section className="bento-card p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -112,6 +122,11 @@ export default function Work1Board(): React.ReactElement {
             onClick={() => {
               setActiveWorkId(2);
               dispatchBoardTab('works');
+              if (onSelectWork2) {
+                onSelectWork2();
+              } else {
+                focusBoardElement('active-work-control-panel');
+              }
             }}
             className="bento-pill-btn h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >

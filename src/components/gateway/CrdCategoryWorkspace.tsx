@@ -18,7 +18,12 @@ import {
   ShieldCheck,
   Terminal,
 } from 'lucide-react';
-import BoardTabs from '@/components/gateway/BoardTabs';
+import {
+  LiquidNavbar,
+  NimbusIcons,
+  type LiquidNavItem,
+  type NimbusFx,
+} from '@/components/ui/liquid-glass-navbar';
 import {
   BOARD_TABS,
   BOARD_TAB_EVENT,
@@ -40,7 +45,6 @@ import type { SiteAuditReport } from '@/types';
 // Category 1 (Front-End · Operations & Work) real components
 import WorkProcessSection from '@/components/crd/WorkProcessSection';
 import Work4A6PreviewPanel from '@/components/crd/Work4A6PreviewPanel';
-import Work1Board from '@/components/work/Work1Board';
 
 // Category 2 (Back-End · Engine & Scripts) real components
 import SmartFirstScriptFlow, {
@@ -99,6 +103,19 @@ const SECURITY_RULES_MATRIX = [
   },
 ];
 
+const TAB_VISUALS: Record<string, { icon: React.ReactNode; fx: NimbusFx }> = {
+  works: { icon: NimbusIcons.work, fx: 'pop' },
+  a6: { icon: NimbusIcons.drop, fx: 'drop' },
+  branches: { icon: NimbusIcons.home, fx: 'glow' },
+  workspace: { icon: NimbusIcons.globe, fx: 'wave' },
+  cutoff: { icon: NimbusIcons.grid, fx: 'spin' },
+  script: { icon: NimbusIcons.plane, fx: 'plane' },
+  tools: { icon: NimbusIcons.tag, fx: 'pop' },
+  gate: { icon: NimbusIcons.home, fx: 'glow' },
+  audit: { icon: NimbusIcons.tag, fx: 'pop' },
+  utilities: { icon: NimbusIcons.globe, fx: 'wave' },
+};
+
 export default function CrdCategoryWorkspace({
   activeCategory,
   onSelectCategory,
@@ -109,6 +126,10 @@ export default function CrdCategoryWorkspace({
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = resolveTab(activeCategory, searchParams.get('tab'));
   const boardTabs = BOARD_TABS[activeCategory];
+  const activeTabIndex = Math.max(
+    0,
+    boardTabs.findIndex((t) => t.id === activeTab)
+  );
 
   const selectTab = useCallback(
     (tabId: string, opts: { scrollTop?: boolean } = {}) => {
@@ -174,9 +195,23 @@ export default function CrdCategoryWorkspace({
   );
 
 
+  const liquidTabItems: LiquidNavItem[] = useMemo(
+    () =>
+      boardTabs.map((t) => {
+        const visual = TAB_VISUALS[t.id] || { icon: NimbusIcons.grid, fx: 'pop' as NimbusFx };
+        return {
+          id: `board-${activeCategory}-tab-${t.id}`,
+          label: t.label,
+          icon: visual.icon,
+          fx: visual.fx,
+        };
+      }),
+    [boardTabs, activeCategory]
+  );
+
   return (
     <div id="crd-category-workspace" className="w-full min-w-0 crd-canvas-frost">
-      {/* Compact Inside-View Navigation Capsule */}
+      {/* Compact Inside-View Navigation Capsule (Original Nimbus Waterline LiquidNavbar) */}
       <div className="border-b border-border/60 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md">
         <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 w-fit shrink-0">
@@ -198,12 +233,26 @@ export default function CrdCategoryWorkspace({
             )}
           </span>
 
-          <BoardTabs
-            tabs={boardTabs}
-            active={activeTab}
-            onChange={(id) => selectTab(id)}
-            idPrefix={'board-' + activeCategory}
-          />
+          <div
+            className="max-w-full min-w-0 overflow-x-auto scrollbar-hide py-1 -mx-1 px-1"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
+            <LiquidNavbar
+              key={`board-liquid-nav-${activeCategory}`}
+              tone={tone}
+              compact={false}
+              sound={false}
+              roleVariant="tabs"
+              ariaLabel="เมนูของกระดาน"
+              panelId={`board-${activeCategory}-panel`}
+              active={activeTabIndex}
+              items={liquidTabItems}
+              onChange={(idx) => {
+                const target = boardTabs[idx];
+                if (target) selectTab(target.id);
+              }}
+            />
+          </div>
         </div>
       </div>
 
@@ -216,11 +265,7 @@ export default function CrdCategoryWorkspace({
           aria-labelledby={'board-frontend-tab-' + activeTab}
           className="min-w-0 space-y-2 pb-12"
         >
-          {activeTab === 'work1' ? (
-            <section id="crd-work1-board" className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 min-w-0">
-              <Work1Board />
-            </section>
-          ) : activeTab === 'a6' ? (
+          {activeTab === 'a6' ? (
             <Work4A6PreviewPanel />
           ) : (
             <WorkProcessSection view={activeTab} />
@@ -232,6 +277,9 @@ export default function CrdCategoryWorkspace({
       {activeCategory === 'backend' && (
         <section
           key="category-backend"
+          role="tabpanel"
+          id="board-backend-panel"
+          aria-labelledby={'board-backend-tab-' + activeTab}
           className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
           {activeTab === 'cutoff' && (
@@ -305,6 +353,9 @@ export default function CrdCategoryWorkspace({
       {activeCategory === 'security' && (
         <section
           key="category-security"
+          role="tabpanel"
+          id="board-security-panel"
+          aria-labelledby={'board-security-tab-' + activeTab}
           className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
           {activeTab === 'gate' && (<>

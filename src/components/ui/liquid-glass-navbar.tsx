@@ -15,6 +15,7 @@ import * as React from "react"
 export type NimbusFx = "plane" | "drop" | "spin" | "glow" | "wave" | "pop" | "none"
 
 export type LiquidNavItem = {
+  id?: string
   label: string
   href?: string
   icon?: React.ReactNode
@@ -34,6 +35,10 @@ export type LiquidNavbarProps = {
   compact?: boolean
   /** soft synthesized "plip" on tap (no audio files) */
   sound?: boolean
+  /** semantic ARIA role mode ("nav" for page links, "tabs" for isolated tablist controls) */
+  roleVariant?: "nav" | "tabs"
+  ariaLabel?: string
+  panelId?: string
   className?: string
   style?: React.CSSProperties
 }
@@ -82,12 +87,12 @@ const NIMBUS_CSS = `
 .nimbus-nav[data-gl="off"] .nimbus-drop{display:block}
 .nimbus-item{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--n-fg-soft);
   font-family:inherit;font-weight:600;font-size:14.5px;line-height:1;letter-spacing:-.01em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:color .25s,transform .2s}
-.nimbus-item:hover,.nimbus-item[aria-current="page"]{color:var(--n-fg)}
+.nimbus-item:hover,.nimbus-item[aria-current="page"],.nimbus-item[aria-selected="true"]{color:var(--n-fg)}
 .nimbus-label{display:inline-block;white-space:nowrap;font-weight:600;font-size:14.5px;letter-spacing:-0.01em}
 .nimbus-item:focus-visible{outline:2px solid #00A2FF;outline-offset:2px}
 .nv-ico{position:relative;display:inline-flex;flex:none}
 .nv-ico svg{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.nimbus-item[aria-current="page"] .nv-ico svg{transform:translateY(-1px) scale(1.08)}
+.nimbus-item[aria-current="page"] .nv-ico svg,.nimbus-item[aria-selected="true"] .nv-ico svg{transform:translateY(-1px) scale(1.08)}
 .nv-door{fill:transparent}
 .nv-ico[data-fx="pop"] svg{animation:nvPop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes nvPop{0%{transform:scale(.72)}60%{transform:scale(1.2)}100%{transform:translateY(-1px) scale(1.08)}}
@@ -236,6 +241,9 @@ export function LiquidNavbar({
   tone = "light",
   compact,
   sound = false,
+  roleVariant = "nav",
+  ariaLabel,
+  panelId,
   className,
   style,
 }: LiquidNavbarProps) {
@@ -517,9 +525,14 @@ export function LiquidNavbar({
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
+    if (items.length === 0) return
+    let n = current
+    if (e.key === "ArrowRight") n = (current + 1) % items.length
+    else if (e.key === "ArrowLeft") n = (current - 1 + items.length) % items.length
+    else if (roleVariant === "tabs" && e.key === "Home") n = 0
+    else if (roleVariant === "tabs" && e.key === "End") n = items.length - 1
+    else return
     e.preventDefault()
-    const n = (current + (e.key === "ArrowRight" ? 1 : -1) + items.length) % items.length
     select(n)
     itemRefs.current[n]?.focus()
   }
@@ -542,7 +555,8 @@ export function LiquidNavbar({
       data-gl={gl}
       data-compact={compact === undefined ? undefined : String(compact)}
       data-refract={refract ? "on" : "off"}
-      aria-label="Main"
+      role={roleVariant === "tabs" ? "tablist" : undefined}
+      aria-label={ariaLabel || "Main"}
       onKeyDown={onKeyDown}
       onPointerMove={onMove}
       onPointerLeave={() => { st.current.mouse.on = false; loop() }}
@@ -563,10 +577,21 @@ export function LiquidNavbar({
       {items.map((it, i) => {
         const kind = it.fx ?? "pop"
         const playing = fx.i === i && kind !== "none"
+        const isCurrent = i === current
         const props = {
+          id: it.id,
           ref: (el: HTMLElement | null) => { itemRefs.current[i] = el },
           className: "nimbus-item",
-          "aria-current": i === current ? ("page" as const) : undefined,
+          ...(roleVariant === "tabs"
+            ? {
+                role: "tab" as const,
+                "aria-selected": isCurrent,
+                "aria-controls": panelId,
+                tabIndex: isCurrent ? 0 : -1,
+              }
+            : {
+                "aria-current": isCurrent ? ("page" as const) : undefined,
+              }),
           onClick: (e: React.MouseEvent) => {
             if (it?.onClick && it?.href && (it.href.startsWith("/") || it.href.startsWith("#"))) {
               e.preventDefault();
@@ -585,9 +610,9 @@ export function LiquidNavbar({
           </>
         )
         return it.href ? (
-          <a key={it.label + i} {...(props as any)} href={it.href} aria-label={it.label}>{content}</a>
+          <a key={it.id || it.label + i} {...(props as any)} href={it.href} aria-label={it.label}>{content}</a>
         ) : (
-          <button key={it.label + i} {...(props as any)} type="button" aria-label={it.label}>{content}</button>
+          <button key={it.id || it.label + i} {...(props as any)} type="button" aria-label={it.label}>{content}</button>
         )
       })}
     </nav>
