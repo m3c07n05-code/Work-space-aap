@@ -33,6 +33,7 @@ import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
 import { focusBoardElement } from '@/lib/board-tabs';
+import { Work1KpiStrip } from '@/components/work/Work1Board';
 
 export default function WorkProcessSection({ view = 'works' } = {}) {
   const { workData, workConfigs = WORK_CONFIGS, addWorkItem, activeWorkId, setActiveWorkId } = useWorkStore();
@@ -259,51 +260,8 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
 
         {view === 'works' && (<>
-        {/* 1. Compact 4-Pill KPI Summary Row */}
-        <div
-          data-front-kpi-strip
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-4"
-        >
-          <div className="bento-card px-4 py-3 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/12 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-              <FileText className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-muted-foreground block truncate">งานวันนี้</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">18</span>
-            </div>
-          </div>
-
-          <div className="bento-card px-4 py-3 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-rose-500/12 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
-              <AlertTriangle className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-muted-foreground block truncate">งานด่วน</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">4</span>
-            </div>
-          </div>
-
-          <div className="bento-card px-4 py-3 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-              <Clock className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-muted-foreground block truncate">งานค้าง</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">7</span>
-            </div>
-          </div>
-
-          <div className="bento-card px-4 py-3 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-muted-foreground block truncate">เสร็จแล้ว</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-foreground">11</span>
-            </div>
-          </div>
-        </div>
+        {/* 1. Real Zero-PII WORK 1 KPI Summary Row (from work1LiveStatus.json) */}
+        <Work1KpiStrip />
 
         {/* 2. Fast Live Triggers & Active Stage Selector */}
         <CrdLiveOperationsPanel compact />

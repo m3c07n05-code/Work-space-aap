@@ -40,6 +40,7 @@ import type { SiteAuditReport } from '@/types';
 // Category 1 (Front-End · Operations & Work) real components
 import WorkProcessSection from '@/components/crd/WorkProcessSection';
 import Work4A6PreviewPanel from '@/components/crd/Work4A6PreviewPanel';
+import Work1Board from '@/components/work/Work1Board';
 
 // Category 2 (Back-End · Engine & Scripts) real components
 import SmartFirstScriptFlow, {
@@ -215,7 +216,15 @@ export default function CrdCategoryWorkspace({
           aria-labelledby={'board-frontend-tab-' + activeTab}
           className="min-w-0 space-y-2 pb-12"
         >
-          {activeTab !== 'a6' ? <WorkProcessSection view={activeTab} /> : <Work4A6PreviewPanel />}
+          {activeTab === 'work1' ? (
+            <section id="crd-work1-board" className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 min-w-0">
+              <Work1Board />
+            </section>
+          ) : activeTab === 'a6' ? (
+            <Work4A6PreviewPanel />
+          ) : (
+            <WorkProcessSection view={activeTab} />
+          )}
         </div>
       )}
 
