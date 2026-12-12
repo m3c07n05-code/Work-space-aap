@@ -1,4 +1,5 @@
 import { toast } from '@/components/ui/toaster';
+import { focusBoardElement } from '@/lib/board-tabs';
 import {
   setActiveWorkId,
   openWorkWindow,
@@ -80,6 +81,10 @@ function generateJobId(action: string): string {
 function scrollToTargetElement(targetId?: string) {
   if (typeof document === 'undefined') return;
   if (!targetId) return;
+  if (!document.getElementById(targetId)) {
+    focusBoardElement(targetId);
+    return;
+  }
   const el = document.getElementById(targetId);
   if (el) {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });

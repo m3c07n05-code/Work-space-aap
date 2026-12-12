@@ -36,6 +36,7 @@ import {
   type CrdGatewayCategory,
 } from '@/lib/workspace-ui-store';
 import { ROUTE_REGISTRY } from './lib/navigation-registry';
+import { focusBoardElement } from '@/lib/board-tabs';
 
 export { ROUTE_REGISTRY };
 
@@ -113,6 +114,7 @@ function WorkspaceShell() {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
+          if (prev.get('category') !== nextCat) next.delete('tab');
           next.set('category', nextCat);
           return next;
         },
@@ -185,6 +187,8 @@ function WorkspaceShell() {
             el.getBoundingClientRect().top + window.scrollY - headerOffset
           );
           window.scrollTo({ top, behavior: 'smooth' });
+        } else {
+          focusBoardElement(targetId);
         }
       }, 150);
       return () => clearTimeout(timer);

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { focusBoardElement } from '@/lib/board-tabs';
 import { Link } from 'react-router-dom';
 import {
   X,
@@ -160,7 +161,7 @@ export default function WorkWindowModal() {
     if (activeWorkId === 4) {
       toast.info('WORK 4 ล็อก NO_AUTO_PRINT · ใช้พรีวิว A6');
       closeWorkWindow();
-      document.getElementById('work4-a6-preview-panel')?.scrollIntoView({ behavior: 'smooth' });
+      focusBoardElement('work4-a6-preview-panel');
       return;
     }
     window.print();

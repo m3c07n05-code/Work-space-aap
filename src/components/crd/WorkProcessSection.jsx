@@ -32,8 +32,9 @@ import BranchAndOneDriveHub from '@/components/crd/BranchAndOneDriveHub';
 import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
+import { focusBoardElement } from '@/lib/board-tabs';
 
-export default function WorkProcessSection() {
+export default function WorkProcessSection({ view = 'works' } = {}) {
   const { workData, workConfigs = WORK_CONFIGS, addWorkItem, activeWorkId, setActiveWorkId } = useWorkStore();
   const { tone } = useThemeTone();
   const [selectedWorkId, setSelectedWorkId] = useState(activeWorkId || 1);
@@ -247,8 +248,7 @@ export default function WorkProcessSection() {
   const handlePrint = () => {
     if (selectedWorkId === 4) {
       toast.info('WORK 4 ล็อก NO_AUTO_PRINT · เปิดพรีวิว A6 (105x148mm) ด้านล่างแทนการสั่งพิมพ์');
-      const el = document.getElementById('work4-a6-preview-panel');
-      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      focusBoardElement('work4-a6-preview-panel');
       return;
     }
     window.print();
@@ -258,6 +258,7 @@ export default function WorkProcessSection() {
     <section id="crd-work-section" className="work-list pt-5 pb-10 md:pt-7 md:pb-12 crd-canvas-frost">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
 
+        {view === 'works' && (<>
         {/* 1. Compact 4-Pill KPI Summary Row */}
         <div
           data-front-kpi-strip
@@ -994,13 +995,20 @@ export default function WorkProcessSection() {
           </div>
         </div>
 
+        </>)}
+
+        {view === 'branches' && (<>
         <BranchAndOneDriveHub />
         <CooperativeAnalyticsDashboard
           selectedWorkId={selectedWorkId}
           onSelectWorkStage={handleSelectWorkFromDashboard}
         />
 
-        {/* Wide Desktop Multi-Column: Google Workspace Hub + Gemini AI Copilot */}
+        </>)}
+
+        {view === 'workspace' && (
+        /* Wide Desktop Multi-Column: Google Workspace Hub + Gemini AI Copilot */
+        <>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-w-0">
           <div className="xl:col-span-7 min-w-0">
             <GoogleWorkspaceHubBento selectedWorkId={selectedWorkId} />
@@ -1009,6 +1017,7 @@ export default function WorkProcessSection() {
             <GeminiCopilotBento selectedWorkId={selectedWorkId} />
           </div>
         </div>
+        </>)}
 
       </div>
     </section>

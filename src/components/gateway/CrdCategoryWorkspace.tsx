@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   BookOpen,
@@ -18,7 +18,14 @@ import {
   ShieldCheck,
   Terminal,
 } from 'lucide-react';
-import { LiquidNavbar, NimbusIcons, type LiquidNavItem } from '@/components/ui/liquid-glass-navbar';
+import BoardTabs from '@/components/gateway/BoardTabs';
+import {
+  BOARD_TABS,
+  BOARD_TAB_EVENT,
+  focusBoardElement,
+  resolveTab,
+  type BoardTabEventDetail,
+} from '@/lib/board-tabs';
 import { LiquidAccordion } from '@/components/ui/liquid-glass-accordion';
 import { useThemeTone } from '@/lib/use-theme-tone';
 import type { CrdGatewayCategory } from '@/lib/workspace-ui-store';
@@ -91,15 +98,6 @@ const SECURITY_RULES_MATRIX = [
   },
 ];
 
-function scrollSmoothToId(id: string) {
-  if (typeof document === 'undefined') return;
-  const el = document.getElementById(id);
-  if (!el) return;
-  const headerOffset = window.innerWidth >= 768 ? 92 : 68;
-  const targetTop = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
-  window.scrollTo({ top: targetTop, behavior: 'smooth' });
-}
-
 export default function CrdCategoryWorkspace({
   activeCategory,
   onSelectCategory,
@@ -107,7 +105,36 @@ export default function CrdCategoryWorkspace({
   const navigate = useNavigate();
   const { tone } = useThemeTone();
 
-  const [subNavIndex, setSubNavIndex] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = resolveTab(activeCategory, searchParams.get('tab'));
+  const boardTabs = BOARD_TABS[activeCategory];
+
+  const selectTab = useCallback(
+    (tabId: string, opts: { scrollTop?: boolean } = {}) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('tab', tabId);
+          return next;
+        },
+        { replace: false }
+      );
+      if (opts.scrollTop !== false && typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    },
+    [setSearchParams]
+  );
+
+  // ทางเข้าเดิม (dispatcher / modal / print) ขอเปิดแท็บผ่าน event
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const tab = (e as CustomEvent<BoardTabEventDetail>).detail?.tab;
+      if (tab) selectTab(tab, { scrollTop: false });
+    };
+    window.addEventListener(BOARD_TAB_EVENT, handler);
+    return () => window.removeEventListener(BOARD_TAB_EVENT, handler);
+  }, [selectTab]);
   const [scriptDraft, setScriptDraft] = useState<SmartScriptDraft | null>(null);
   const [isGasModalOpen, setIsGasModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -116,10 +143,6 @@ export default function CrdCategoryWorkspace({
   const [siteAuditReport, setSiteAuditReport] = useState<SiteAuditReport | null>(null);
   const [isRunningAudit, setIsRunningAudit] = useState(false);
   const [jobHistory, setJobHistory] = useState<CrdJobRecord[]>([]);
-
-  useEffect(() => {
-    setSubNavIndex(0);
-  }, [activeCategory]);
 
   useEffect(() => {
     return subscribeCrdJobHistory(setJobHistory);
@@ -137,92 +160,18 @@ export default function CrdCategoryWorkspace({
 
   const handleApplySmartDraft = useCallback((draft: SmartScriptDraft) => {
     setScriptDraft(draft);
-    setTimeout(() => scrollSmoothToId('crd-script-runner'), 80);
+    focusBoardElement('crd-script-runner');
   }, []);
 
   const handleSelectWorkFromGateway = useCallback(
     (workId: number) => {
       setActiveWorkId(workId);
       onSelectCategory('frontend');
-      setTimeout(() => scrollSmoothToId('active-work-control-panel'), 120);
+      focusBoardElement('active-work-control-panel');
     },
     [onSelectCategory]
   );
 
-  const viewSubNavItems: LiquidNavItem[] = useMemo(() => {
-    if (activeCategory === 'frontend') {
-      return [
-        {
-          label: 'WORK 1–9',
-          icon: NimbusIcons.work,
-          fx: 'pop',
-          onClick: () => scrollSmoothToId('work-isolated-panel'),
-        },
-        {
-          label: 'WORK 4 (A6)',
-          icon: NimbusIcons.grid,
-          fx: 'drop',
-          onClick: () => scrollSmoothToId('work4-a6-preview-panel'),
-        },
-        {
-          label: '10 สาขา',
-          icon: NimbusIcons.globe,
-          fx: 'spin',
-          onClick: () => scrollSmoothToId('branch-onedrive-hub'),
-        },
-        {
-          label: 'Workspace',
-          icon: NimbusIcons.home,
-          fx: 'glow',
-          onClick: () => scrollSmoothToId('crd-workspace-hub'),
-        },
-      ];
-    }
-
-    if (activeCategory === 'backend') {
-      return [
-        {
-          label: 'สร้างสคริปต์',
-          icon: NimbusIcons.drop,
-          fx: 'glow',
-          onClick: () => scrollSmoothToId('smart-first-script-flow'),
-        },
-        {
-          label: 'รัน Sandbox',
-          icon: NimbusIcons.grid,
-          fx: 'pop',
-          onClick: () => scrollSmoothToId('crd-script-runner'),
-        },
-        {
-          label: 'Code.gs',
-          icon: NimbusIcons.globe,
-          fx: 'wave',
-          onClick: () => scrollSmoothToId('backend-engine-tools'),
-        },
-      ];
-    }
-
-    return [
-      {
-        label: 'Gateway',
-        icon: NimbusIcons.home,
-        fx: 'glow',
-        onClick: () => scrollSmoothToId('security-gateway-hub'),
-      },
-      {
-        label: 'Stop Gates',
-        icon: NimbusIcons.globe,
-        fx: 'spin',
-        onClick: () => scrollSmoothToId('security-audit-panel'),
-      },
-      {
-        label: 'Logs',
-        icon: NimbusIcons.grid,
-        fx: 'wave',
-        onClick: () => scrollSmoothToId('security-utilities'),
-      },
-    ];
-  }, [activeCategory]);
 
   return (
     <div id="crd-category-workspace" className="w-full min-w-0 crd-canvas-frost">
@@ -248,22 +197,25 @@ export default function CrdCategoryWorkspace({
             )}
           </span>
 
-          <div className="max-w-full overflow-x-auto scrollbar-hide">
-            <LiquidNavbar
-              items={viewSubNavItems}
-              active={subNavIndex}
-              tone={tone}
-              onChange={(idx) => setSubNavIndex(idx)}
-            />
-          </div>
+          <BoardTabs
+            tabs={boardTabs}
+            active={activeTab}
+            onChange={(id) => selectTab(id)}
+            idPrefix={'board-' + activeCategory}
+          />
         </div>
       </div>
 
       {/* BOARD 1: FRONT OFFICE */}
       {activeCategory === 'frontend' && (
-        <div key="category-frontend" className="min-w-0 space-y-2 pb-12">
-          <WorkProcessSection />
-          <Work4A6PreviewPanel />
+        <div
+          key="category-frontend"
+          role="tabpanel"
+          id="board-frontend-panel"
+          aria-labelledby={'board-frontend-tab-' + activeTab}
+          className="min-w-0 space-y-2 pb-12"
+        >
+          {activeTab !== 'a6' ? <WorkProcessSection view={activeTab} /> : <Work4A6PreviewPanel />}
         </div>
       )}
 
@@ -273,6 +225,7 @@ export default function CrdCategoryWorkspace({
           key="category-backend"
           className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
+          {activeTab === 'cutoff' && (
           <React.Suspense
             fallback={
               <div className="bento-card p-5 text-xs text-muted-foreground">
@@ -283,8 +236,10 @@ export default function CrdCategoryWorkspace({
             <MonthlyCutoffCard />
             <ColumnMapperStudio />
           </React.Suspense>
+          )}
 
           {/* Wide Desktop Multi-Column: Smart Script Generator + Live Sandbox Runner */}
+          {activeTab === 'script' && (
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-w-0">
             <div className="xl:col-span-4 min-w-0">
               <SmartFirstScriptFlow onApplyDraft={handleApplySmartDraft} />
@@ -293,8 +248,10 @@ export default function CrdCategoryWorkspace({
               <LiveScriptRunnerStudio startBlank={true} externalDraft={scriptDraft} />
             </div>
           </div>
+          )}
 
           {/* Collapsed Additive Code.gs + Single Export Trigger */}
+          {activeTab === 'tools' && (
           <div id="backend-engine-tools" className="bento-card p-5 sm:p-6 space-y-4 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -331,6 +288,7 @@ export default function CrdCategoryWorkspace({
               ]}
             />
           </div>
+          )}
         </section>
       )}
 
@@ -340,6 +298,7 @@ export default function CrdCategoryWorkspace({
           key="category-security"
           className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
+          {activeTab === 'gate' && (<>
           <React.Suspense
             fallback={
               <div className="bento-card p-5 text-xs text-muted-foreground">
@@ -363,7 +322,9 @@ export default function CrdCategoryWorkspace({
               onOpenLogsModal={() => setIsLogsModalOpen(true)}
             />
           </div>
+          </>)}
 
+          {activeTab === 'audit' && (
           <div id="security-audit-panel" className="space-y-5 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -429,8 +390,10 @@ export default function CrdCategoryWorkspace({
 
             <StopGatesAuditClean onOpenLogsModal={() => setIsLogsModalOpen(true)} />
           </div>
+          )}
 
           {/* 4. General Utilities + Real Job History */}
+          {activeTab === 'utilities' && (
           <div id="security-utilities" className="space-y-6 min-w-0">
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -521,6 +484,7 @@ export default function CrdCategoryWorkspace({
               </div>
             </div>
           </div>
+          )}
         </section>
       )}
 
