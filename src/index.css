@@ -379,6 +379,52 @@ body,
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
+/* Scoped mobile FloatingBottomDock Nimbus Waterline LiquidNavbar sizing & legibility
+   (strictly scoped to .crd-mobile-bottom-nav so top LiquidNavbar tabs remain 100% untouched) */
+.crd-mobile-bottom-nav .crd-bottom-dock-liquid.nimbus-nav {
+  --n-tint: rgba(255, 255, 255, 0.72);
+  --n-fg: #0b132b;
+  --n-fg-soft: rgba(15, 23, 42, 0.68);
+  --n-rim: rgba(255, 255, 255, 0.92);
+  max-width: calc(100vw - 16px);
+}
+
+.crd-mobile-bottom-nav .crd-bottom-dock-liquid.nimbus-nav[data-tone="dark"] {
+  --n-tint: rgba(15, 23, 42, 0.78);
+  --n-fg: #f8fafc;
+  --n-fg-soft: rgba(226, 232, 240, 0.72);
+  --n-rim: rgba(255, 255, 255, 0.34);
+}
+
+.crd-mobile-bottom-nav .crd-bottom-dock-liquid .nimbus-item {
+  height: 44px;
+  padding: 0 11px;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.crd-mobile-bottom-nav .crd-bottom-dock-liquid .nimbus-label {
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+
+.crd-mobile-bottom-nav .crd-bottom-dock-liquid .nv-ico svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 360px) {
+  .crd-mobile-bottom-nav .crd-bottom-dock-liquid .nimbus-item {
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .crd-mobile-bottom-nav .crd-bottom-dock-liquid .nimbus-label {
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 767px) {
   #app,
   .main-content,
