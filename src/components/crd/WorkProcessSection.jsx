@@ -28,6 +28,7 @@ import CooperativeAnalyticsDashboard from '@/components/crd/CooperativeAnalytics
 import CrdLiveOperationsPanel from '@/components/crd/CrdLiveOperationsPanel';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
 import GoogleWorkspaceHubBento from '@/components/crd/GoogleWorkspaceHubBento';
+import CrdTaskBoardCard from '@/components/crd/CrdTaskBoardCard';
 import BranchAndOneDriveHub from '@/components/crd/BranchAndOneDriveHub';
 import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
@@ -984,6 +985,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
         {view === 'workspace' && (
         /* Wide Desktop Multi-Column: Google Workspace Hub + Gemini AI Copilot */
         <>
+        <CrdTaskBoardCard />
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-w-0">
           <div className="xl:col-span-7 min-w-0">
             <GoogleWorkspaceHubBento selectedWorkId={selectedWorkId} />
