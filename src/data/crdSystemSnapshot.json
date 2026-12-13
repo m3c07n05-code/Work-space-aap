@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07 07:20:22",
+  "updated_at": "2026-12-13 15:58:00",
   "zero_pii": true,
   "stations": [
     {
@@ -15,16 +15,16 @@
       "label": "คลังแม่แบบ",
       "folder": "#05 แม่แบบ WORK 1–9",
       "mode": "Read-Only",
-      "files": 78,
-      "latest": "2026-12-03"
+      "files": 0,
+      "latest": "-"
     },
     {
       "id": "S3",
       "label": "จุดพักตรวจ",
       "folder": "#00 ศูนย์รวมงานพร้อมตรวจ",
       "mode": "Script Output",
-      "files": 59,
-      "latest": "2026-12-07"
+      "files": 0,
+      "latest": "-"
     },
     {
       "id": "S4",
@@ -32,7 +32,7 @@
       "folder": "2026 (Write-Gate)",
       "mode": "Owner Only",
       "files": 1038,
-      "latest": "2026-12-03"
+      "latest": "2026-12-09"
     }
   ],
   "finish_groups": [

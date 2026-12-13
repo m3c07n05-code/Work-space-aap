@@ -3,6 +3,29 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-13 16:12:00 Asia/Bangkok] — Stage 2 WORK 1 Excel V2 Pre-Computed Zero-PII Drill-Down Explorer (`Work1ResolutionExplorer`)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-UI-WORK1-V2-DRILLDOWN-20261213`
+- อัปเกรด Stage 2 ของ `<Work1Board />` (`src/components/work/Work1Board.tsx`, `src/lib/work1-live.ts`, `src/components/work/Work1ResolutionExplorer.tsx`) ให้แสดงข้อมูลสรุปจาก Excel V2 แบบ Pre-Computed Zero-PII (`src/data/work1ResolutionSnapshot.json`: 431 ราย / 673 สัญญา, 5 กลุ่มสถานะ, 40 รอบมติ, 32 เดือน) โดยไม่คำนวณไฟล์ Excel ฝั่งเบราว์เซอร์
+- คง Bright Light Tone (`bento-card`, `bento-pill-btn`) และ Nimbus Waterline `LiquidNavbar` (`compact={false}`, 4 แท็บ Front Office) ครบ 100%, คง `<Work1Board showKpi={false} />` ใน `WorkProcessSection.jsx` โดยไม่ซ้ำ `<Work1KpiStrip />`, ไม่เพิ่มแท็บระดับบน และไม่แตะ `api/*`, `backendGateway.ts`, `work4Service.ts`, `Work4A6PreviewPanel.tsx`, `D:\CRD_GOOGLE\`
+- Category: Front-End (WORK 1 Stage 2 Zero-PII Drill-Down Cards, Group/Round/Month Filter Pills, Responsive Slide-Over Drawer via `sheet.jsx`), Data Snapshot (`work1ResolutionSnapshot.json`, `work1LiveStatus.json`, `crdSystemSnapshot.json`)
+
+### ไฟล์ที่เปลี่ยนแปลง
+- `src/lib/work1-live.ts`: เพิ่ม TypeScript types และ selector functions แบบ 0ms (`getWork1ResolutionSnapshot`, `computeResolutionOverview`, `getRoundDrilldownForBucket`) พร้อมฟิลด์มติ คณง. (`committeeTerminated`, `committeeNotTerminated`, `committeeSnapshotAt`) โดยคง `summarizeWork1` เดิมครบถ้วน
+- `src/components/work/Work1ResolutionExplorer.tsx` (Created): แสดง Zero-PII Status Strip (`generated_at`, `threshold_days: 60`), Quick Filter Pills (`ทั้งหมด | พ้น พม. | พ้น พม+สัญญาอื่น`) + Resolution Round selector (40 รอบ) + Month selector (32 เดือน), 5 Status Bucket Cards (`0_รอมติ` ถึง `4_ครบเกณฑ์ส่งพ้นจริง`) และ Bright Light Drill-Down Drawer (`Sheet`) แยกรายรอบมติพร้อมสัดส่วน พ้น พม. vs พ้น พม+สัญญาอื่น (รองรับ ESC, ปุ่มปิด, backdrop click)
+- `src/components/work/Work1Board.tsx` & `src/components/ui/sheet.jsx`: เชื่อมสรุปมติ คณง. 4 ช่อง (355/76/202/153) และ `<Work1ResolutionExplorer />` ใน Stage 2 พร้อมปุ่ม `ไปขั้น WORK 2` / `ดูแผนงาน WORK 1` และปรับ animation ปิด `Sheet` ให้ตอบสนองไว 0.2s
+- `src/data/{work1ResolutionSnapshot.json,work1LiveStatus.json,crdSystemSnapshot.json}`: สแนปชอต Pre-Computed Zero-PII ล่าสุด (431 ราย / 673 สัญญา)
+- `tests/work1_v2_resolution_contract.test.ts` & `package.json`: เพิ่ม contract test ตรวจ Zero-PII, ยอด 5 buckets `[76,202,51,16,86]`, KPIs, filters และ round drill-down
+
+### การตรวจสอบ (Verification Results — 2026-12-13 16:12:00 Asia/Bangkok)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npx eslint .`: PASS (0 errors)
+- `npm run build` (`vite build`): PASS (0 errors)
+- `npm test` (7/7 suites): PASS (`phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `work1_cloudflare_prep` 4/4, `vercel_api_routes` 6/6, `ui_tabs_work1_contract` 4/4, `work1_v2_resolution_contract` 4/4)
+- Headless Chrome (`1280×800` & `390×844` on built `dist/`): PASS (0px horizontal overflow, Group pills, Round selector, 5 bucket cards, Drill-Down Drawer open/close, 1 KPI strip, `ไปขั้น WORK 2`, 0 app JS runtime errors)
+- Git Status: Local commit ready on `main` (Hold `git push` awaiting owner confirmation)
+
 ## [2026-12-13 01:36:00 Asia/Bangkok] — Restore Nimbus Waterline `LiquidNavbar` Tabs Across 3 Boards & Merge Standalone WORK 1 Tab into `WORK 1–9`
 
 ### ข้อกำหนดที่เกี่ยวข้อง

@@ -9,6 +9,7 @@ import {
 } from '@/lib/work1-live';
 import { setActiveWorkId } from '@/lib/crd-work-store';
 import { dispatchBoardTab, focusBoardElement } from '@/lib/board-tabs';
+import Work1ResolutionExplorer from '@/components/work/Work1ResolutionExplorer';
 
 const STATE_CLASS: Record<BranchState, string> = {
   w1: 'bg-emerald-600 text-white',
@@ -98,10 +99,17 @@ export default function Work1Board({
         </p>
       </section>
 
-      <section className="bento-card p-5 space-y-3">
-        <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
-          ขั้น 2 · มติ คณง. และส่งต่อ WORK 2–4
-        </h2>
+      <section className="bento-card p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
+            ขั้น 2 · มติ คณง. และส่งต่อ WORK 2–4
+          </h2>
+          {s.committeeSnapshotAt && (
+            <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+              มติ ณ {s.committeeSnapshotAt}
+            </span>
+          )}
+        </div>
         {s.committeeResolved === null && s.committeePending === null ? (
           <div className="rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground space-y-1">
             <div className="font-semibold text-foreground">ยังไม่มีข้อมูลจาก CMS-2</div>
@@ -111,11 +119,16 @@ export default function Work1Board({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
-            <Counter label="มติแล้ว" value={String(s.committeeResolved ?? '—')} hint="หน่วย: ราย" />
-            <Counter label="รอมติ" value={String(s.committeePending ?? '—')} hint="หน่วย: ราย" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Counter label="มีมติ คณง. แล้ว" value={String(s.committeeResolved ?? '—')} hint="หน่วย: ราย" />
+            <Counter label="รอมติ คณง." value={String(s.committeePending ?? '—')} hint="หน่วย: ราย" />
+            <Counter label="พ้นจริงแล้ว" value={String(s.committeeTerminated ?? '—')} hint="หน่วย: ราย" />
+            <Counter label="มีมติยังไม่พ้นจริง" value={String(s.committeeNotTerminated ?? '—')} hint="รวมชะลอ/ติดตาม/ครบเกณฑ์" />
           </div>
         )}
+
+        <Work1ResolutionExplorer />
+
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

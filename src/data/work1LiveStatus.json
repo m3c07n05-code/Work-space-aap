@@ -186,5 +186,10 @@
       "w1_files": 0,
       "status": "MISSING"
     }
-  ]
+  ],
+  "committee_resolved": 355,
+  "committee_pending": 76,
+  "committee_terminated": 202,
+  "committee_not_terminated": 153,
+  "committee_snapshot_at": "2026-12-13 15:58:01"
 }

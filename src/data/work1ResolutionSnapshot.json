@@ -1,0 +1,4500 @@
+{
+  "schema_version": "2.0.0",
+  "zero_pii": true,
+  "source_file": "02_ฐานข้อมูลสะสม_และมติคณง_พ้นสมาชิกภาพ_V2_FORMULA.xlsx",
+  "generated_at": "2026-12-13 15:58:01",
+  "threshold_days": 60,
+  "kpis": {
+    "total_members": 431,
+    "total_contracts": 673,
+    "resolved_members": 355,
+    "pending_members": 76,
+    "terminated_members": 202,
+    "resolved_not_terminated_members": 153,
+    "paid_after_resolution_members": 51,
+    "monitoring_members": 16,
+    "overdue_ready_members": 86
+  },
+  "buckets": [
+    {
+      "code": "0_รอมติ",
+      "slug": "pending",
+      "label": "รอมติ คณง.",
+      "members": 76,
+      "contracts": 233,
+      "pct_members": 17.6,
+      "by_group": {
+        "pm_only": {
+          "members": 14,
+          "contracts": 14
+        },
+        "pm_plus_other": {
+          "members": 62,
+          "contracts": 219
+        }
+      }
+    },
+    {
+      "code": "1_พ้นจริงแล้ว",
+      "slug": "terminated",
+      "label": "พ้นจริงแล้ว",
+      "members": 202,
+      "contracts": 251,
+      "pct_members": 46.9,
+      "by_group": {
+        "pm_only": {
+          "members": 114,
+          "contracts": 114
+        },
+        "pm_plus_other": {
+          "members": 88,
+          "contracts": 137
+        }
+      }
+    },
+    {
+      "code": "2_ชะลอ/ชำระหลังมติ",
+      "slug": "deferred_paid",
+      "label": "ชะลอ/ชำระหลังมติ",
+      "members": 51,
+      "contracts": 51,
+      "pct_members": 11.8,
+      "by_group": {
+        "pm_only": {
+          "members": 36,
+          "contracts": 36
+        },
+        "pm_plus_other": {
+          "members": 15,
+          "contracts": 15
+        }
+      }
+    },
+    {
+      "code": "3_รอติดตาม (ยังไม่ชำระ)",
+      "slug": "monitoring",
+      "label": "รอติดตาม (ยังไม่ชำระ)",
+      "members": 16,
+      "contracts": 20,
+      "pct_members": 3.7,
+      "by_group": {
+        "pm_only": {
+          "members": 8,
+          "contracts": 8
+        },
+        "pm_plus_other": {
+          "members": 8,
+          "contracts": 12
+        }
+      }
+    },
+    {
+      "code": "4_ครบเกณฑ์ส่งพ้นจริง",
+      "slug": "ready_to_terminate",
+      "label": "ครบเกณฑ์ส่งพ้นจริง",
+      "members": 86,
+      "contracts": 118,
+      "pct_members": 20.0,
+      "by_group": {
+        "pm_only": {
+          "members": 11,
+          "contracts": 11
+        },
+        "pm_plus_other": {
+          "members": 75,
+          "contracts": 107
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "pm_only",
+      "label": "พ้น พม.",
+      "members": 183,
+      "contracts": 183,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 14,
+          "contracts": 14
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 114,
+          "contracts": 114
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 36,
+          "contracts": 36
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 8,
+          "contracts": 8
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 11,
+          "contracts": 11
+        }
+      }
+    },
+    {
+      "id": "pm_plus_other",
+      "label": "พ้น พม+สัญญาอื่น",
+      "members": 248,
+      "contracts": 490,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 62,
+          "contracts": 219
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 88,
+          "contracts": 137
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 15,
+          "contracts": 15
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 8,
+          "contracts": 12
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 75,
+          "contracts": 107
+        }
+      }
+    }
+  ],
+  "months": [
+    {
+      "month_key": "2569-11",
+      "label": "พ.ย. 2569",
+      "members": 16,
+      "contracts": 20,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 16,
+          "contracts": 20
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2569-10",
+      "label": "ต.ค. 2569",
+      "members": 10,
+      "contracts": 18,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 10,
+          "contracts": 18
+        }
+      }
+    },
+    {
+      "month_key": "2569-09",
+      "label": "ก.ย. 2569",
+      "members": 8,
+      "contracts": 15,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 8,
+          "contracts": 15
+        }
+      }
+    },
+    {
+      "month_key": "2569-08",
+      "label": "ส.ค. 2569",
+      "members": 22,
+      "contracts": 23,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 15,
+          "contracts": 15
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 4
+        }
+      }
+    },
+    {
+      "month_key": "2569-07",
+      "label": "ก.ค. 2569",
+      "members": 20,
+      "contracts": 31,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 7,
+          "contracts": 7
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 4,
+          "contracts": 4
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 9,
+          "contracts": 20
+        }
+      }
+    },
+    {
+      "month_key": "2569-06",
+      "label": "มิ.ย. 2569",
+      "members": 10,
+      "contracts": 10,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 5,
+          "contracts": 5
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      }
+    },
+    {
+      "month_key": "2569-05",
+      "label": "พ.ค. 2569",
+      "members": 21,
+      "contracts": 21,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 9,
+          "contracts": 9
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 4,
+          "contracts": 4
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 8,
+          "contracts": 8
+        }
+      }
+    },
+    {
+      "month_key": "2569-04",
+      "label": "เม.ย. 2569",
+      "members": 9,
+      "contracts": 9,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 4,
+          "contracts": 4
+        }
+      }
+    },
+    {
+      "month_key": "2569-03",
+      "label": "มี.ค. 2569",
+      "members": 6,
+      "contracts": 6,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 2,
+          "contracts": 2
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 3
+        }
+      }
+    },
+    {
+      "month_key": "2569-02",
+      "label": "ก.พ. 2569",
+      "members": 3,
+      "contracts": 3,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 2,
+          "contracts": 2
+        }
+      }
+    },
+    {
+      "month_key": "2569-01",
+      "label": "ม.ค. 2569",
+      "members": 16,
+      "contracts": 16,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 5,
+          "contracts": 5
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 6,
+          "contracts": 6
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 5,
+          "contracts": 5
+        }
+      }
+    },
+    {
+      "month_key": "2568-12",
+      "label": "ธ.ค. 2568",
+      "members": 7,
+      "contracts": 7,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 2,
+          "contracts": 2
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 4,
+          "contracts": 4
+        }
+      }
+    },
+    {
+      "month_key": "2568-11",
+      "label": "พ.ย. 2568",
+      "members": 9,
+      "contracts": 9,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 8,
+          "contracts": 8
+        }
+      }
+    },
+    {
+      "month_key": "2568-10",
+      "label": "ต.ค. 2568",
+      "members": 10,
+      "contracts": 10,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 9,
+          "contracts": 9
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2568-09",
+      "label": "ก.ย. 2568",
+      "members": 15,
+      "contracts": 15,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 12,
+          "contracts": 12
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 3
+        }
+      }
+    },
+    {
+      "month_key": "2568-08",
+      "label": "ส.ค. 2568",
+      "members": 12,
+      "contracts": 12,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 8,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 3,
+          "contracts": 3
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      }
+    },
+    {
+      "month_key": "2568-07",
+      "label": "ก.ค. 2568",
+      "members": 9,
+      "contracts": 9,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 8,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2568-06",
+      "label": "มิ.ย. 2568",
+      "members": 11,
+      "contracts": 11,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 9,
+          "contracts": 9
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 2,
+          "contracts": 2
+        }
+      }
+    },
+    {
+      "month_key": "2568-05",
+      "label": "พ.ค. 2568",
+      "members": 2,
+      "contracts": 2,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 2,
+          "contracts": 2
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2568-04",
+      "label": "เม.ย. 2568",
+      "members": 10,
+      "contracts": 10,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 8,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      }
+    },
+    {
+      "month_key": "2568-03",
+      "label": "มี.ค. 2568",
+      "members": 4,
+      "contracts": 4,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2568-02",
+      "label": "ก.พ. 2568",
+      "members": 23,
+      "contracts": 23,
+      "rounds_count": 3,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 19,
+          "contracts": 19
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 3
+        }
+      }
+    },
+    {
+      "month_key": "2568-01",
+      "label": "ม.ค. 2568",
+      "members": 29,
+      "contracts": 29,
+      "rounds_count": 3,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 19,
+          "contracts": 19
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 3,
+          "contracts": 3
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 7,
+          "contracts": 7
+        }
+      }
+    },
+    {
+      "month_key": "2567-12",
+      "label": "ธ.ค. 2567",
+      "members": 13,
+      "contracts": 22,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 12,
+          "contracts": 21
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2567-11",
+      "label": "พ.ย. 2567",
+      "members": 12,
+      "contracts": 20,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 11,
+          "contracts": 17
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 3
+        }
+      }
+    },
+    {
+      "month_key": "2567-10",
+      "label": "ต.ค. 2567",
+      "members": 12,
+      "contracts": 19,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 12,
+          "contracts": 19
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2567-09",
+      "label": "ก.ย. 2567",
+      "members": 5,
+      "contracts": 10,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 2
+        }
+      }
+    },
+    {
+      "month_key": "2567-08",
+      "label": "ส.ค. 2567",
+      "members": 8,
+      "contracts": 15,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 7,
+          "contracts": 14
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2567-07",
+      "label": "ก.ค. 2567",
+      "members": 10,
+      "contracts": 25,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 7,
+          "contracts": 20
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 2,
+          "contracts": 2
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 3
+        }
+      }
+    },
+    {
+      "month_key": "2567-06",
+      "label": "มิ.ย. 2567",
+      "members": 9,
+      "contracts": 12,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 9,
+          "contracts": 12
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    },
+    {
+      "month_key": "2511-10",
+      "label": "ต.ค. 2511",
+      "members": 4,
+      "contracts": 4,
+      "rounds_count": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 3,
+          "contracts": 3
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      }
+    },
+    {
+      "month_key": "0000-00",
+      "label": "ยังไม่ระบุเดือน/รอมติ",
+      "members": 76,
+      "contracts": 233,
+      "rounds_count": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 75,
+          "contracts": 232
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 14/69",
+      "meeting_date": "2026-11-27",
+      "month_key": "2569-11",
+      "month_label": "พ.ย. 2569",
+      "members": 8,
+      "contracts": 9,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 8,
+          "contracts": 9
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 4,
+              "contracts": 4
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 4,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 4,
+              "contracts": 5
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R001"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 13/69",
+      "meeting_date": "2026-11-16",
+      "month_key": "2569-11",
+      "month_label": "พ.ย. 2569",
+      "members": 8,
+      "contracts": 11,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 8,
+          "contracts": 11
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 4,
+              "contracts": 4
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 4,
+          "contracts": 7,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 4,
+              "contracts": 7
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R002"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 11/69",
+      "meeting_date": "2026-10-05",
+      "month_key": "2569-10",
+      "month_label": "ต.ค. 2569",
+      "members": 10,
+      "contracts": 18,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 10,
+          "contracts": 18
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 4,
+              "contracts": 4
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 6,
+          "contracts": 14,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 6,
+              "contracts": 14
+            }
+          }
+        }
+      },
+      "id": "R003"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 10/69",
+      "meeting_date": "2026-08-08",
+      "month_key": "2569-08",
+      "month_label": "ส.ค. 2569",
+      "members": 19,
+      "contracts": 26,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 9,
+          "contracts": 9
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 10,
+          "contracts": 17
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 11,
+          "contracts": 11,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 9,
+              "contracts": 9
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 2,
+              "contracts": 2
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 8,
+          "contracts": 15,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 8,
+              "contracts": 15
+            }
+          }
+        }
+      },
+      "id": "R004"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 9/69",
+      "meeting_date": "2026-08-18",
+      "month_key": "2569-08",
+      "month_label": "ส.ค. 2569",
+      "members": 11,
+      "contracts": 12,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 6,
+          "contracts": 6
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 2
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 7,
+          "contracts": 7,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 4,
+              "contracts": 4
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 3,
+              "contracts": 3
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 4,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 3,
+              "contracts": 3
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 2
+            }
+          }
+        }
+      },
+      "id": "R005"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 8/69",
+      "meeting_date": "2026-07-27",
+      "month_key": "2569-07",
+      "month_label": "ก.ค. 2569",
+      "members": 13,
+      "contracts": 22,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 6,
+          "contracts": 6
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 6,
+          "contracts": 15
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 7,
+          "contracts": 7,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 6,
+              "contracts": 6
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 6,
+          "contracts": 15,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 6,
+              "contracts": 15
+            }
+          }
+        }
+      },
+      "id": "R006"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 7/69",
+      "meeting_date": "2026-07-13",
+      "month_key": "2569-07",
+      "month_label": "ก.ค. 2569",
+      "members": 7,
+      "contracts": 9,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 3,
+          "contracts": 3
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 5
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 2,
+              "contracts": 2
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 3,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 2,
+              "contracts": 4
+            }
+          }
+        }
+      },
+      "id": "R007"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 6/69",
+      "meeting_date": "2026-06-26",
+      "month_key": "2569-06",
+      "month_label": "มิ.ย. 2569",
+      "members": 9,
+      "contracts": 9,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 5,
+          "contracts": 5
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 6,
+          "contracts": 6,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 4,
+              "contracts": 4
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 3,
+          "contracts": 3,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R008"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 5/69",
+      "meeting_date": "2026-06-12",
+      "month_key": "2569-06",
+      "month_label": "มิ.ย. 2569",
+      "members": 1,
+      "contracts": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 0,
+          "contracts": 0,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        }
+      },
+      "id": "R009"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 4/69",
+      "meeting_date": "2026-05-28",
+      "month_key": "2569-05",
+      "month_label": "พ.ค. 2569",
+      "members": 21,
+      "contracts": 21,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 9,
+          "contracts": 9
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 4,
+          "contracts": 4
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 8,
+          "contracts": 8
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 12,
+          "contracts": 12,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 8,
+              "contracts": 8
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 3,
+              "contracts": 3
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 9,
+          "contracts": 9,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 7,
+              "contracts": 7
+            }
+          }
+        }
+      },
+      "id": "R010"
+    },
+    {
+      "round_label": "คณง. ชุด 23 ครั้งที่ 2/69",
+      "meeting_date": "2026-04-29",
+      "month_key": "2569-04",
+      "month_label": "เม.ย. 2569",
+      "members": 9,
+      "contracts": 9,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 4,
+          "contracts": 4
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 5,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 4,
+              "contracts": 4
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 4,
+              "contracts": 4
+            }
+          }
+        }
+      },
+      "id": "R011"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 24/69",
+      "meeting_date": "2026-03-16",
+      "month_key": "2569-03",
+      "month_label": "มี.ค. 2569",
+      "members": 6,
+      "contracts": 6,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 2,
+          "contracts": 2
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 3
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 5,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 2,
+              "contracts": 2
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 3,
+              "contracts": 3
+            }
+          }
+        }
+      },
+      "id": "R012"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 23/69",
+      "meeting_date": "2026-02-11",
+      "month_key": "2569-02",
+      "month_label": "ก.พ. 2569",
+      "members": 4,
+      "contracts": 4,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 3
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 3,
+          "contracts": 3,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 2,
+              "contracts": 2
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        }
+      },
+      "id": "R013"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 21/68",
+      "meeting_date": "2026-01-29",
+      "month_key": "2569-01",
+      "month_label": "ม.ค. 2569",
+      "members": 10,
+      "contracts": 10,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 3,
+          "contracts": 3
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 7,
+          "contracts": 7
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 3,
+          "contracts": 3,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 3,
+              "contracts": 3
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 7,
+          "contracts": 7,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 7,
+              "contracts": 7
+            }
+          }
+        }
+      },
+      "id": "R014"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 20/68",
+      "meeting_date": "2026-01-16",
+      "month_key": "2569-01",
+      "month_label": "ม.ค. 2569",
+      "members": 13,
+      "contracts": 13,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 2,
+          "contracts": 2
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 6,
+          "contracts": 6
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 5,
+          "contracts": 5
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 8,
+          "contracts": 8,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 6,
+              "contracts": 6
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 5,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 5,
+              "contracts": 5
+            }
+          }
+        }
+      },
+      "id": "R015"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 18/68",
+      "meeting_date": "2025-12-15",
+      "month_key": "2568-12",
+      "month_label": "ธ.ค. 2568",
+      "members": 7,
+      "contracts": 7,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 2,
+          "contracts": 2
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 4,
+          "contracts": 4
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 3,
+          "contracts": 3,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 4,
+              "contracts": 4
+            }
+          }
+        }
+      },
+      "id": "R016"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 17/68",
+      "meeting_date": "2025-11-26",
+      "month_key": "2568-11",
+      "month_label": "พ.ย. 2568",
+      "members": 1,
+      "contracts": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 0,
+          "contracts": 0,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        }
+      },
+      "id": "R017"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 16/68",
+      "meeting_date": "2025-11-11",
+      "month_key": "2568-11",
+      "month_label": "พ.ย. 2568",
+      "members": 8,
+      "contracts": 8,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 7,
+          "contracts": 7
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 7,
+          "contracts": 7,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 7,
+              "contracts": 7
+            }
+          }
+        }
+      },
+      "id": "R018"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 15/68",
+      "meeting_date": "2025-10-27",
+      "month_key": "2568-10",
+      "month_label": "ต.ค. 2568",
+      "members": 6,
+      "contracts": 6,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 6,
+          "contracts": 6
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 6,
+          "contracts": 6,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 6,
+              "contracts": 6
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 0,
+          "contracts": 0,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R019"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 13/68",
+      "meeting_date": "2025-10-15",
+      "month_key": "2568-10",
+      "month_label": "ต.ค. 2568",
+      "members": 8,
+      "contracts": 8,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 6,
+          "contracts": 6
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 3,
+              "contracts": 3
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 3,
+              "contracts": 3
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        }
+      },
+      "id": "R020"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 10/68",
+      "meeting_date": null,
+      "month_key": "0000-00",
+      "month_label": "ยังไม่ระบุเดือน/รอมติ",
+      "members": 15,
+      "contracts": 15,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 12,
+          "contracts": 12
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 3,
+          "contracts": 3
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 8,
+          "contracts": 8,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 7,
+              "contracts": 7
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 7,
+          "contracts": 7,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 5,
+              "contracts": 5
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 2,
+              "contracts": 2
+            }
+          }
+        }
+      },
+      "id": "R021"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 9/68",
+      "meeting_date": "2025-09-29",
+      "month_key": "2568-09",
+      "month_label": "ก.ย. 2568",
+      "members": 1,
+      "contracts": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 0,
+          "contracts": 0,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R022"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 8/68",
+      "meeting_date": "2025-08-07",
+      "month_key": "2568-08",
+      "month_label": "ส.ค. 2568",
+      "members": 12,
+      "contracts": 12,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 8,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 3,
+          "contracts": 3
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 2,
+          "contracts": 2,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 10,
+          "contracts": 10,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 6,
+              "contracts": 6
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 3,
+              "contracts": 3
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        }
+      },
+      "id": "R023"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 6/68",
+      "meeting_date": "2025-07-17",
+      "month_key": "2568-07",
+      "month_label": "ก.ค. 2568",
+      "members": 9,
+      "contracts": 9,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 8,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 3,
+          "contracts": 3,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 3,
+              "contracts": 3
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 6,
+          "contracts": 6,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 5,
+              "contracts": 5
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R024"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 5/68",
+      "meeting_date": "2025-06-27",
+      "month_key": "2568-06",
+      "month_label": "มิ.ย. 2568",
+      "members": 11,
+      "contracts": 11,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 9,
+          "contracts": 9
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 2,
+          "contracts": 2
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 6,
+          "contracts": 6,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 6,
+              "contracts": 6
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 5,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 3,
+              "contracts": 3
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 2,
+              "contracts": 2
+            }
+          }
+        }
+      },
+      "id": "R025"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 4/68",
+      "meeting_date": "2025-05-27",
+      "month_key": "2568-05",
+      "month_label": "พ.ค. 2568",
+      "members": 2,
+      "contracts": 2,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 2,
+          "contracts": 2
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R026"
+    },
+    {
+      "round_label": "คณง. ชุด 22 ครั้งที่ 2/68",
+      "meeting_date": "2025-04-29",
+      "month_key": "2568-04",
+      "month_label": "เม.ย. 2568",
+      "members": 10,
+      "contracts": 10,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 8,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 1
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 5,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 5,
+              "contracts": 5
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 5,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 3,
+              "contracts": 3
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 1
+            }
+          }
+        }
+      },
+      "id": "R027"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 15/67",
+      "meeting_date": "2025-03-12",
+      "month_key": "2568-03",
+      "month_label": "มี.ค. 2568",
+      "members": 4,
+      "contracts": 4,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 4
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 2,
+          "contracts": 2,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 2,
+          "contracts": 2,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R028"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 14/67",
+      "meeting_date": "2025-02-27",
+      "month_key": "2568-02",
+      "month_label": "ก.พ. 2568",
+      "members": 11,
+      "contracts": 11,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 8,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 2,
+          "contracts": 2
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 4,
+          "contracts": 4,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 4,
+              "contracts": 4
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 7,
+          "contracts": 7,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 4,
+              "contracts": 4
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 2,
+              "contracts": 2
+            }
+          }
+        }
+      },
+      "id": "R029"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 12/67",
+      "meeting_date": "2025-02-11",
+      "month_key": "2568-02",
+      "month_label": "ก.พ. 2568",
+      "members": 11,
+      "contracts": 11,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 11,
+          "contracts": 11
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 2,
+          "contracts": 2,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 9,
+          "contracts": 9,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 9,
+              "contracts": 9
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R030"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 11/67",
+      "meeting_date": "2025-01-20",
+      "month_key": "2568-01",
+      "month_label": "ม.ค. 2568",
+      "members": 1,
+      "contracts": 1,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 1,
+          "contracts": 1
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 0,
+          "contracts": 0,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R031"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 10/67",
+      "meeting_date": "2025-01-10",
+      "month_key": "2568-01",
+      "month_label": "ม.ค. 2568",
+      "members": 21,
+      "contracts": 21,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 18,
+          "contracts": 18
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 3,
+          "contracts": 3
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 9,
+          "contracts": 9,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 7,
+              "contracts": 7
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 2,
+              "contracts": 2
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 12,
+          "contracts": 12,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 11,
+              "contracts": 11
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R032"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 9/67",
+      "meeting_date": "2024-12-03",
+      "month_key": "2567-12",
+      "month_label": "ธ.ค. 2567",
+      "members": 13,
+      "contracts": 22,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 12,
+          "contracts": 21
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 1,
+          "contracts": 1
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 8,
+          "contracts": 8,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 7,
+              "contracts": 7
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 1,
+              "contracts": 1
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 5,
+          "contracts": 14,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 5,
+              "contracts": 14
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R033"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 8/67",
+      "meeting_date": "2024-11-04",
+      "month_key": "2567-11",
+      "month_label": "พ.ย. 2567",
+      "members": 12,
+      "contracts": 20,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 11,
+          "contracts": 17
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 3
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 6,
+          "contracts": 6,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 6,
+              "contracts": 6
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 6,
+          "contracts": 14,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 5,
+              "contracts": 11
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 3
+            }
+          }
+        }
+      },
+      "id": "R034"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 7/67",
+      "meeting_date": "2024-10-03",
+      "month_key": "2567-10",
+      "month_label": "ต.ค. 2567",
+      "members": 12,
+      "contracts": 19,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 12,
+          "contracts": 19
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 5,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 5,
+              "contracts": 5
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 7,
+          "contracts": 14,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 7,
+              "contracts": 14
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R035"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 6/67",
+      "meeting_date": "2024-09-12",
+      "month_key": "2567-09",
+      "month_label": "ก.ย. 2567",
+      "members": 5,
+      "contracts": 10,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 4,
+          "contracts": 8
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 2
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 4,
+          "contracts": 9,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 3,
+              "contracts": 7
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 2
+            }
+          }
+        }
+      },
+      "id": "R036"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 5/67",
+      "meeting_date": "2024-08-09",
+      "month_key": "2567-08",
+      "month_label": "ส.ค. 2567",
+      "members": 7,
+      "contracts": 14,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 7,
+          "contracts": 14
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 2,
+          "contracts": 2,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 2
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 5,
+          "contracts": 12,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 5,
+              "contracts": 12
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R037"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 4/67",
+      "meeting_date": "2024-07-16",
+      "month_key": "2567-07",
+      "month_label": "ก.ค. 2567",
+      "members": 8,
+      "contracts": 23,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 7,
+          "contracts": 20
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 1,
+          "contracts": 3
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 1,
+          "contracts": 1,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 1,
+              "contracts": 1
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 7,
+          "contracts": 22,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 6,
+              "contracts": 19
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 1,
+              "contracts": 3
+            }
+          }
+        }
+      },
+      "id": "R038"
+    },
+    {
+      "round_label": "คณง. ชุด 21 ครั้งที่ 2/67",
+      "meeting_date": "2024-06-14",
+      "month_key": "2567-06",
+      "month_label": "มิ.ย. 2567",
+      "members": 11,
+      "contracts": 14,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 9,
+          "contracts": 12
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 2,
+          "contracts": 2
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 9,
+          "contracts": 9,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 7,
+              "contracts": 7
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 2,
+              "contracts": 2
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 2,
+          "contracts": 5,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 2,
+              "contracts": 5
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R039"
+    },
+    {
+      "round_label": "รอมติ",
+      "meeting_date": "2024-08-09",
+      "month_key": "2567-08",
+      "month_label": "ส.ค. 2567",
+      "members": 76,
+      "contracts": 233,
+      "buckets": {
+        "0_รอมติ": {
+          "members": 76,
+          "contracts": 233
+        },
+        "1_พ้นจริงแล้ว": {
+          "members": 0,
+          "contracts": 0
+        },
+        "2_ชะลอ/ชำระหลังมติ": {
+          "members": 0,
+          "contracts": 0
+        },
+        "3_รอติดตาม (ยังไม่ชำระ)": {
+          "members": 0,
+          "contracts": 0
+        },
+        "4_ครบเกณฑ์ส่งพ้นจริง": {
+          "members": 0,
+          "contracts": 0
+        }
+      },
+      "by_group": {
+        "pm_only": {
+          "members": 14,
+          "contracts": 14,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 14,
+              "contracts": 14
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        },
+        "pm_plus_other": {
+          "members": 62,
+          "contracts": 219,
+          "buckets": {
+            "0_รอมติ": {
+              "members": 62,
+              "contracts": 219
+            },
+            "1_พ้นจริงแล้ว": {
+              "members": 0,
+              "contracts": 0
+            },
+            "2_ชะลอ/ชำระหลังมติ": {
+              "members": 0,
+              "contracts": 0
+            },
+            "3_รอติดตาม (ยังไม่ชำระ)": {
+              "members": 0,
+              "contracts": 0
+            },
+            "4_ครบเกณฑ์ส่งพ้นจริง": {
+              "members": 0,
+              "contracts": 0
+            }
+          }
+        }
+      },
+      "id": "R040"
+    }
+  ]
+}

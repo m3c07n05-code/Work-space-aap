@@ -34,13 +34,15 @@ export function SheetContent({ className, children }) {
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 250 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
               "relative z-50 h-full w-full max-w-lg bg-background border-l border-border shadow-2xl flex flex-col",
               className
             )}
           >
             <button
+              type="button"
+              aria-label="ปิดหน้าต่าง"
               onClick={() => onOpenChange?.(false)}
               className="absolute right-4 top-4 rounded-xl p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
