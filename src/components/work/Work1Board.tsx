@@ -19,10 +19,10 @@ const STATE_CLASS: Record<BranchState, string> = {
 
 function Counter({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="bento-card px-4 py-3 min-w-0">
-      <span className="text-xs font-semibold text-muted-foreground block truncate">{label}</span>
-      <span className="text-2xl font-bold font-mono tabular-nums text-foreground">{value}</span>
-      <span className="text-[11px] text-muted-foreground block">{hint}</span>
+    <div className="bento-card px-4 py-3 md:px-5 md:py-4 lg:px-6 lg:py-5 min-w-0">
+      <span className="text-xs md:text-sm font-semibold text-muted-foreground block truncate">{label}</span>
+      <span className="text-2xl md:text-3xl lg:text-[34px] font-bold font-mono tabular-nums text-foreground leading-tight block mt-0.5 md:mt-1">{value}</span>
+      <span className="text-[11px] md:text-xs lg:text-sm text-muted-foreground block mt-0.5 md:mt-1">{hint}</span>
     </div>
   );
 }
@@ -31,7 +31,7 @@ function Counter({ label, value, hint }: { label: string; value: string; hint: s
 export function Work1KpiStrip(): React.ReactElement {
   const s = useMemo(getWork1Summary, []);
   return (
-    <div data-front-kpi-strip className="grid grid-cols-2 lg:grid-cols-4 gap-3 xl:gap-4">
+    <div data-front-kpi-strip className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 xl:gap-5">
       <Counter label="ส่ง WORK 1" value={`${s.sentW1}/${TOTAL_BRANCHES}`} hint="หน่วย: สาขา" />
       <Counter label="ส่งเมลรวม" value={`${s.sentAny}/${TOTAL_BRANCHES}`} hint="หน่วย: สาขา" />
       <Counter
@@ -62,56 +62,56 @@ export default function Work1Board({
     <div className="space-y-6">
       {showKpi && <Work1KpiStrip />}
 
-      <section className="bento-card p-5 space-y-3">
+      <section className="bento-card p-5 md:p-6 lg:p-7 space-y-3 md:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
+          <h2 className="font-display text-base sm:text-lg lg:text-xl font-bold text-foreground">
             ขั้น 1 · รับเข้าและตรวจ 10 สาขา
           </h2>
-          <span className="text-xs font-mono text-muted-foreground">
+          <span className="text-xs md:text-sm font-mono text-muted-foreground">
             รอบ {s.reportMonth ?? '—'} · {s.runId ?? '—'}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs md:text-sm lg:text-[15px] text-muted-foreground">
           สถานะข้อมูล (ตามบันได): <strong>{s.statusLevel}</strong>
           {s.engineStatus ? ` · เครื่องยนต์รายงาน: ${s.engineStatus}` : ''}
         </p>
 
-        <ul className="space-y-2" aria-label="สถานะรายสาขา">
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3 lg:gap-4" aria-label="สถานะรายสาขา">
           {s.branches.map((b) => (
             <li
               key={b.row_id}
-              className="rounded-xl border border-border bg-card/80 p-3 flex flex-wrap items-center justify-between gap-2"
+              className="rounded-xl border border-border bg-card/80 p-3 md:p-4 flex flex-wrap items-center justify-between gap-2.5"
             >
               <div className="min-w-0">
-                <div className="font-semibold text-sm text-foreground">{b.branch}</div>
-                <div className="text-[11px] text-muted-foreground tabular-nums">
+                <div className="font-semibold text-sm md:text-[15px] lg:text-base text-foreground">{b.branch}</div>
+                <div className="text-[11px] md:text-xs lg:text-sm text-muted-foreground tabular-nums mt-0.5">
                   ไฟล์รวม {b.total_files} · ไฟล์ WORK 1 {b.w1_files}
                 </div>
               </div>
-              <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${STATE_CLASS[b.state]}`}>
+              <span className={`px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-full text-[11px] md:text-xs lg:text-sm font-semibold shrink-0 ${STATE_CLASS[b.state]}`}>
                 {BRANCH_STATE_LABEL[b.state]}
               </span>
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
-          <Info className="h-3 w-3" /> ไม่นับศูนย์ทดสอบ · ตัวเลขเป็นรายสาขา ไม่ปนกับรายคน/รายสัญญา
+        <p className="text-[11px] md:text-xs lg:text-sm text-muted-foreground inline-flex items-center gap-1.5">
+          <Info className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" /> ไม่นับศูนย์ทดสอบ · ตัวเลขเป็นรายสาขา ไม่ปนกับรายคน/รายสัญญา
         </p>
       </section>
 
-      <section className="bento-card p-5 space-y-4">
+      <section className="bento-card p-5 md:p-6 lg:p-7 space-y-4 md:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
+          <h2 className="font-display text-base sm:text-lg lg:text-xl font-bold text-foreground">
             ขั้น 2 · มติ คณง. และส่งต่อ WORK 2–4
           </h2>
           {s.committeeSnapshotAt && (
-            <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+            <span className="text-[11px] md:text-xs lg:text-sm font-mono text-muted-foreground tabular-nums">
               มติ ณ {s.committeeSnapshotAt}
             </span>
           )}
         </div>
         {s.committeeResolved === null && s.committeePending === null ? (
-          <div className="rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground space-y-1">
+          <div className="rounded-xl border border-dashed border-border p-4 md:p-5 text-xs md:text-sm text-muted-foreground space-y-1">
             <div className="font-semibold text-foreground">ยังไม่มีข้อมูลจาก CMS-2</div>
             <div>
               ต้องให้ตัวสร้างข้อมูล (build_hub_snapshot.py) เพิ่มฟิลด์รวม:{' '}
@@ -119,7 +119,7 @@ export default function Work1Board({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 xl:gap-5">
             <Counter label="มีมติ คณง. แล้ว" value={String(s.committeeResolved ?? '—')} hint="หน่วย: ราย" />
             <Counter label="รอมติ คณง." value={String(s.committeePending ?? '—')} hint="หน่วย: ราย" />
             <Counter label="พ้นจริงแล้ว" value={String(s.committeeTerminated ?? '—')} hint="หน่วย: ราย" />
@@ -129,7 +129,7 @@ export default function Work1Board({
 
         <Work1ResolutionExplorer />
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => {
@@ -141,20 +141,20 @@ export default function Work1Board({
                 focusBoardElement('active-work-control-panel');
               }
             }}
-            className="bento-pill-btn h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="bento-pill-btn h-9 md:h-10 px-4 md:px-5 text-xs md:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>ไปขั้น WORK 2</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5 md:h-4 md:w-4" />
           </button>
           <Link
             to="/work/1/plan"
-            className="bento-pill-btn h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5"
+            className="bento-pill-btn h-9 md:h-10 px-4 md:px-5 text-xs md:text-sm font-semibold inline-flex items-center gap-1.5"
           >
-            <BookOpen className="h-3.5 w-3.5" />
+            <BookOpen className="h-3.5 w-3.5 md:h-4 md:w-4" />
             <span>ดูแผนงาน WORK 1</span>
           </Link>
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[11px] md:text-xs lg:text-sm text-muted-foreground">
           ห้ามรวมเป็นพ้นจริงก่อนผ่าน WORK 2 · ประมวลผลจริงทำบน CMS-2 เท่านั้น (เว็บแสดงผล/ควบคุม)
         </p>
       </section>

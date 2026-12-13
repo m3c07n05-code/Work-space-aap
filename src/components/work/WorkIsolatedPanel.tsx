@@ -230,17 +230,18 @@ export default function WorkIsolatedPanel({
   return (
     <section
       id="work-isolated-panel"
-      className="work-list scroll-mt-20 md:scroll-mt-28 space-y-3"
+      className="work-list scroll-mt-20 md:scroll-mt-28 space-y-3 md:space-y-4"
       aria-label="แถบเลือกขั้นตอน WORK 1–9"
     >
       <div
-        className="overflow-x-auto scrollbar-hide py-1 -mx-1 px-1"
+        className="crd-work-strip-wrap overflow-x-auto scrollbar-hide py-1 -mx-1 px-1"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         <LiquidNavbar
           tone={tone}
           compact={false}
           sound={false}
+          className="crd-work-strip-liquid"
           active={Math.max(
             0,
             workConfigs.findIndex((w) => w.id === activeWork.id)
@@ -264,35 +265,35 @@ export default function WorkIsolatedPanel({
       </div>
 
       {/* Crisp Operator Card */}
-      <div className="crd-glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="crd-glass-card rounded-2xl p-5 sm:p-6 lg:p-7 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
           <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-indigo-600 tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 text-xs md:text-sm">
+              <span className="font-mono font-bold px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-slate-900 text-white dark:bg-indigo-600 tabular-nums">
                 WORK {activeWork.id}
               </span>
               <span
-                className={`font-semibold px-2.5 py-0.5 rounded-full border text-[11px] ${activeWork.badgeColor}`}
+                className={`font-semibold px-2.5 py-0.5 md:px-3 md:py-1 rounded-full border text-[11px] md:text-xs lg:text-sm ${activeWork.badgeColor}`}
               >
                 {activeWork.status}
               </span>
-              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="font-mono tabular-nums text-[11px] md:text-xs lg:text-sm text-slate-500 dark:text-slate-400">
                 {activeWork.count}
               </span>
             </div>
 
-            <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+            <h3 className="font-display text-base sm:text-lg lg:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
               {activeWork.name}
             </h3>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 md:gap-2.5 shrink-0">
             {!gateSync.isUnlocked && !isWork5Hold && (
               <button
                 type="button"
                 data-gate-lock-badge
                 onClick={() => resolveGateLockAction(gateSync.lockReason)}
-                className="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer transition-colors"
+                className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-full text-xs md:text-sm font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer transition-colors"
               >
                 {gateSync.lockBadgeText}
               </button>
@@ -303,16 +304,16 @@ export default function WorkIsolatedPanel({
               disabled={currentRun.status === 'loading' || isWork5Hold || !gateSync.isUnlocked}
               data-isolated-dispatch-btn
               onClick={handleRunWork}
-              className="crd-btn-primary !h-9 !min-h-[36px] whitespace-nowrap"
+              className="crd-btn-primary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-5 whitespace-nowrap"
             >
               {currentRun.status === 'loading' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 md:h-4 md:w-4 animate-spin" />
               ) : isWork5Hold ? (
-                <PauseCircle className="h-3.5 w-3.5" />
+                <PauseCircle className="h-3.5 w-3.5 md:h-4 md:w-4" />
               ) : !gateSync.isUnlocked ? (
-                <Lock className="h-3.5 w-3.5" />
+                <Lock className="h-3.5 w-3.5 md:h-4 md:w-4" />
               ) : (
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5 md:h-4 md:w-4" />
               )}
               <span>
                 {isWork5Hold ? 'รอเชื่อม' : `รัน WORK ${activeWork.id}`}
@@ -324,23 +325,23 @@ export default function WorkIsolatedPanel({
               onClick={() => setShowTechInfo((prev) => !prev)}
               aria-expanded={showTechInfo}
               title="ข้อมูลสเปกและโครงสร้าง"
-              className="crd-btn-secondary !h-9 !min-h-[36px] !px-3"
+              className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] !px-3 md:!px-3.5"
             >
-              <Info className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Info className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400" />
             </button>
 
             <button
               type="button"
               onClick={() => setShowPayload((prev) => !prev)}
               aria-expanded={showPayload}
-              className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
+              className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap"
             >
-              <Code2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <Code2 className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400" />
               <span>Payload</span>
               {showPayload ? (
-                <ChevronUp className="h-3.5 w-3.5" />
+                <ChevronUp className="h-3.5 w-3.5 md:h-4 md:w-4" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
+                <ChevronDown className="h-3.5 w-3.5 md:h-4 md:w-4" />
               )}
             </button>
           </div>
@@ -348,29 +349,29 @@ export default function WorkIsolatedPanel({
 
         {/* Discreet Technical Spec Drawer ([ⓘ] Collapsed by Default) */}
         {showTechInfo && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 space-y-1">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 pt-1">
+            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 md:p-4 space-y-1">
+              <div className="text-[10px] md:text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Process
               </div>
-              <p className="text-xs font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+              <p className="text-xs md:text-sm font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
                 {activeWork.processFlow}
               </p>
             </div>
 
-            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 space-y-1 font-mono text-xs">
-              <div className="text-[10px] font-sans font-semibold uppercase tracking-wide text-slate-500">
+            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 md:p-4 space-y-1 font-mono text-xs md:text-sm">
+              <div className="text-[10px] md:text-xs font-sans font-semibold uppercase tracking-wide text-slate-500">
                 Sample Keys
               </div>
               <div>Mem_ID: &quot;{structuredPayload.Mem_ID}&quot;</div>
               <div className="truncate">NewLoanID: {structuredPayload.NewLoanID}</div>
             </div>
 
-            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 space-y-1">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+            <div className="rounded-xl bg-white/75 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 md:p-4 space-y-1">
+              <div className="text-[10px] md:text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Output
               </div>
-              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+              <p className="text-xs md:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                 {activeWork.outputSpec}
               </p>
             </div>
@@ -378,26 +379,26 @@ export default function WorkIsolatedPanel({
         )}
 
         {isWork4Print && (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-xs font-semibold text-sky-700 dark:text-sky-300">
-            <Printer className="h-3.5 w-3.5 shrink-0" />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-3.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-xs md:text-sm font-semibold text-sky-700 dark:text-sky-300">
+            <Printer className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
             <span>A6 · NO_AUTO_PRINT · Paper=0</span>
           </div>
         )}
 
         {currentRun.status === 'success' && currentRun.ack && (
-          <div className="rounded-xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200 tabular-nums">
+          <div className="rounded-xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm text-emerald-800 dark:text-emerald-200 tabular-nums">
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>ACK ({currentRun.ack.latencyMs} ms)</span>
             </span>
-            <span className="font-mono text-[11px]">{currentRun.ack.eventId}</span>
+            <span className="font-mono text-[11px] md:text-xs">{currentRun.ack.eventId}</span>
           </div>
         )}
 
         {currentRun.status === 'error' && currentRun.errorMessage && (
           <div
             role="alert"
-            className="rounded-xl bg-rose-50/90 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 px-3.5 py-2.5 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-200"
+            className="rounded-xl bg-rose-50/90 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 px-3.5 py-2.5 flex items-center gap-2 text-xs md:text-sm text-rose-700 dark:text-rose-200"
           >
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
             <span className="truncate">{currentRun.errorMessage}</span>
@@ -408,13 +409,13 @@ export default function WorkIsolatedPanel({
         {showPayload && (
           <div className="rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-indigo-300">
+              <span className="font-mono text-xs md:text-sm font-semibold text-indigo-300">
                 Zero-PII Outbound Payload · WORK {activeWork.id} ({actionMeta.action})
               </span>
               <button
                 type="button"
                 onClick={handleCopyPayload}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] md:text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer"
               >
                 {copiedPayload ? (
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -424,7 +425,7 @@ export default function WorkIsolatedPanel({
                 <span>{copiedPayload ? 'คัดลอกแล้ว' : 'คัดลอก JSON'}</span>
               </button>
             </div>
-            <pre className="text-xs font-mono text-sky-200 bg-slate-900/90 rounded-xl p-3.5 overflow-x-auto leading-relaxed">
+            <pre className="text-xs md:text-sm font-mono text-sky-200 bg-slate-900/90 rounded-xl p-3.5 overflow-x-auto leading-relaxed">
               {JSON.stringify(structuredPayload, null, 2)}
             </pre>
           </div>

@@ -125,7 +125,7 @@ function WorkspaceShell() {
         setTimeout(() => {
           const el = document.getElementById('crd-category-workspace');
           if (el) {
-            const headerOffset = window.innerWidth >= 768 ? 92 : 68;
+            const headerOffset = window.innerWidth >= 768 ? 104 : 68;
             const top = Math.max(
               0,
               el.getBoundingClientRect().top + window.scrollY - headerOffset
@@ -215,7 +215,7 @@ function WorkspaceShell() {
         gatewayReady={gatewayReady}
       />
 
-      <main className="main-content flex-1 pt-16 md:pt-24 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-10">
+      <main className="main-content flex-1 pt-16 md:pt-[104px] pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-10">
         <Routes>
           {/* Direct 3-Board Workspace Entry */}
           <Route path="/" element={workspaceElement} />

@@ -220,14 +220,14 @@ export default function CrdLiveOperationsPanel({
   return (
     <div
       id="crd-live-operations-panel"
-      className="crd-glass-card rounded-2xl p-5 sm:p-6 space-y-4"
+      className="crd-glass-card rounded-2xl p-5 sm:p-6 lg:p-7 space-y-4 lg:space-y-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-slate-700/70">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-            <ShieldCheck className="h-4 w-4" />
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 md:pb-4 border-b border-slate-200/80 dark:border-slate-700/70">
+        <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+            <ShieldCheck className="h-4 w-4 md:h-5 md:w-5" />
           </div>
-          <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+          <h2 className="font-display text-base sm:text-lg lg:text-xl font-bold text-slate-900 dark:text-white truncate">
             สั่งงานด่วน 4 สายงาน
           </h2>
           {!gateSync.isUnlocked && (
@@ -235,24 +235,24 @@ export default function CrdLiveOperationsPanel({
               type="button"
               data-gate-lock-badge
               onClick={() => resolveGateLockAction(gateSync.lockReason)}
-              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer shrink-0 transition-colors"
+              className="px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-full text-[11px] md:text-xs lg:text-sm font-semibold bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:bg-amber-500/20 cursor-pointer shrink-0 transition-colors"
             >
               {gateSync.lockBadgeText}
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 md:gap-2.5 shrink-0">
           {!compact && (
             <button
               type="button"
               onClick={handleCopyEndpoint}
-              className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
+              className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap"
             >
               {copiedUrl ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Check className="h-3.5 w-3.5 md:h-4 md:w-4 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3.5 w-3.5 md:h-4 md:w-4" />
               )}
               <span>{copiedUrl ? 'คัดลอกแล้ว' : 'คัดลอก URL'}</span>
             </button>
@@ -262,18 +262,18 @@ export default function CrdLiveOperationsPanel({
             href={`${LIVE_RUNNER_URL}download/kng_master.xlsx`}
             target="_blank"
             rel="noopener noreferrer"
-            className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
+            className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
           >
-            <Download className="h-3.5 w-3.5 shrink-0" />
+            <Download className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
             <span>รวมส่งพ้น (Drive S)</span>
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />
+            <ExternalLink className="h-3 w-3 md:h-3.5 md:w-3.5 shrink-0 opacity-75" />
           </a>
 
           <Link
             to="/hub"
-            className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
+            className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap"
           >
-            <Smartphone className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <Smartphone className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span>Hub มือถือ</span>
           </Link>
 
@@ -281,17 +281,17 @@ export default function CrdLiveOperationsPanel({
             href={CRD_APPSHEET_SHORTCUT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="crd-btn-secondary !h-9 !min-h-[36px] whitespace-nowrap"
+            className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap"
           >
-            <Smartphone className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <Smartphone className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span>AppSheet มือถือ</span>
-            <ExternalLink className="h-3 w-3 shrink-0 opacity-75" />
+            <ExternalLink className="h-3 w-3 md:h-3.5 md:w-3.5 shrink-0 opacity-75" />
           </a>
         </div>
       </div>
 
       {/* 4 Crisp Independent Trigger Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 lg:gap-5">
         {CRD_LIVE_OPERATIONS.map((item) => {
           const Icon = item.icon;
           const opState = results[item.id] || { status: 'idle' };
@@ -302,19 +302,19 @@ export default function CrdLiveOperationsPanel({
 
           const cardInner = (
             <>
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 md:space-y-3">
                 <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl border shrink-0 flex items-center justify-center ${item.iconBgClass}`}
+                      className={`w-9 h-9 lg:w-11 lg:h-11 rounded-xl border shrink-0 flex items-center justify-center ${item.iconBgClass}`}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4 lg:h-5 lg:w-5" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-display font-bold text-sm text-slate-900 dark:text-white truncate">
+                      <h3 className="font-display font-bold text-sm md:text-[15px] lg:text-base text-slate-900 dark:text-white truncate">
                         {item.title}
                       </h3>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-mono tabular-nums text-muted-foreground">
+                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] md:text-xs lg:text-sm font-mono tabular-nums text-muted-foreground">
                         <span>{item.badge}</span>
                         {opState.latencyMs != null && (
                           <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -327,14 +327,14 @@ export default function CrdLiveOperationsPanel({
                 </div>
 
                 {isPayloadVisible && (
-                  <pre className="rounded-xl bg-slate-950 text-sky-200 border border-slate-800 px-3 py-2 font-mono text-[10px] overflow-x-auto leading-relaxed">
+                  <pre className="rounded-xl bg-slate-950 text-sky-200 border border-slate-800 px-3 py-2 font-mono text-[10px] md:text-xs overflow-x-auto leading-relaxed">
                     {JSON.stringify(item.payload, null, 2)}
                   </pre>
                 )}
               </div>
 
-              <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0 text-[11px]">
+              <div className="pt-2.5 md:pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0 text-[11px] md:text-xs lg:text-sm">
                   {isLoading && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600 shrink-0" />
                   )}
@@ -344,7 +344,7 @@ export default function CrdLiveOperationsPanel({
                       onClick={() => setActiveLogId(item.id)}
                       className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer truncate tabular-nums"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
                       <span>สำเร็จ</span>
                     </button>
                   )}
@@ -354,7 +354,7 @@ export default function CrdLiveOperationsPanel({
                       onClick={() => setActiveLogId(item.id)}
                       className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer truncate"
                     >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <AlertCircle className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
                       <span>ล้มเหลว</span>
                     </button>
                   )}
@@ -365,7 +365,7 @@ export default function CrdLiveOperationsPanel({
                       aria-expanded={isPayloadVisible}
                       className="inline-flex items-center gap-1 text-slate-500 hover:text-foreground font-mono cursor-pointer"
                     >
-                      <Code2 className="h-3 w-3" />
+                      <Code2 className="h-3 w-3 md:h-3.5 md:w-3.5" />
                       <span>{isPayloadVisible ? 'ซ่อน' : 'Payload'}</span>
                     </button>
                   )}
@@ -377,9 +377,9 @@ export default function CrdLiveOperationsPanel({
                       href={item.directLink.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-2.5 text-xs !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
+                      className="crd-btn-secondary !h-8 !min-h-[32px] md:!h-9 md:!min-h-[36px] !px-2.5 md:!px-3.5 text-xs md:text-sm !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
                     >
-                      <ExternalLink className="h-3 w-3 shrink-0" />
+                      <ExternalLink className="h-3 w-3 md:h-3.5 md:w-3.5 shrink-0" />
                       <span>{item.directLink.label}</span>
                     </a>
                   )}
@@ -388,9 +388,9 @@ export default function CrdLiveOperationsPanel({
                       type="button"
                       disabled
                       data-live-dispatch-locked
-                      className="crd-btn-secondary !h-8 !min-h-[32px] !px-3 text-xs opacity-60 cursor-not-allowed"
+                      className="crd-btn-secondary !h-8 !min-h-[32px] md:!h-9 md:!min-h-[36px] !px-3 md:!px-3.5 text-xs md:text-sm opacity-60 cursor-not-allowed"
                     >
-                      <Lock className="h-3 w-3 shrink-0" />
+                      <Lock className="h-3 w-3 md:h-3.5 md:w-3.5 shrink-0" />
                       <span>ล็อกอยู่</span>
                     </button>
                   ) : (
@@ -398,12 +398,12 @@ export default function CrdLiveOperationsPanel({
                       type="button"
                       disabled={isLoading}
                       onClick={() => handleRunOperation(item)}
-                      className="crd-btn-primary !h-8 !min-h-[32px] !px-3 text-xs"
+                      className="crd-btn-primary !h-8 !min-h-[32px] md:!h-9 md:!min-h-[36px] !px-3 md:!px-3.5 text-xs md:text-sm"
                     >
                       {isLoading ? (
-                        <Loader2 className="h-3 w-3 animate-spin" />
+                        <Loader2 className="h-3 w-3 md:h-3.5 md:w-3.5 animate-spin" />
                       ) : (
-                        <Play className="h-3 w-3" />
+                        <Play className="h-3 w-3 md:h-3.5 md:w-3.5" />
                       )}
                       <span>รัน WORK {item.workId}</span>
                     </button>
@@ -417,9 +417,9 @@ export default function CrdLiveOperationsPanel({
             return (
               <LiquidCard
                 key={item.id}
-                className={`rounded-2xl h-full py-4 border-white/85 dark:border-slate-700/70 bg-white/75 dark:bg-slate-900/65 ${item.accentClass}`}
+                className={`rounded-2xl h-full py-4 lg:py-5 border-white/85 dark:border-slate-700/70 bg-white/75 dark:bg-slate-900/65 ${item.accentClass}`}
               >
-                <CardContent className="px-4 flex flex-col justify-between gap-3 h-full">
+                <CardContent className="px-4 lg:px-5 flex flex-col justify-between gap-3.5 h-full">
                   {cardInner}
                 </CardContent>
               </LiquidCard>
@@ -429,7 +429,7 @@ export default function CrdLiveOperationsPanel({
           return (
             <div
               key={item.id}
-              className={`rounded-2xl bg-white/85 dark:bg-slate-900/65 border p-4 flex flex-col justify-between gap-3 transition-all ${item.accentClass}`}
+              className={`rounded-2xl bg-white/85 dark:bg-slate-900/65 border p-4 lg:p-5 flex flex-col justify-between gap-3.5 lg:gap-4 transition-all ${item.accentClass}`}
             >
               {cardInner}
             </div>

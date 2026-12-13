@@ -212,22 +212,22 @@ export default function CrdCategoryWorkspace({
   return (
     <div id="crd-category-workspace" className="w-full min-w-0 crd-canvas-frost">
       {/* Compact Inside-View Navigation Capsule (Original Nimbus Waterline LiquidNavbar) */}
-      <div className="border-b border-border/60 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md">
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 w-fit shrink-0">
+      <div className="crd-board-subnav border-b border-border/60 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md">
+        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 md:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-4 min-w-0">
+          <span className="inline-flex items-center gap-1.5 md:gap-2 px-3 py-1 md:px-4 md:py-1.5 rounded-full text-[11px] md:text-sm font-mono font-bold bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 w-fit shrink-0">
             {activeCategory === 'frontend' ? (
               <>
-                <Layers className="h-3 w-3" />
+                <Layers className="h-3 w-3 md:h-4 md:w-4" />
                 <span>Front Office</span>
               </>
             ) : activeCategory === 'backend' ? (
               <>
-                <Terminal className="h-3 w-3" />
+                <Terminal className="h-3 w-3 md:h-4 md:w-4" />
                 <span>Back Office</span>
               </>
             ) : (
               <>
-                <ShieldCheck className="h-3 w-3" />
+                <ShieldCheck className="h-3 w-3 md:h-4 md:w-4" />
                 <span>Security &amp; Gateway</span>
               </>
             )}
@@ -247,6 +247,7 @@ export default function CrdCategoryWorkspace({
               panelId={`board-${activeCategory}-panel`}
               active={activeTabIndex}
               items={liquidTabItems}
+              className="crd-board-tabs-liquid"
               onChange={(idx) => {
                 const target = boardTabs[idx];
                 if (target) selectTab(target.id);
@@ -309,13 +310,13 @@ export default function CrdCategoryWorkspace({
 
           {/* Collapsed Additive Code.gs + Single Export Trigger */}
           {activeTab === 'tools' && (
-          <div id="backend-engine-tools" className="bento-card p-5 sm:p-6 space-y-4 min-w-0">
+          <div id="backend-engine-tools" className="bento-card p-5 sm:p-6 lg:p-7 space-y-4 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                  <Code2 className="h-4 w-4" />
+                <div className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                  <Code2 className="h-4 w-4 md:h-5 md:w-5" />
                 </div>
-                <h2 className="font-display text-base sm:text-lg font-bold text-foreground truncate">
+                <h2 className="font-display text-base sm:text-lg lg:text-xl font-bold text-foreground truncate">
                   โค้ดส่วนขยาย Code.gs
                 </h2>
               </div>
@@ -324,9 +325,9 @@ export default function CrdCategoryWorkspace({
                 type="button"
                 onClick={() => setIsExportModalOpen(true)}
                 data-export-code-btn
-                className="bento-pill-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="bento-pill-primary h-9 md:h-10 px-4 md:px-5 text-xs md:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span>ส่งออกโค้ด</span>
               </button>
             </div>
@@ -386,14 +387,14 @@ export default function CrdCategoryWorkspace({
 
           {activeTab === 'audit' && (
           <div id="security-audit-panel" className="space-y-5 min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
               <div className="flex flex-wrap items-center gap-2">
                 {SECURITY_RULES_MATRIX.map((rule) => (
                   <span
                     key={rule.code}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 dark:bg-slate-900/75 border border-border/80 text-[11px] font-semibold text-foreground"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 md:px-3.5 md:py-1.5 rounded-full bg-white/85 dark:bg-slate-900/75 border border-border/80 text-[11px] md:text-sm font-semibold text-foreground"
                   >
-                    <CheckCircle2 className="h-3 w-3 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="h-3 w-3 md:h-4 md:w-4 text-emerald-500 shrink-0" />
                     <span>{rule.title}</span>
                   </span>
                 ))}
@@ -402,35 +403,35 @@ export default function CrdCategoryWorkspace({
                 type="button"
                 onClick={handleRunSiteAudit}
                 disabled={isRunningAudit}
-                className="bento-pill-btn h-8 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="bento-pill-btn h-8 md:h-10 px-3.5 md:px-4 text-xs md:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${isRunningAudit ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 md:h-4 md:w-4 ${isRunningAudit ? 'animate-spin' : ''}`} />
                 <span>Site Audit</span>
               </button>
             </div>
 
             {siteAuditReport && (
-              <div className="bento-card p-4 sm:p-5 space-y-3">
+              <div className="bento-card p-4 sm:p-5 lg:p-6 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/60">
-                  <span className="text-xs font-mono font-bold text-foreground">
+                  <span className="text-xs md:text-sm font-mono font-bold text-foreground">
                     AUDIT: {siteAuditReport.overallStatus} ·{' '}
                     <span className="tabular-nums">{siteAuditReport.latencyMs} ms</span>
                   </span>
-                  <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                  <span className="text-[11px] md:text-xs font-mono text-muted-foreground tabular-nums">
                     {siteAuditReport.checkedAtIso}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5 md:gap-3.5">
                   {siteAuditReport.checks.map((chk) => (
                     <div
                       key={chk.id}
-                      className="rounded-xl border border-border bg-muted/35 p-3 space-y-1 min-w-0"
+                      className="rounded-xl border border-border bg-muted/35 p-3 md:p-4 space-y-1.5 min-w-0"
                     >
-                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                      <div className="flex items-center justify-between gap-2 text-xs md:text-sm font-bold">
                         <span className="truncate">{chk.label}</span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] md:text-xs font-mono shrink-0 ${
                             chk.status === 'PASS'
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                               : chk.status === 'FAIL'
@@ -441,7 +442,7 @@ export default function CrdCategoryWorkspace({
                           {chk.status}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground">{chk.detail}</p>
+                      <p className="text-xs md:text-sm text-muted-foreground">{chk.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -458,19 +459,19 @@ export default function CrdCategoryWorkspace({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Central Job Dispatcher History */}
-              <div className="lg:col-span-7 xl:col-span-8 bento-card p-5 space-y-4 min-w-0">
+              <div className="lg:col-span-7 xl:col-span-8 bento-card p-5 md:p-6 space-y-4 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-bold text-sm text-foreground">
-                    <History className="h-4 w-4 text-indigo-500" />
+                  <div className="flex items-center gap-2 font-bold text-sm md:text-base lg:text-lg text-foreground">
+                    <History className="h-4 w-4 md:h-5 md:w-5 text-indigo-500" />
                     <span>ประวัติคำสั่ง crd-job-dispatcher ({jobHistory.length})</span>
                   </div>
-                  <span className="text-[11px] font-mono text-muted-foreground">
+                  <span className="text-[11px] md:text-xs font-mono text-muted-foreground">
                     REAL RUNTIME AUDIT STREAM
                   </span>
                 </div>
 
                 {jobHistory.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground text-center">
+                  <div className="rounded-xl border border-dashed border-border p-4 md:p-5 text-xs md:text-sm text-muted-foreground text-center">
                     ยังไม่มี Event การสั่งงานในเซสชันนี้ — ทุกการกด WORK 1–9 หรือพิมพ์/สำรอง Drive จะถูกบันทึกที่นี่อัตโนมัติ
                   </div>
                 ) : (
@@ -478,17 +479,17 @@ export default function CrdCategoryWorkspace({
                     {jobHistory.slice(0, 12).map((job) => (
                       <div
                         key={job.jobId}
-                        className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-xs flex items-center justify-between gap-2 min-w-0"
+                        className="rounded-xl border border-border bg-muted/30 px-3 py-2 md:px-4 md:py-2.5 text-xs md:text-sm flex items-center justify-between gap-2 min-w-0"
                       >
                         <div className="min-w-0">
                           <div className="font-mono font-bold text-foreground truncate">
                             {job.action}
                           </div>
-                          <div className="text-[11px] text-muted-foreground truncate">
+                          <div className="text-[11px] md:text-xs text-muted-foreground truncate">
                             source: {job.source} · id: {job.jobId}
                           </div>
                         </div>
-                        <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                        <span className="text-[10px] md:text-xs font-mono text-muted-foreground shrink-0">
                           {job.timestamp.slice(11, 19)}
                         </span>
                       </div>
@@ -498,36 +499,36 @@ export default function CrdCategoryWorkspace({
               </div>
 
               {/* Quick System Utilities & Plan Documentation Links */}
-              <div className="lg:col-span-5 xl:col-span-4 bento-card p-5 space-y-4 min-w-0">
-                <div className="flex items-center gap-2 font-bold text-sm text-foreground">
-                  <BookOpen className="h-4 w-4 text-indigo-500" />
+              <div className="lg:col-span-5 xl:col-span-4 bento-card p-5 md:p-6 space-y-4 min-w-0">
+                <div className="flex items-center gap-2 font-bold text-sm md:text-base lg:text-lg text-foreground">
+                  <BookOpen className="h-4 w-4 md:h-5 md:w-5 text-indigo-500" />
                   <span>เครื่องมือและแผนงานระบบ (Utilities &amp; Docs)</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3 text-xs md:text-sm">
                   <Link
                     to="/work/plan"
-                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 flex items-center justify-between gap-2 transition-colors"
+                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 md:p-3.5 flex items-center justify-between gap-2 transition-colors"
                   >
                     <span className="font-semibold">แผนงาน WORK 1–9</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <ExternalLink className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
                   </Link>
                   <Link
                     to="/site-map"
-                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 flex items-center justify-between gap-2 transition-colors"
+                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 md:p-3.5 flex items-center justify-between gap-2 transition-colors"
                   >
-                    <span className="font-semibold inline-flex items-center gap-1">
-                      <MapIcon className="h-3.5 w-3.5" />
+                    <span className="font-semibold inline-flex items-center gap-1.5">
+                      <MapIcon className="h-3.5 w-3.5 md:h-4 md:w-4" />
                       Site Map
                     </span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <ExternalLink className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
                   </Link>
                   <Link
                     to="/about"
-                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 flex items-center justify-between gap-2 transition-colors"
+                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 md:p-3.5 flex items-center justify-between gap-2 transition-colors"
                   >
                     <span className="font-semibold">เกี่ยวกับ CRD WEB</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <ExternalLink className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
                   </Link>
                   <button
                     type="button"
@@ -535,10 +536,10 @@ export default function CrdCategoryWorkspace({
                       setActiveWorkId(4);
                       navigate('/work/4/plan');
                     }}
-                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 flex items-center justify-between gap-2 transition-colors cursor-pointer text-left"
+                    className="rounded-xl border border-border bg-card/80 hover:border-foreground/40 p-3 md:p-3.5 flex items-center justify-between gap-2 transition-colors cursor-pointer text-left"
                   >
                     <span className="font-semibold">สเปก WORK 4 (A6)</span>
-                    <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                    <ShieldAlert className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0 text-amber-500" />
                   </button>
                 </div>
               </div>

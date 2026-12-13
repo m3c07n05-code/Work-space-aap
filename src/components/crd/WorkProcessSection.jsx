@@ -272,12 +272,12 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
         />
 
         {/* 3. WORK 1 – 9 Clean Hierarchy */}
-        <div className="space-y-4 pt-1">
+        <div className="space-y-4 md:space-y-5 pt-1">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
+            <h2 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-foreground">
               ขั้นตอนงาน WORK 1–9
             </h2>
-            <span className="text-xs font-mono text-muted-foreground tabular-nums">
+            <span className="text-xs md:text-sm font-mono text-muted-foreground tabular-nums">
               {workConfigs.length} ขั้นตอน
             </span>
           </div>
@@ -330,7 +330,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
           {/* Desktop/Tablet Primary Workflows: WORK 1, 2, 4, 6 */}
           <div
             data-work-primary-grid
-            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 xl:gap-4"
+            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4 xl:gap-5"
           >
             {workConfigs
               .filter((w) => [1, 2, 4, 6].includes(w.id))
@@ -355,28 +355,28 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                         },
                       })
                     }
-                    className={`bento-card p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition-all ${
+                    className={`bento-card p-4 md:p-5 lg:p-6 text-left flex flex-col justify-between gap-3.5 lg:gap-4 cursor-pointer transition-all ${
                       isSelected
                         ? 'border-indigo-500 ring-2 ring-indigo-500/25 -translate-y-0.5'
                         : 'hover:border-indigo-400/60 hover:-translate-y-0.5'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2.5 min-w-0">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-start justify-between gap-2.5 md:gap-3 min-w-0">
+                      <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
                         <div
-                          className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center border ${
+                          className={`w-10 h-10 lg:w-12 lg:h-12 rounded-xl shrink-0 flex items-center justify-center border ${
                             isSelected
                               ? 'bg-indigo-600 text-white border-indigo-500'
                               : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
                           }`}
                         >
-                          <Icon className="h-5 w-5" />
+                          <Icon className="h-5 w-5 lg:h-6 lg:w-6" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-display font-bold text-sm text-foreground truncate">
+                          <div className="font-display font-bold text-sm md:text-base lg:text-[17px] text-foreground truncate">
                             {w.shortTitle || w.name}
                           </div>
-                          <div className="font-mono text-xs text-muted-foreground tabular-nums mt-0.5">
+                          <div className="font-mono text-xs md:text-sm text-muted-foreground tabular-nums mt-0.5">
                             {w.count}
                           </div>
                         </div>
@@ -387,7 +387,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
+                    <div className="flex items-center justify-between pt-2.5 lg:pt-3 border-t border-border/50 text-xs md:text-sm">
                       <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                         พร้อมใช้
                       </span>
@@ -403,7 +403,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
           {/* Desktop/Tablet Secondary & Pending Workflows: WORK 3, 5, 7, 8, 9 */}
           <div
             data-work-secondary-row
-            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 xl:gap-3.5"
+            className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 md:gap-3.5 xl:gap-4"
           >
             {workConfigs
               .filter((w) => [3, 5, 7, 8, 9].includes(w.id))
@@ -428,24 +428,24 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                         },
                       })
                     }
-                    className={`rounded-2xl border px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition-all cursor-pointer min-w-0 ${
+                    className={`rounded-2xl border px-3.5 py-2.5 md:px-4 md:py-3.5 text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer min-w-0 ${
                       isSelected
                         ? 'bg-white/95 dark:bg-slate-900 border-indigo-500 ring-1 ring-indigo-500/25'
                         : 'bg-white/60 dark:bg-slate-900/45 border-border/75 hover:bg-white/85 dark:hover:bg-slate-900/70'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Icon className="h-4 w-4 text-slate-500 shrink-0" />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="h-4 w-4 lg:h-5 lg:w-5 text-slate-500 shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-foreground truncate">
+                        <div className="text-xs md:text-sm lg:text-[15px] font-semibold text-foreground truncate">
                           {w.shortTitle || `WORK ${w.id}`}
                         </div>
-                        <div className="text-[10px] font-mono text-muted-foreground tabular-nums truncate">
+                        <div className="text-[10px] md:text-xs lg:text-[13px] font-mono text-muted-foreground tabular-nums truncate mt-0.5">
                           {w.count}
                         </div>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10px] font-semibold shrink-0">
+                    <span className="px-2 py-0.5 md:px-2.5 md:py-1 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10px] md:text-xs font-semibold shrink-0">
                       รอเชื่อม
                     </span>
                   </button>
@@ -472,33 +472,33 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
         )}
 
         {/* 4. Active WORK Control Workspace */}
-        <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-6">
+        <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-6 lg:p-7">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-border/60">
             <div className="flex items-center gap-2.5 flex-wrap min-w-0">
               <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 shrink-0" />
-              <h3 className="font-display text-lg sm:text-xl font-bold text-foreground truncate">
+              <h3 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-foreground truncate">
                 {activeWork.name}
               </h3>
-              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${activeWork.badgeColor}`}>
+              <span className={`text-xs md:text-sm font-semibold px-2.5 py-0.5 md:px-3 md:py-1 rounded-full border ${activeWork.badgeColor}`}>
                 {selectedWorkId === 5 ? 'รอเชื่อม' : activeWork.status}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 md:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => openWorkWindow(selectedWorkId)}
-                className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
+                className="bento-pill-btn h-9 md:h-10 px-3.5 md:px-4 text-xs md:text-sm font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Eye className="h-3.5 w-3.5" />
+                <Eye className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span>เปิดหน้าต่าง</span>
               </button>
               <Link to={`/work/${selectedWorkId}/plan`}>
                 <button
                   type="button"
-                  className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+                  className="bento-pill-btn h-9 md:h-10 px-3.5 md:px-4 text-xs md:text-sm font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <BookOpen className="h-3.5 w-3.5" />
+                  <BookOpen className="h-3.5 w-3.5 md:h-4 md:w-4" />
                   <span>ดูแผนงาน</span>
                 </button>
               </Link>
@@ -511,9 +511,9 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                     modalOptions: { mode: 'full' },
                   })
                 }
-                className="bento-pill-primary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="bento-pill-primary h-9 md:h-10 px-3.5 md:px-4 text-xs md:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Cloud className="h-3.5 w-3.5" />
+                <Cloud className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span>สำรอง Drive</span>
               </button>
               <button
@@ -525,9 +525,9 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                     execute: handlePrint,
                   })
                 }
-                className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+                className="bento-pill-btn h-9 md:h-10 px-3.5 md:px-4 text-xs md:text-sm font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Printer className="h-3.5 w-3.5 text-muted-foreground" />
+                <Printer className="h-3.5 w-3.5 md:h-4 md:w-4 text-muted-foreground" />
                 <span>พิมพ์</span>
               </button>
               <button
@@ -540,40 +540,40 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                   })
                 }
                 disabled={selectedWorkId === 5}
-                className="bento-pill-btn h-9 px-3.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="bento-pill-btn h-9 md:h-10 px-3.5 md:px-4 text-xs md:text-sm font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span>{selectedWorkId === 5 ? 'รอเชื่อม' : 'ส่งออก CSV'}</span>
               </button>
             </div>
           </div>
 
           {/* Quick Add Row */}
-          <form onSubmit={handleSaveItem} className="grid grid-cols-1 md:grid-cols-12 gap-3 my-5 p-4 rounded-2xl bg-muted/35 border border-border/60">
+          <form onSubmit={handleSaveItem} className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 my-5 p-4 md:p-5 rounded-2xl bg-muted/35 border border-border/60">
             <div className="md:col-span-5">
-              <label className="text-xs font-semibold text-muted-foreground mb-1 block">ชื่อเรื่อง</label>
+              <label className="text-xs md:text-sm font-semibold text-muted-foreground mb-1.5 block">ชื่อเรื่อง</label>
               <Input
                 value={newTitle}
                 onChange={e => setNewTitle(e.target.value)}
                 placeholder="พิมพ์ชื่อเรื่อง..."
-                className="rounded-xl bg-background h-9 text-sm"
+                className="rounded-xl bg-background h-9 md:h-10 text-sm md:text-[15px]"
               />
             </div>
             <div className="md:col-span-3">
-              <label className="text-xs font-semibold text-muted-foreground mb-1 block">ผู้รับผิดชอบ</label>
+              <label className="text-xs md:text-sm font-semibold text-muted-foreground mb-1.5 block">ผู้รับผิดชอบ</label>
               <Input
                 value={newRequester}
                 onChange={e => setNewRequester(e.target.value)}
                 placeholder="ระบุหน่วยงาน..."
-                className="rounded-xl bg-background h-9 text-sm"
+                className="rounded-xl bg-background h-9 md:h-10 text-sm md:text-[15px]"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-xs font-semibold text-muted-foreground mb-1 block">ความสำคัญ</label>
+              <label className="text-xs md:text-sm font-semibold text-muted-foreground mb-1.5 block">ความสำคัญ</label>
               <select
                 value={newPriority}
                 onChange={e => setNewPriority(e.target.value)}
-                className="w-full h-9 rounded-xl bg-background border border-border px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                className="w-full h-9 md:h-10 rounded-xl bg-background border border-border px-3 text-sm md:text-[15px] focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
               >
                 <option value="ปกติ">ปกติ</option>
                 <option value="ด่วน">ด่วน</option>
@@ -583,9 +583,9 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
             <div className="md:col-span-2 flex items-end">
               <Button 
                 type="submit" 
-                className="w-full rounded-xl h-9 font-semibold text-xs gap-1.5 shadow-sm cursor-pointer"
+                className="w-full rounded-xl h-9 md:h-10 font-semibold text-xs md:text-sm gap-1.5 shadow-sm cursor-pointer"
               >
-                <Save className="h-3.5 w-3.5" />
+                <Save className="h-3.5 w-3.5 md:h-4 md:w-4" />
                 <span>บันทึก</span>
               </Button>
             </div>
@@ -896,18 +896,18 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={`ค้นหาใน ${activeWork.name}... (ระบุรหัส 5 หลัก เช่น 00101 หรือคลิกการ์ด)`}
-                className="pl-9 rounded-xl h-9 text-xs bg-background"
+                className="pl-9 rounded-xl h-9 md:h-10 text-xs md:text-sm bg-background"
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground flex items-center gap-1">
-                <Filter className="h-3.5 w-3.5" /> กรอง:
+              <span className="text-xs md:text-sm text-muted-foreground flex items-center gap-1">
+                <Filter className="h-3.5 w-3.5 md:h-4 md:w-4" /> กรอง:
               </span>
               {['All', 'ด่วน', 'ปกติ'].map(p => (
                 <button
                   key={p}
                   onClick={() => setFilterPriority(p)}
-                  className={`px-2.5 py-1 text-xs rounded-lg transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 md:px-3.5 md:py-1.5 text-xs md:text-sm rounded-lg transition-colors cursor-pointer ${
                     filterPriority === p ? 'bg-primary text-primary-foreground font-medium' : 'bg-muted text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -919,35 +919,35 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
 
           {/* Table Preview ข้อมูลจำลอง (Mock Data) */}
           <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-muted/60 text-xs text-muted-foreground uppercase tracking-wider border-b border-border">
+            <table className="w-full text-sm md:text-[15px] text-left">
+              <thead className="bg-muted/60 text-xs md:text-sm text-muted-foreground uppercase tracking-wider border-b border-border">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">เลขที่เอกสาร</th>
-                  <th className="px-4 py-3 font-semibold">ชื่อเรื่องเอกสาร</th>
-                  <th className="px-4 py-3 font-semibold">หน่วยงาน / ผู้รับผิดชอบ</th>
-                  <th className="px-4 py-3 font-semibold">วันเวลา</th>
-                  <th className="px-4 py-3 font-semibold">ความสำคัญ</th>
-                  <th className="px-4 py-3 font-semibold">สถานะ</th>
+                  <th className="px-4 py-3 md:py-3.5 font-semibold">เลขที่เอกสาร</th>
+                  <th className="px-4 py-3 md:py-3.5 font-semibold">ชื่อเรื่องเอกสาร</th>
+                  <th className="px-4 py-3 md:py-3.5 font-semibold">หน่วยงาน / ผู้รับผิดชอบ</th>
+                  <th className="px-4 py-3 md:py-3.5 font-semibold">วันเวลา</th>
+                  <th className="px-4 py-3 md:py-3.5 font-semibold">ความสำคัญ</th>
+                  <th className="px-4 py-3 md:py-3.5 font-semibold">สถานะ</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredRows.length > 0 ? (
                   filteredRows.map((row) => (
                     <tr key={row.id} className="hover:bg-muted/40 transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-primary whitespace-nowrap">{row.id}</td>
-                      <td className="px-4 py-3 font-medium text-foreground">{row.title}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{row.requester}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{row.date}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      <td className="px-4 py-3 md:py-3.5 font-mono text-xs md:text-sm font-semibold text-primary whitespace-nowrap">{row.id}</td>
+                      <td className="px-4 py-3 md:py-3.5 font-medium text-foreground">{row.title}</td>
+                      <td className="px-4 py-3 md:py-3.5 text-xs md:text-sm text-muted-foreground whitespace-nowrap">{row.requester}</td>
+                      <td className="px-4 py-3 md:py-3.5 text-xs md:text-sm text-muted-foreground whitespace-nowrap">{row.date}</td>
+                      <td className="px-4 py-3 md:py-3.5 whitespace-nowrap">
+                        <span className={`text-[10px] md:text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                           row.priority.includes('ด่วน') ? 'bg-red-500/10 text-red-600' : 'bg-muted text-muted-foreground'
                         }`}>
                           {row.priority}
                         </span>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="text-xs font-medium text-emerald-600 flex items-center gap-1">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                      <td className="px-4 py-3 md:py-3.5 whitespace-nowrap">
+                        <span className="text-xs md:text-sm font-medium text-emerald-600 flex items-center gap-1">
+                          <CheckCircle2 className="h-3.5 w-3.5 md:h-4 md:w-4" />
                           {row.status}
                         </span>
                       </td>
@@ -955,7 +955,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="6" className="text-center py-8 text-sm text-muted-foreground">
+                    <td colSpan="6" className="text-center py-8 text-sm md:text-base text-muted-foreground">
                       ไม่พบรายการเอกสารใน {activeWork.name} ที่ตรงกับคำค้นหา
                     </td>
                   </tr>
@@ -965,7 +965,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
           </div>
 
           {/* Table Footer */}
-          <div className="flex items-center justify-between text-xs text-muted-foreground mt-3 px-1 font-mono tabular-nums">
+          <div className="flex items-center justify-between text-xs md:text-sm text-muted-foreground mt-3 px-1 font-mono tabular-nums">
             <span>{filteredRows.length} / {currentItems.length}</span>
           </div>
         </div>

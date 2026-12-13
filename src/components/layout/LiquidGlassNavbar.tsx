@@ -8,6 +8,11 @@ import {
   Terminal,
 } from 'lucide-react';
 import NateeLogo from '@/components/common/NateeLogo';
+import {
+  LiquidNavbar,
+  type LiquidNavItem,
+  type NimbusFx,
+} from '@/components/ui/liquid-glass-navbar';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
 import {
@@ -32,12 +37,13 @@ interface NavTarget {
   label: string;
   shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
+  fx: NimbusFx;
 }
 
 const BOARD_TARGETS: NavTarget[] = [
-  { id: 'frontend', label: 'Front Office', shortLabel: 'Front Office', icon: Layers },
-  { id: 'backend', label: 'Back Office', shortLabel: 'Back Office', icon: Terminal },
-  { id: 'security', label: 'Security & Gateway', shortLabel: 'Security & Gateway', icon: ShieldCheck },
+  { id: 'frontend', label: 'Front Office', shortLabel: 'Front Office', icon: Layers, fx: 'pop' },
+  { id: 'backend', label: 'Back Office', shortLabel: 'Back Office', icon: Terminal, fx: 'spin' },
+  { id: 'security', label: 'Security & Gateway', shortLabel: 'Security & Gateway', icon: ShieldCheck, fx: 'wave' },
 ];
 
 export default function LiquidGlassNavbar({
@@ -86,21 +92,43 @@ export default function LiquidGlassNavbar({
     }
   };
 
-  const handleTargetClick = (targetId: CrdGatewayCategory) => {
-    setSelectedTab(targetId);
-    if (onSelectCategory) {
-      onSelectCategory(targetId);
-    }
+  const handleTargetClick = React.useCallback(
+    (targetId: CrdGatewayCategory) => {
+      setSelectedTab(targetId);
+      if (onSelectCategory) {
+        onSelectCategory(targetId);
+      }
 
-    if (isMainBoardRoute) {
-      dispatchGatewayCategoryChange(targetId, { scrollToWorkspace: false });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      navigate(`/?category=${targetId}`, {
-        state: { category: targetId, ts: Date.now() },
-      });
-    }
-  };
+      if (isMainBoardRoute) {
+        dispatchGatewayCategoryChange(targetId, { scrollToWorkspace: false });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigate(`/?category=${targetId}`, {
+          state: { category: targetId, ts: Date.now() },
+        });
+      }
+    },
+    [isMainBoardRoute, navigate, onSelectCategory]
+  );
+
+  const activeBoardIndex = isMainBoardRoute
+    ? BOARD_TARGETS.findIndex((t) => t.id === selectedTab)
+    : -1;
+
+  const desktopBoardItems = React.useMemo<LiquidNavItem[]>(
+    () =>
+      BOARD_TARGETS.map((target) => {
+        const Icon = target.icon;
+        return {
+          id: `desktop-nav-board-${target.id}`,
+          label: target.label,
+          icon: <Icon className="h-[18px] w-[18px]" aria-hidden="true" />,
+          fx: target.fx,
+          onClick: () => handleTargetClick(target.id),
+        };
+      }),
+    [handleTargetClick]
+  );
 
   const handleGatewayTrigger = onOpenGatewayModal ?? onOpenTokenModal;
   const isGatewayConnected = gateSync.gatewayReady || gatewayReady || isAuthenticated;
@@ -138,70 +166,59 @@ export default function LiquidGlassNavbar({
       )}
 
       {/* Desktop Top Floating Frosted-White Capsule */}
-      <header className="hidden md:flex fixed top-3.5 inset-x-0 z-40 justify-center pointer-events-none">
+      <header className="crd-desktop-top-nav hidden md:flex fixed top-3.5 inset-x-0 z-40 justify-center pointer-events-none">
         <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-10">
-          <nav
-            aria-label="แถบนำทางหลัก CRD WEB 3 กระดาน"
-            className="pointer-events-auto w-full flex items-center justify-between gap-3 rounded-full bg-white/88 dark:bg-slate-900/86 backdrop-blur-xl border border-white/95 dark:border-slate-700/75 shadow-[0_14px_38px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.96)] px-4 lg:px-5 py-2"
+          <div
+            className="pointer-events-auto w-full flex items-center justify-between gap-4 rounded-full bg-white/88 dark:bg-slate-900/86 backdrop-blur-xl border border-white/95 dark:border-slate-700/75 shadow-[0_14px_38px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.96)] px-4 lg:px-6 py-2"
           >
-          <div className="flex items-center gap-2.5 shrink-0 pl-1.5">
-            <NateeLogo to="/" size="sm" showSubtitle={false} interactive={false} />
-            <span className="hidden xl:inline-block text-xs font-extrabold tracking-tight text-slate-900 dark:text-white">
-              CRD WEB
-            </span>
-          </div>
+            <div className="flex items-center gap-3 shrink-0 pl-1">
+              <NateeLogo to="/" size="sm" showSubtitle={false} interactive={false} />
+              <span className="hidden lg:inline-block text-sm xl:text-[15px] font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                CRD WEB
+              </span>
+            </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide p-0.5 rounded-full bg-slate-100/75 dark:bg-slate-800/70 border border-slate-200/75 dark:border-slate-700/70">
-            {BOARD_TARGETS.map((target) => {
-              const Icon = target.icon;
-              const active = isMainBoardRoute && selectedTab === target.id;
-              return (
-                <button
-                  key={target.id}
-                  type="button"
-                  onClick={() => handleTargetClick(target.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={
-                    active
-                      ? 'h-9 px-4 rounded-full inline-flex items-center gap-2 text-xs font-bold whitespace-nowrap shrink-0 bg-indigo-600 text-white ring-2 ring-indigo-400/45 shadow-[0_6px_18px_-4px_rgba(79,70,229,0.55)] cursor-pointer transition-all'
-                      : 'h-9 px-3.5 rounded-full inline-flex items-center gap-2 text-xs font-semibold whitespace-nowrap shrink-0 text-slate-600 dark:text-slate-300 hover:bg-white/90 dark:hover:bg-slate-700/70 hover:text-slate-950 dark:hover:text-white cursor-pointer transition-all'
-                  }
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{target.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 pr-0.5">
-            <div className="flex items-center px-2 py-1 rounded-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/85 dark:border-slate-700/70 shadow-2xs">
-              <LiquidToggle
-                size={24}
+            <div className="flex items-center justify-center min-w-0 overflow-x-auto scrollbar-hide py-0.5">
+              <LiquidNavbar
+                key={isMainBoardRoute ? 'desktop-top-boards' : 'desktop-top-other'}
+                items={desktopBoardItems}
+                active={activeBoardIndex}
                 tone={tone}
-                checked={isDark}
-                onCheckedChange={(checked) => setDarkTheme(checked)}
-                icons={{ off: NimbusToggleIcons.sun, on: NimbusToggleIcons.moon }}
-                label="สลับโหมดสว่างและมืด"
+                compact={false}
+                sound={false}
+                ariaLabel="แถบนำทางหลัก CRD WEB 3 กระดาน"
+                className="crd-top-board-liquid"
               />
             </div>
 
-            {handleGatewayTrigger && (
-              <button
-                type="button"
-                onClick={handleGatewayTrigger}
-                data-navbar-gateway-status
-                className={`crd-btn-secondary !h-9 !min-h-[36px] !px-3.5 font-semibold ${navPillTone}`}
-                title="ตั้งค่า Gateway"
-                aria-label="ตั้งค่า Gateway"
-              >
-                <span className={`w-2 h-2 rounded-full shrink-0 ${navDotTone}`} />
-                <KeyRound className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden lg:inline">{navStatusLabel}</span>
-              </button>
-            )}
+            <div className="flex items-center gap-2.5 shrink-0 pr-0.5">
+              <div className="flex items-center px-2.5 py-1.5 rounded-full bg-white/85 dark:bg-slate-800/80 border border-slate-200/85 dark:border-slate-700/70 shadow-2xs">
+                <LiquidToggle
+                  size={26}
+                  tone={tone}
+                  checked={isDark}
+                  onCheckedChange={(checked) => setDarkTheme(checked)}
+                  icons={{ off: NimbusToggleIcons.sun, on: NimbusToggleIcons.moon }}
+                  label="สลับโหมดสว่างและมืด"
+                />
+              </div>
+
+              {handleGatewayTrigger && (
+                <button
+                  type="button"
+                  onClick={handleGatewayTrigger}
+                  data-navbar-gateway-status
+                  className={`crd-btn-secondary !h-10 !min-h-[40px] !px-4 md:text-sm font-semibold whitespace-nowrap ${navPillTone}`}
+                  title="ตั้งค่า Gateway"
+                  aria-label="ตั้งค่า Gateway"
+                >
+                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${navDotTone}`} />
+                  <KeyRound className="h-4 w-4 shrink-0" />
+                  <span className="hidden lg:inline">{navStatusLabel}</span>
+                </button>
+              )}
+            </div>
           </div>
-          </nav>
         </div>
       </header>
 

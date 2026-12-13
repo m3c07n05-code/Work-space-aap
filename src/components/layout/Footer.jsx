@@ -13,11 +13,11 @@ export default function Footer() {
               <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-display font-extrabold text-sm shrink-0">
                 C
               </div>
-              <span className="font-display font-bold text-base text-foreground">
+              <span className="font-display font-bold text-base md:text-lg text-foreground">
                 CRD WEB · Operational & AI Suite
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            <p className="text-xs sm:text-sm md:text-[15px] text-muted-foreground leading-relaxed">
               ระบบศูนย์กลางปฏิบัติงาน WORK 1–9, ตาราง 13 คอลัมน์, WORK 4 Print Studio, สำรอง 16 โฟลเดอร์ขึ้น Google Drive โดยไม่บีบ ZIP, Google Apps Script Gateway, Gemini AI Copilot และ Google Workspace 11 แอป
             </p>
           </div>
@@ -25,38 +25,38 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <Link
               to="/work/1/plan"
-              className="bento-pill-btn h-9 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
+              className="bento-pill-btn h-9 md:h-10 px-4 text-xs md:text-sm font-semibold text-foreground inline-flex items-center gap-1.5"
             >
-              <BookOpen className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              <BookOpen className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400" />
               <span>แผนงาน WORK 1–9</span>
             </Link>
             <Link
               to="/site-map"
-              className="bento-pill-btn h-9 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
+              className="bento-pill-btn h-9 md:h-10 px-4 text-xs md:text-sm font-semibold text-foreground inline-flex items-center gap-1.5"
             >
-              <Map className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
+              <Map className="h-3.5 w-3.5 md:h-4 md:w-4 text-slate-600 dark:text-slate-300" />
               <span>โครงสร้างระบบ</span>
             </Link>
             <button
               type="button"
               onClick={() => openDriveModal({ mode: 'full' })}
-              className="bento-pill-btn h-9 px-4 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+              className="bento-pill-btn h-9 md:h-10 px-4 text-xs md:text-sm font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Cloud className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              <Cloud className="h-3.5 w-3.5 md:h-4 md:w-4 text-blue-600 dark:text-blue-400" />
               <span>สำรอง 16 โฟลเดอร์ Drive</span>
             </button>
             <button
               type="button"
               onClick={() => openAiCopilot({ open: true })}
-              className="bento-pill-primary h-9 px-4 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="bento-pill-primary h-9 md:h-10 px-4 text-xs md:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 md:h-4 md:w-4" />
               <span>Gemini AI Copilot</span>
             </button>
           </div>
         </div>
 
-        <div className="mt-5 px-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div className="mt-5 px-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs md:text-sm text-muted-foreground">
           <span>© 2026 CRD WEB Operational Center · Zero Real PII Policy (Synthetic 00001–00003)</span>
           <span className="font-mono">Asia/Bangkok (GMT+7)</span>
         </div>
