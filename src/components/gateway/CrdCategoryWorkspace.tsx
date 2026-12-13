@@ -234,25 +234,33 @@ export default function CrdCategoryWorkspace({
           </span>
 
           <div
-            className="max-w-full min-w-0 overflow-x-auto scrollbar-hide py-1 -mx-1 px-1"
-            style={{ WebkitOverflowScrolling: 'touch' }}
+            role="tablist"
+            aria-label="?????????????"
+            className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 w-fit max-w-full"
           >
-            <LiquidNavbar
-              key={`board-liquid-nav-${activeCategory}`}
-              tone={tone}
-              compact={false}
-              sound={false}
-              roleVariant="tabs"
-              ariaLabel="เมนูของกระดาน"
-              panelId={`board-${activeCategory}-panel`}
-              active={activeTabIndex}
-              items={liquidTabItems}
-              className="crd-board-tabs-liquid"
-              onChange={(idx) => {
-                const target = boardTabs[idx];
-                if (target) selectTab(target.id);
-              }}
-            />
+            {liquidTabItems.map((item, idx) => {
+              const target = boardTabs[idx];
+              const isSelected = idx === activeTabIndex;
+              return (
+                <button
+                  key={item.id || item.label}
+                  id={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-controls={`board-${activeCategory}-panel`}
+                  onClick={() => target && selectTab(target.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold transition-colors whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-700'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/50'
+                  }`}
+                >
+                  {item.icon && <span className="shrink-0 opacity-85">{item.icon}</span>}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

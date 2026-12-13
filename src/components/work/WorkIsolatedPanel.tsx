@@ -234,34 +234,29 @@ export default function WorkIsolatedPanel({
       aria-label="แถบเลือกขั้นตอน WORK 1–9"
     >
       <div
-        className="crd-work-strip-wrap overflow-x-auto scrollbar-hide py-1 -mx-1 px-1"
-        style={{ WebkitOverflowScrolling: 'touch' }}
+        role="tablist"
+        aria-label="??????????????? WORK 1?9"
+        className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 w-fit max-w-full"
       >
-        <LiquidNavbar
-          tone={tone}
-          compact={false}
-          sound={false}
-          className="crd-work-strip-liquid"
-          active={Math.max(
-            0,
-            workConfigs.findIndex((w) => w.id === activeWork.id)
-          )}
-          items={workConfigs.map((w) => ({
-            label: `WORK ${w.id}`,
-            icon:
-              w.id === 1
-                ? NimbusIcons.home
-                : w.id === 4
-                ? NimbusIcons.drop
-                : w.id === 6
-                ? NimbusIcons.tag
-                : w.id % 2 === 0
-                ? NimbusIcons.work
-                : NimbusIcons.grid,
-            fx: w.id === 4 ? 'drop' : w.id === 9 ? 'wave' : 'pop',
-            onClick: () => handleSelectWork(w.id, w.name),
-          }))}
-        />
+        {workConfigs.map((w) => {
+          const isSelected = w.id === activeWork.id;
+          return (
+            <button
+              key={w.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => handleSelectWork(w.id, w.name)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold tabular-nums transition-colors whitespace-nowrap ${
+                isSelected
+                  ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-700'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/50'
+              }`}
+            >
+              <span>WORK {w.id}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Crisp Operator Card */}
