@@ -187,7 +187,7 @@ export default function Work4A6PreviewPanel() {
   return (
     <section
       id="work4-a6-preview-panel"
-      className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 pb-8 space-y-4"
+      className="max-w-[min(94vw,2240px)] mx-auto px-4 sm:px-6 lg:px-10 pb-8 space-y-4"
     >
       <div className="bento-card rounded-2xl p-4 sm:p-6 space-y-5 min-w-0">
         {/* Compact Header */}

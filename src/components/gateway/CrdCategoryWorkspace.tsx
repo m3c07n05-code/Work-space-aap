@@ -213,7 +213,7 @@ export default function CrdCategoryWorkspace({
     <div id="crd-category-workspace" className="w-full min-w-0 crd-canvas-frost">
       {/* Compact Inside-View Navigation Capsule (Original Nimbus Waterline LiquidNavbar) */}
       <div className="crd-board-subnav border-b border-border/60 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md">
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 md:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-4 min-w-0">
+        <div className="max-w-[min(94vw,2240px)] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 md:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 md:gap-4 min-w-0">
           <span className="inline-flex items-center gap-1.5 md:gap-2 px-3 py-1 md:px-4 md:py-1.5 rounded-full text-[11px] md:text-sm font-mono font-bold bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 w-fit shrink-0">
             {activeCategory === 'frontend' ? (
               <>
@@ -289,7 +289,7 @@ export default function CrdCategoryWorkspace({
           role="tabpanel"
           id="board-backend-panel"
           aria-labelledby={'board-backend-tab-' + activeTab}
-          className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
+          className="max-w-[min(94vw,2240px)] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
           {activeTab === 'cutoff' && (
           <React.Suspense
@@ -365,7 +365,7 @@ export default function CrdCategoryWorkspace({
           role="tabpanel"
           id="board-security-panel"
           aria-labelledby={'board-security-tab-' + activeTab}
-          className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
+          className="max-w-[min(94vw,2240px)] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
           {activeTab === 'gate' && (<>
           <React.Suspense

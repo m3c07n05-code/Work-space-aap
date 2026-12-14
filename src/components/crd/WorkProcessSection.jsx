@@ -258,7 +258,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
 
   return (
     <section id="crd-work-section" className="work-list pt-5 pb-10 md:pt-7 md:pb-12 crd-canvas-frost">
-      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
+      <div className="max-w-[min(94vw,2240px)] mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
 
         {view === 'works' && (<>
         {/* 1. Real Zero-PII WORK 1 KPI Summary Row (from work1LiveStatus.json) */}
@@ -374,7 +374,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                           <Icon className="h-5 w-5 lg:h-6 lg:w-6" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-display font-bold text-sm md:text-base lg:text-[17px] text-foreground truncate">
+                          <div className="font-display font-bold text-sm md:text-base lg:text-[17px] text-foreground leading-snug line-clamp-2">
                             {w.shortTitle || w.name}
                           </div>
                           <div className="font-mono text-xs md:text-sm text-muted-foreground tabular-nums mt-0.5">
@@ -438,7 +438,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon className="h-4 w-4 lg:h-5 lg:w-5 text-slate-500 shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-xs md:text-sm lg:text-[15px] font-semibold text-foreground truncate">
+                        <div className="text-xs md:text-sm lg:text-[15px] font-semibold text-foreground leading-snug line-clamp-2">
                           {w.shortTitle || `WORK ${w.id}`}
                         </div>
                         <div className="text-[10px] md:text-xs lg:text-[13px] font-mono text-muted-foreground tabular-nums truncate mt-0.5">

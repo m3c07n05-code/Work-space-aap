@@ -311,7 +311,7 @@ export default function CrdLiveOperationsPanel({
                       <Icon className="h-4 w-4 lg:h-5 lg:w-5" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="font-display font-bold text-sm md:text-[15px] lg:text-base text-slate-900 dark:text-white truncate">
+                      <h3 className="font-display font-bold text-sm md:text-[15px] lg:text-base text-slate-900 dark:text-white leading-snug line-clamp-2">
                         {item.title}
                       </h3>
                       <div className="flex items-center gap-1.5 mt-0.5 text-[11px] md:text-xs lg:text-sm font-mono tabular-nums text-muted-foreground">

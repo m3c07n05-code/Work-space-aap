@@ -168,7 +168,7 @@ export default function LiquidGlassNavbar({
 
       {/* Desktop Top Floating Frosted-White Capsule */}
       <header className="crd-desktop-top-nav hidden md:flex fixed top-3.5 inset-x-0 z-40 justify-center pointer-events-none">
-        <div className="max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="max-w-[min(94vw,2240px)] w-full mx-auto px-4 sm:px-6 lg:px-10">
           <div
             className="pointer-events-auto w-full flex items-center justify-between gap-4 rounded-full bg-white/88 dark:bg-slate-900/86 backdrop-blur-xl border border-white/95 dark:border-slate-700/75 shadow-[0_14px_38px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.96)] px-4 lg:px-6 py-2"
           >
