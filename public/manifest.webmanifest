@@ -1,0 +1,25 @@
+{
+  "name": "CRD WEB",
+  "short_name": "CRD",
+  "description": "ศูนย์ปฏิบัติงาน CRD WEB (WORK 1–9)",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/assets/aistudio/natee_logo_clean.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/natee_logo_clean.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

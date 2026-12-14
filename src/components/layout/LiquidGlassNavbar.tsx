@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   KeyRound,
   Layers,
+  RefreshCw,
   ShieldCheck,
   Terminal,
 } from 'lucide-react';
@@ -192,6 +193,16 @@ export default function LiquidGlassNavbar({
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0 pr-0.5">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="flex items-center justify-center h-10 w-10 rounded-full bg-white/85 dark:bg-slate-800/80 border border-slate-200/85 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 transition-colors shadow-2xs"
+                title="รีเฟรชแอป"
+                aria-label="รีเฟรชแอป"
+              >
+                <RefreshCw className="h-4 w-4" />
+              </button>
+
               <div className="flex items-center px-2.5 py-1.5 rounded-full bg-white/85 dark:bg-slate-800/80 border border-slate-200/85 dark:border-slate-700/70 shadow-2xs">
                 <LiquidToggle
                   size={26}
@@ -234,6 +245,15 @@ export default function LiquidGlassNavbar({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="flex items-center justify-center h-8 w-8 rounded-full bg-white/85 dark:bg-slate-800/80 border border-slate-200/85 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 active:scale-95 transition-transform"
+            title="รีเฟรชแอป"
+            aria-label="รีเฟรชแอป"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+          </button>
           <LiquidToggle
             size={24}
             tone={tone}
