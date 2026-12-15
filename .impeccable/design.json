@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T16:58:00+07:00",
+  "title": "Design System: CRD WEB Operational & AI Suite",
+  "extensions": {
+    "colorMeta": {
+      "frost-canvas": {
+        "role": "neutral",
+        "displayName": "Frost Canvas",
+        "canonical": "#f4f7fb",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f4f7fb"]
+      },
+      "frost-surface": {
+        "role": "neutral",
+        "displayName": "Frost Surface",
+        "canonical": "#f9fbfe",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#64748b", "#94a3b8", "#cbd5e1", "#eef3fa", "#f9fbfe"]
+      },
+      "frost-deep": {
+        "role": "neutral",
+        "displayName": "Frost Deep",
+        "canonical": "#eef3fa",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#eef3fa"]
+      },
+      "surface-white": {
+        "role": "neutral",
+        "displayName": "Surface White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9", "#ffffff"]
+      },
+      "indigo-core": {
+        "role": "primary",
+        "displayName": "Indigo Core",
+        "canonical": "#4f46e5",
+        "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#6366f1", "#a5b4fc", "#eef2ff"]
+      },
+      "indigo-deep": {
+        "role": "primary",
+        "displayName": "Indigo Deep",
+        "canonical": "#4338ca",
+        "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#818cf8", "#c7d2fe", "#eef2ff"]
+      },
+      "indigo-light": {
+        "role": "primary",
+        "displayName": "Indigo Light",
+        "canonical": "#4f7cff",
+        "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f7cff", "#818cf8", "#c7d2fe", "#eef2ff"]
+      },
+      "indigo-ink": {
+        "role": "primary",
+        "displayName": "Indigo Ink",
+        "canonical": "#1e1b4b",
+        "tonalRamp": ["#0f0d2e", "#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#6366f1", "#a5b4fc", "#eef2ff"]
+      },
+      "sky-refract": {
+        "role": "secondary",
+        "displayName": "Sky Refract",
+        "canonical": "#00a2ff",
+        "tonalRamp": ["#0c4a6e", "#075985", "#0369a1", "#0284c7", "#0ea5e9", "#00a2ff", "#bae6fd", "#f0f9ff"]
+      },
+      "ink-slate": {
+        "role": "neutral",
+        "displayName": "Ink Slate",
+        "canonical": "#0f172a",
+        "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#cbd5e1", "#f8fafc"]
+      },
+      "ink-body": {
+        "role": "neutral",
+        "displayName": "Ink Body",
+        "canonical": "#334155",
+        "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#cbd5e1", "#f8fafc"]
+      },
+      "emerald-verified": {
+        "role": "semantic",
+        "displayName": "Emerald Verified",
+        "canonical": "#047857",
+        "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#6ee7b7", "#ecfdf5"]
+      },
+      "amber-pending": {
+        "role": "semantic",
+        "displayName": "Amber Pending",
+        "canonical": "#b45309",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fcd34d", "#fffbeb"]
+      },
+      "rose-fail": {
+        "role": "semantic",
+        "displayName": "Rose Fail",
+        "canonical": "#be123c",
+        "tonalRamp": ["#4c0519", "#881337", "#9f1239", "#be123c", "#e11d48", "#f43f5e", "#fda4af", "#fff1f2"]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Dark Canvas",
+        "canonical": "#020617",
+        "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#cbd5e1", "#f8fafc"]
+      }
+    },
+    "typographyMeta": {
+      "condensed-display": {
+        "displayName": "Condensed Display",
+        "purpose": "Reserved for uppercase condensed showcase display headers only."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Board section titles and shell brand headers."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Card group headers and modal titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Navigation tab labels, WORK 1-9 titles, and branch names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Operational Thai/English descriptions and modal copy."
+      },
+      "label": {
+        "displayName": "Label / Mono",
+        "purpose": "Tabular KPI numerals, timestamps, round IDs, and status badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "bento-resting",
+        "value": "0 12px 32px -12px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.98)",
+        "purpose": "Default elevation for .bento-card and .crd-glass-card surfaces."
+      },
+      {
+        "name": "liquid-card-hover",
+        "value": "0 14px 34px rgba(79, 70, 229, 0.09)",
+        "purpose": "Hover elevation for interactive LiquidCard containers."
+      },
+      {
+        "name": "top-capsule",
+        "value": "0 14px 38px -10px rgba(15, 23, 42, 0.12)",
+        "purpose": "Floating desktop LiquidGlassNavbar bar."
+      },
+      {
+        "name": "modal-dialog",
+        "value": "0 24px 64px rgba(15, 23, 42, 0.16)",
+        "purpose": "Elevated ModalShell overlay panel."
+      }
+    ],
+    "motion": [
+      {
+        "name": "spring-tactile",
+        "value": "160ms cubic-bezier(0.3, 1.4, 0.5, 1)",
+        "purpose": "Liquid pill button press/hover micro-lift."
+      },
+      {
+        "name": "surface-ease",
+        "value": "180ms ease",
+        "purpose": "Card border, shadow, and background transitions."
+      },
+      {
+        "name": "wipe-transition",
+        "value": "650ms cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Clip-path hero transitions (reduced to 150ms opacity under prefers-reduced-motion)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "390px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "max-container", "value": "min(94vw, 2240px)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Liquid Pill Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary Indigo Liquid Glass CTA pill (one per section).",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">วิเคราะห์งาน</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 9999px; font-family: 'Plus Jakarta Sans', Sarabun, sans-serif; font-size: 14px; font-weight: 600; color: #ffffff; background: radial-gradient(130% 130% at 28% 0%, rgba(165, 224, 255, 0.48), rgba(79, 70, 229, 0) 56%), linear-gradient(180deg, #4f7cff 0%, #4338ca 100%); border: 1px solid rgba(165, 220, 255, 0.45); box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.72), 0 10px 24px -8px rgba(59, 86, 224, 0.52); cursor: pointer; transition: transform 160ms cubic-bezier(0.3, 1.4, 0.5, 1), filter 180ms ease; } .ds-btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); } .ds-btn-primary:active { transform: translateY(1px) scale(0.975); } .ds-btn-primary:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Frosted Pill Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Frosted-white translucent secondary action pill.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Site Audit</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 9999px; font-family: 'Plus Jakarta Sans', Sarabun, sans-serif; font-size: 14px; font-weight: 500; color: #334155; background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(14px) saturate(1.2); border: 1px solid rgba(226, 232, 240, 0.85); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 14px -4px rgba(15, 23, 42, 0.08); cursor: pointer; transition: transform 150ms cubic-bezier(0.3, 1.4, 0.5, 1), border-color 160ms ease, background-color 160ms ease; } .ds-btn-secondary:hover { background: #ffffff; color: #0f172a; border-color: rgba(56, 189, 248, 0.62); transform: translateY(-1px); } .ds-btn-secondary:active { transform: translateY(1px) scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }"
+    },
+    {
+      "name": "Bento Frosted Card",
+      "kind": "card",
+      "refersTo": "card-bento",
+      "description": "Bright Light-Tone frosted surface card for operational modules and KPIs.",
+      "html": "<div class=\"ds-bento-card\"><div class=\"ds-bento-label\">ส่ง WORK 1</div><div class=\"ds-bento-value\">10/10</div></div>",
+      "css": ".ds-bento-card { background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px) saturate(1.18); border: 1px solid rgba(255, 255, 255, 0.94); border-radius: 28px; padding: 24px; color: #0f172a; box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.98); } .ds-bento-label { font-size: 13px; font-weight: 600; color: #334155; } .ds-bento-value { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700; margin-top: 4px; }"
+    },
+    {
+      "name": "Nimbus Waterline Pill Navbar",
+      "kind": "nav",
+      "refersTo": "pill-navbar",
+      "description": "3-Board frosted capsule navigation bar with floating water-drop highlight.",
+      "html": "<nav class=\"ds-nimbus-nav\" aria-label=\"3 Boards\"><button class=\"ds-nimbus-item is-active\" type=\"button\">Front Office</button><button class=\"ds-nimbus-item\" type=\"button\">Back Office</button><button class=\"ds-nimbus-item\" type=\"button\">Security &amp; Gateway</button></nav>",
+      "css": ".ds-nimbus-nav { display: inline-flex; align-items: center; gap: 4px; padding: 5px; border-radius: 9999px; background: rgba(226, 232, 240, 0.58); backdrop-filter: blur(10px) saturate(1.2); border: 1px solid rgba(255, 255, 255, 0.96); } .ds-nimbus-item { height: 44px; padding: 0 20px; border-radius: 9999px; border: 0; background: transparent; color: rgba(30, 41, 59, 0.72); font-size: 14px; font-weight: 600; cursor: pointer; transition: color 180ms ease, background 180ms ease; } .ds-nimbus-item:hover { color: #0f172a; } .ds-nimbus-item.is-active { color: #1e1b4b; font-weight: 700; background: radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.94), rgba(224, 242, 254, 0.45) 62%), rgba(255, 255, 255, 0.78); box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.98), 0 6px 18px -6px rgba(15, 23, 42, 0.24); } .ds-nimbus-item:focus-visible { outline: 2px solid #00a2ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Semantic Status Badges",
+      "kind": "chip",
+      "description": "Strict Emerald / Amber / Rose operational gate status pills.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-ok\">พร้อมใช้</span><span class=\"ds-badge ds-badge-warn\">รอยืนยัน</span><span class=\"ds-badge ds-badge-err\">ล็อกอยู่</span></div>",
+      "css": ".ds-badge-row { display: flex; gap: 8px; flex-wrap: wrap; } .ds-badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; } .ds-badge-ok { background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.32); } .ds-badge-warn { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.34); } .ds-badge-err { background: rgba(244, 63, 94, 0.12); color: #be123c; border: 1px solid rgba(244, 63, 94, 0.34); }"
+    },
+    {
+      "name": "Modal Shell Panel",
+      "kind": "custom",
+      "refersTo": "modal-panel",
+      "description": "Responsive frosted dialog shell with pinned header and Escape dismissal.",
+      "html": "<div class=\"ds-modal-panel\" role=\"dialog\" aria-modal=\"true\"><div class=\"ds-modal-header\"><span>Gateway Configuration</span></div><div class=\"ds-modal-body\">Session-only fail-closed status surface.</div></div>",
+      "css": ".ds-modal-panel { width: min(100%, 560px); border-radius: 24px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px); border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16); overflow: hidden; color: #0f172a; } .ds-modal-header { padding: 16px 24px; background: rgba(248, 250, 252, 0.8); border-bottom: 1px solid rgba(226, 232, 240, 0.8); font-weight: 700; font-size: 15px; } .ds-modal-body { padding: 24px; font-size: 14px; color: #334155; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Luminous Frost Workbench",
+    "overview": "CRD WEB is an Operate-mode console (WORK 1–9, WORK 4 A6 Studio, 10 Branch Hubs, GAS Engine, and Fail-Closed Gateway). Ice-white frosted panels float over #f4f7fb with indigo and sky-blue refractions for high daytime scanability.\n\nsrc/App.tsx and src/components/gateway/CrdCategoryWorkspace.tsx open directly into the 3-Board Workspace (Front Office, Back Office, Security & Gateway) with WebGL LiquidNavbar pills, tabular numerals, Fail-Closed status pills (พร้อมใช้/รอยืนยัน/ล็อกอยู่), 100% Zero-PII/Zero-Secrets, and Draft-Only print safety (Paper = 0).",
+    "keyCharacteristics": [
+      "Light-Frost canvas (#f4f7fb/#f9fbfe/#eef3fa) with .bento-card surfaces (rgba(255,255,255,0.86)).",
+      "Nimbus LiquidNavbar & LiquidToggle (WebGL refraction + CSS fallback).",
+      "Two-tier pills: Indigo Primary (#4f46e5) and Frosted Secondary (rgba(255,255,255,0.82)).",
+      "Semantic status polarity (#047857/#b45309/#be123c) synced via useCrdGateSync.",
+      "Wide desktop (max-w-[min(94vw,2240px)]) and 0px-overflow mobile (390px)."
+    ],
+    "rules": [
+      {
+        "name": "The Light-First Contrast Rule",
+        "body": "Frosted cards use #0f172a or #334155 (>= 4.5:1), never low-contrast grays.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Polarity Rule",
+        "body": "Emerald, Amber, and Rose are reserved strictly for operational/security badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Specular Rim Rule",
+        "body": "Frosted cards/capsules pair a 1px white border (rgba(255,255,255,0.94)) with an inset 1px top highlight.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve #f4f7fb light-frost canvas (.crd-canvas-frost) and #ffffff translucent .bento-card surfaces.",
+      "Do use tabular-nums and JetBrains Mono for KPI counts, round IDs, timestamps, and latency readouts.",
+      "Do enforce 100% Zero-PII/Zero-Secrets across UI, DESIGN.md, and .impeccable/design.json (synthetic 00001–00003 only).",
+      "Do ensure cursor-pointer, 44px touch targets, :focus-visible, prefers-reduced-motion, min-w-0, and overflow-x-auto on <pre>."
+    ],
+    "donts": [
+      "Don't use dark-first backgrounds, neon glows, or bg-white/10 low-contrast glass cards.",
+      "Don't use raw emoji as UI icons—use Lucide SVG or NimbusIcons.",
+      "Don't duplicate <Work1KpiStrip />, enable auto-print (Paper > 0), or add splash/login gates.",
+      "Don't render real member names, 5-digit Mem_ID, Thai national IDs, loan IDs, tokens, or /exec URLs.",
+      "Don't modify src/, api/, dist/, or Code.gs during pure design-doc or rule tasks."
+    ]
+  }
+}

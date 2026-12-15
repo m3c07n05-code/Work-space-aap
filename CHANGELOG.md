@@ -3,6 +3,31 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-16 00:16:00 Asia/Bangkok] — Project-Local UI/UX Pro Max + Impeccable Skills, Rules & `DESIGN.md`
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-UIUX-PROMAX-IMPECCABLE-DESIGN-20261216`
+- ติดตั้งสกิล UI/UX แบบ project-local สำหรับ Antigravity ครบ 2 ตัว: `ui-ux-pro-max` (`npx -y uipro-cli init --ai antigravity` $\to$ `.agent/skills/ui-ux-pro-max/`) และ `impeccable` (`npx -y impeccable install --providers=antigravity --scope=project -y` $\to$ `.agent/skills/impeccable/` + `.agents/hooks.json`) พร้อมปิด telemetry (`npx -y impeccable telemetry off`)
+- สร้าง [`.agent/rules/crd-ui-ux-pro-max.md`](.agent/rules/crd-ui-ux-pro-max.md) และอัปเดต [`AGENTS.md`](AGENTS.md) ข้อ 9 ให้อ้างอิงสกิลทั้ง 2 ตัวควบคู่กฎ Zero-PII 100%, Bright Light-Tone Liquid Glass (`#F4F7FB`, `.bento-card`, `#4F46E5`, `LiquidNavbar` + `FloatingBottomDock`) และห้ามแก้ไข `src/`, `api/`, `dist/`, `Code.gs`
+- สร้าง [`DESIGN.md`](DESIGN.md) และ [`.impeccable/design.json`](.impeccable/design.json) ตามแนวทาง `/impeccable document` เพื่อบันทึก Design System ปัจจุบันจากโค้ดจริง
+- Category: Security & Others (Project-Local UI/UX Skills, Governance Rules, Design System Specification)
+
+### ไฟล์ที่เปลี่ยนแปลง
+- `.agent/skills/ui-ux-pro-max/` (Created via `uipro init --ai antigravity`): ฐานข้อมูล design intelligence + `scripts/search.py`
+- `.agent/skills/impeccable/` & `.agents/hooks.json` (Created via `impeccable install`): สกิล `/impeccable` + hooks (telemetry off)
+- `.agent/rules/crd-ui-ux-pro-max.md` (Created) & `AGENTS.md` (Modified, เพิ่มข้อ 9): กฎกำกับ UI/UX อ้างอิง `ui-ux-pro-max`, `impeccable`, `DESIGN.md`, Zero-PII 100%, Bright Light-Tone Liquid Glass และ Protected Paths
+- `DESIGN.md` & `.impeccable/design.json` (Created): สเปก Design System ("Luminous Frost Workbench") สอดคล้องกับ `src/index.css` และองค์ประกอบจริง 100%
+- Unchanged (Protected): `src/`, `api/`, `dist/`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs` (`git diff` ว่างเปล่า)
+
+### การตรวจสอบ (Verification Results — 2026-12-16 00:16:00 Asia/Bangkok)
+- `python3 -B .agent/skills/ui-ux-pro-max/scripts/search.py` (`--design-system`, `--domain ux`, `--stack react`): PASS (exit 0; หมายเหตุ `uipro init --ai antigravity` ติดตั้งที่ `.agent/skills/ui-ux-pro-max/scripts/search.py`)
+- `.agent/skills/impeccable/scripts/impeccable doctor --json` & `telemetry status`: PASS (`telemetry: off`, 0 color drift, 0 dead paths, 0 stale sidecar)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npx eslint .`: PASS (0 errors)
+- `npm run build`: NOT_RUN (จงใจข้ามเพื่อคง `dist/index.html` ไม่ให้ถูกแก้ไขตามข้อกำหนดห้ามแก้ `dist/`)
+- Unit/Contract Tests (เฉพาะชุดที่ไม่พึ่ง `dist/_redirects`): PASS 6/6 (`phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `vercel_api_routes` 6/6, `ui_tabs_work1_contract` 4/4, `work1_v2_resolution_contract` 4/4; `work1_cloudflare_prep` ข้ามช่วงตรวจ `dist/_redirects` เนื่องจากไม่รัน build)
+- Zero-PII / Zero-Secrets Scan & Protected Paths `git diff`: PASS (0 leaks, 0 edits ใน `src/`, `api/`, `dist/`, `Code.gs`)
+
 ## [2026-12-13 16:12:00 Asia/Bangkok] — Stage 2 WORK 1 Excel V2 Pre-Computed Zero-PII Drill-Down Explorer (`Work1ResolutionExplorer`)
 
 ### ข้อกำหนดที่เกี่ยวข้อง
