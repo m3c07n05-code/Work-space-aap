@@ -47,6 +47,7 @@ import WorkProcessSection from '@/components/crd/WorkProcessSection';
 import Work4A6PreviewPanel from '@/components/crd/Work4A6PreviewPanel';
 
 // Category 2 (Back-End · Engine & Scripts) real components
+import BackOfficeGridlineBoard from '@/components/crd/BackOfficeGridlineBoard';
 import SmartFirstScriptFlow, {
   type SmartScriptDraft,
 } from '@/components/crd/SmartFirstScriptFlow';
@@ -108,6 +109,7 @@ const TAB_VISUALS: Record<string, { icon: React.ReactNode; fx: NimbusFx }> = {
   a6: { icon: NimbusIcons.drop, fx: 'drop' },
   branches: { icon: NimbusIcons.home, fx: 'glow' },
   workspace: { icon: NimbusIcons.globe, fx: 'wave' },
+  gridline: { icon: NimbusIcons.work, fx: 'pop' },
   cutoff: { icon: NimbusIcons.grid, fx: 'spin' },
   script: { icon: NimbusIcons.plane, fx: 'plane' },
   tools: { icon: NimbusIcons.tag, fx: 'pop' },
@@ -291,6 +293,8 @@ export default function CrdCategoryWorkspace({
           aria-labelledby={'board-backend-tab-' + activeTab}
           className="max-w-[min(94vw,2240px)] mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-16 space-y-6 min-w-0"
         >
+          {activeTab === 'gridline' && <BackOfficeGridlineBoard />}
+
           {activeTab === 'cutoff' && (
           <React.Suspense
             fallback={

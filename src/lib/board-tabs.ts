@@ -14,6 +14,7 @@ export const BOARD_TABS: Record<CrdGatewayCategory, BoardTabDef[]> = {
     { id: 'workspace', label: 'Workspace' },
   ],
   backend: [
+    { id: 'gridline', label: 'คุมงานหลังบ้าน' },
     { id: 'cutoff', label: 'ตัดยอด/แมปคอลัมน์' },
     { id: 'script', label: 'สคริปต์ & Sandbox' },
     { id: 'tools', label: 'Code.gs' },
@@ -43,6 +44,7 @@ export const ELEMENT_TAB: Record<string, { category: CrdGatewayCategory; tab: st
   'work4-a6-preview-panel': { category: 'frontend', tab: 'a6' },
   'crd-branch-onedrive-hub': { category: 'frontend', tab: 'branches' },
   'crd-workspace-hub': { category: 'frontend', tab: 'workspace' },
+  'crd-backoffice-gridline-board': { category: 'backend', tab: 'gridline' },
   'smart-first-script-flow': { category: 'backend', tab: 'script' },
   'crd-script-runner': { category: 'backend', tab: 'script' },
   'backend-engine-tools': { category: 'backend', tab: 'tools' },

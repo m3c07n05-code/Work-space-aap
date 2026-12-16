@@ -3,6 +3,32 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-16 16:57:00 Asia/Bangkok] — Board 2 (`Back Office`) Gridline 4-View Control Board (`BackOfficeGridlineBoard`)
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement ID**: `REQ-UI-BACKOFFICE-GRIDLINE-4VIEW-BOARD-20261216`
+- ใช้สกิล `ui-ux-pro-max` (`--domain style/ux`, `--stack react/html-tailwind`) และ `impeccable` (`context`, `detect`, `/impeccable layout`, `/impeccable adapt`, `/impeccable polish` ตาม `DESIGN.md`) ออกแบบและติดตั้ง **Gridline 4-View Back-Office Control Board** ใน Board 2 (`Back Office`) โดยเชื่อมข้อมูล 100% จาก `workLockManifest.json`, `crdSystemSnapshot.json`, `work1LiveStatus.json`, `work1ResolutionSnapshot.json` และ `cutoffCalculator.ts` (Zero invented numbers, Zero-PII, Zero-Secrets)
+- แสดง 4 มุมมอง (`ตาราง (Table)` | `คัมบัง (Kanban)` | `ปฏิทินรอบงาน (Calendar)` | `ไทม์ไลน์ (Timeline)`) + ตัวกรองด่วน (`ทั้งหมด` | `ค้างทำ` | `ใกล้กำหนด` | `เสร็จแล้ว`) + ช่องค้นหา + ปุ่ม `รีเซ็ตกลับค่า Snapshot` (เก็บ status override ใน `sessionStorage`) และ Right-Side Item Detail Drawer (`Sheet` ปิดด้วย `Escape`, ปุ่มปิด, backdrop click)
+- คง Bright Light-Tone Liquid Glass, touch targets `>= 44px` บนมือถือ, และห้ามแก้ไข protected files (`api/crd-gateway.ts`, `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs`)
+- Category: Front-End / Back-Office Control (`BackOfficeGridlineBoard.tsx`, `backoffice-gridline-data.ts`, `board-tabs.ts`, `CrdCategoryWorkspace.tsx`), Testing (`backoffice_gridline_contract.test.ts`, `ui_tabs_work1_contract.test.ts`)
+
+### ไฟล์ที่เปลี่ยนแปลง
+- `src/lib/backoffice-gridline-data.ts` (Created): Pure data adapter รวมข้อมูลจริง 12 งานหลังบ้านใน 4 กลุ่มสายงาน (`COORD/WORK 1–9/SYNC_2026/CRD_WEB`), สถานะ 5 คอลัมน์ Kanban, ปฏิทิน BOT Cutoff วันที่ `5, 7, 19, 20, 21` + ถาด `ไม่มีวันกำหนดตายตัว` และ 5 สายงานส่งต่อใน Timeline
+- `src/components/crd/BackOfficeGridlineBoard.tsx` (Created): กระดานควบคุม 4 มุมมอง (Table แบบพับกลุ่มได้ + แถบสีซ้าย + สัดส่วนสถานะ, Kanban 5 คอลัมน์, Calendar พร้อม BOT shift + ผังเดือน + unscheduled tray, Timeline 5 สายงานพร้อมจุด `วันนี้`) และ Right-Side Detail Drawer
+- `src/lib/board-tabs.ts` & `src/components/gateway/CrdCategoryWorkspace.tsx` (Modified): เพิ่มแท็บ `คุมงานหลังบ้าน` (`id: 'gridline'`) เป็นแท็บแรกของ Board 2 (`Back Office`) และแมป `ELEMENT_TAB['crd-backoffice-gridline-board']`
+- `tests/backoffice_gridline_contract.test.ts` (Created), `tests/ui_tabs_work1_contract.test.ts` & `package.json` (Modified): เพิ่ม contract test สำหรับข้อมูลจริง, 4 มุมมอง, BOT cutoff 2026–2027, 5 ท่อส่งงาน และ Zero-PII/Zero-Secrets
+- `dist/index.html` (Built): ผลลัพธ์ `npm run build` ล่าสุด
+- Unchanged (Protected): `api/crd-gateway.ts`, `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs` (`git diff` ว่างเปล่า)
+
+### การตรวจสอบ (Verification Results — 2026-12-16 16:57:00 Asia/Bangkok)
+- `.agent/skills/impeccable/scripts/impeccable detect --json --scope layout src/components/crd/BackOfficeGridlineBoard.tsx`: PASS (`[]` 0 findings)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npx eslint .`: PASS (0 errors)
+- `npm run build` (`vite build`): PASS (`4.57s`, 0 errors)
+- `npm test` (8/8 suites): PASS (`phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `work1_cloudflare_prep` 4/4, `vercel_api_routes` 6/6, `ui_tabs_work1_contract` 4/4, `work1_v2_resolution_contract` 4/4, `backoffice_gridline_contract` 4/4)
+- Headless Chrome / Playwright on `dist/` (`/?category=backend&tab=gridline` @ `375×812`, `390×844`, `1280×800`): PASS (ครบทั้ง 4 มุมมอง Table 4 กลุ่ม/12 แถว, Kanban 5 คอลัมน์/12 การ์ด, Calendar 5 รอบ BOT + unscheduled tray, Timeline 5 สายงาน; status toggle/reset, Quick filter `done`, Detail Drawer open/Escape/close button ผ่าน; `docOverflow === 0` ทุกมุมมอง และ `pageErrors === []`)
+- Zero-PII / Zero-Secrets Scan & Protected Paths `git diff`: PASS (0 leaks, 0 diffs)
+
 ## [2026-12-16 11:54:00 Asia/Bangkok] — Doc B `LAST_RUN` Slack Trigger, Standing Rule #3 Sync & `CrdLiveOperationsPanel` Mobile Header Fix
 
 ### ข้อกำหนดที่เกี่ยวข้อง

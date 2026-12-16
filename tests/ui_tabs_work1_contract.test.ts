@@ -29,16 +29,20 @@ function runUiTabsAndWork1Tests() {
   assert.deepEqual(ELEMENT_TAB['crd-workspace-hub'], { category: 'frontend', tab: 'workspace' });
   console.log('✅ Test 2: ELEMENT_TAB mappings verified across all Front Office entries');
 
-  // 3. Back Office & Security tabs remain 3 tabs each
+  // 3. Back Office has 4 tabs (including gridline) & Security tabs remain 3 tabs
   assert.deepEqual(
     BOARD_TABS.backend.map((t) => t.id),
-    ['cutoff', 'script', 'tools']
+    ['gridline', 'cutoff', 'script', 'tools']
   );
+  assert.deepEqual(ELEMENT_TAB['crd-backoffice-gridline-board'], {
+    category: 'backend',
+    tab: 'gridline',
+  });
   assert.deepEqual(
     BOARD_TABS.security.map((t) => t.id),
     ['gate', 'audit', 'utilities']
   );
-  console.log('✅ Test 3: Back Office & Security & Gateway tab definitions preserved');
+  console.log('✅ Test 3: Back Office (4 tabs w/ gridline) & Security & Gateway tab definitions verified');
 
   // 4. summarizeWork1 excludes test branches and computes Zero-PII counts cleanly
   const summary = summarizeWork1({
