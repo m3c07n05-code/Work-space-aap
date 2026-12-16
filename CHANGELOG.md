@@ -3,6 +3,31 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-16 11:54:00 Asia/Bangkok] — Doc B `LAST_RUN` Slack Trigger, Standing Rule #3 Sync & `CrdLiveOperationsPanel` Mobile Header Fix
+
+### ข้อกำหนดที่เกี่ยวข้อง
+- **Requirement IDs**: `REQ-DOCB-LASTRUN-STANDING-RULE3-20261216`, `REQ-UI-LIVE-OPS-MOBILE-HEADER-20261216`
+- อัปเดต [`.agent/skills/crd-docb-status-logger/SKILL.md`](.agent/skills/crd-docb-status-logger/SKILL.md) และ [`.agent/rules/crd-docb-post-run.md`](.agent/rules/crd-docb-post-run.md) ให้บันทึกบรรทัด `LAST_RUN: <YYYY-MM-DD HH:mm:ss ICT> | <Commit> | <Topic> | <STATUS>` ใต้ `STATUS: IDLE` ด้านบนสุดของ Doc B ทุกครั้งเพื่อให้ค่า `lastTopHash` ใน `00_Project_Manifest.json` เปลี่ยนและทริกเกอร์แจ้งเตือน Slack (`Necz-CRD-Bot`) โดยไม่เกิดลูปคิวงาน
+- อัปเดต [`AGENTS.md`](AGENTS.md) ข้อ 7–8 ให้ตรงกับ Standing Rule #3 (`AUTO-COMMIT & git push origin main` เมื่อผ่าน lint/eslint/build/tests/Zero-PII 100% ภายใน Antigravity Project) และเคลียร์บล็อกงานเก่า `REQ-SKILL-UI-UX-PRO-MAX-ANTIGRAVITY-20261215` ด้านบน Doc B
+- ใช้สกิล `ui-ux-pro-max` และ `impeccable` (`/impeccable layout` + `/impeccable adapt` ตาม `DESIGN.md`) แก้ไขเลย์เอาต์หัวการ์ด `สั่งงานด่วน 4 สายงาน` ใน `src/components/crd/CrdLiveOperationsPanel.tsx` (บรรทัด 223–291) เพื่อแก้ปุ่ม `AppSheet มือถือ` ล้นขอบขวาการ์ดบนมือถือ
+- Category: Front-End (`CrdLiveOperationsPanel.tsx`), Security & Others (`.agent/skills/crd-docb-status-logger/SKILL.md`, `.agent/rules/crd-docb-post-run.md`, `AGENTS.md`, Doc B `LAST_RUN`)
+
+### ไฟล์ที่เปลี่ยนแปลง
+- `.agent/skills/crd-docb-status-logger/SKILL.md` & `.agent/rules/crd-docb-post-run.md` (Modified): เพิ่มกฎอัปเดต `LAST_RUN:` ใต้ `STATUS: IDLE` ด้านบน Doc B พร้อม Read-Back Verification ทั้งด้านบนและด้านล่าง และซิงก์นโยบาย push ตาม Standing Rule #3
+- `AGENTS.md` (Modified): อัปเดตข้อ 7 (`Auto-Commit & Push Policy (Standing Rule #3)`) และข้อ 8 (`LAST_RUN:` trigger)
+- `src/components/crd/CrdLiveOperationsPanel.tsx` (Modified): เพิ่ม `min-w-0` + `flex-wrap` ที่หัวการ์ดและนำ `truncate` ออกจาก `h2` เพื่อไม่ให้เบียด/ตัดคำกับป้าย Gateway, เอา `shrink-0` ออกจาก container ปุ่ม, จัดมือถือ (`<640px`) เป็น `w-full grid grid-cols-2 gap-2` (`รวมส่งพ้น (Drive S)` แบบ `col-span-2`, `Hub มือถือ` + `AppSheet มือถือ` แบ่ง 50/50, ปุ่ม `คัดลอก URL` แบบ `col-span-2` เมื่อ `!compact`, สูงขั้นต่ำ `44px`, จัดกลาง) และ Desktop (`sm:/lg:`) เป็น `w-full lg:w-auto sm:flex sm:flex-wrap lg:justify-end`
+- `dist/index.html` (Built): อัปเดตจาก `npm run build` หลังแก้ `CrdLiveOperationsPanel.tsx`
+- Unchanged (Protected): `api/crd-gateway.ts`, `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs` (`git diff` ว่างเปล่า)
+
+### การตรวจสอบ (Verification Results — 2026-12-16 11:54:00 Asia/Bangkok)
+- `impeccable detect --json --scope layout src/components/crd/CrdLiveOperationsPanel.tsx`: PASS (`[]` 0 findings)
+- `npm run lint` (`tsc --noEmit`): PASS (0 errors)
+- `npx eslint .`: PASS (0 errors)
+- `npm run build` (`vite build`): PASS (`3.20s`, 0 errors)
+- `npm test` (7/7 suites): PASS (`phase1_lean_guards` 4/4, `backend_gateway_robustness` 10/10, `work4_contract` 5/5, `work1_cloudflare_prep` 4/4, `vercel_api_routes` 6/6, `ui_tabs_work1_contract` 4/4, `work1_v2_resolution_contract` 4/4)
+- Headless Chrome / Playwright on `dist/` (`375×812`, `390×844`, `1280×800`): PASS (`docOverflow = 0` ทุกจอ, `pageErrors = []`, ปุ่ม `Drive S` `col-span-2` `44px`, `Hub มือถือ` & `AppSheet มือถือ` 50/50 `135.3px` / `142.3px` ภายในขอบการ์ด `overflowRight = -21px` บนมือถือ และแถวเดียวขวา `44px` บน `1280×800`)
+- Zero-PII / Zero-Secrets Scan & Protected Paths `git diff`: PASS (0 leaks, 0 edits ใน protected files)
+
 ## [2026-12-16 00:16:00 Asia/Bangkok] — Project-Local UI/UX Pro Max + Impeccable Skills, Rules & `DESIGN.md`
 
 ### ข้อกำหนดที่เกี่ยวข้อง

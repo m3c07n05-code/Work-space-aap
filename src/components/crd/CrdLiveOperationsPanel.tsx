@@ -220,14 +220,14 @@ export default function CrdLiveOperationsPanel({
   return (
     <div
       id="crd-live-operations-panel"
-      className="crd-glass-card rounded-2xl p-5 sm:p-6 lg:p-7 space-y-4 lg:space-y-5"
+      className="crd-glass-card rounded-2xl p-5 sm:p-6 lg:p-7 space-y-4 lg:space-y-5 min-w-0"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 md:pb-4 border-b border-slate-200/80 dark:border-slate-700/70">
-        <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 md:pb-4 border-b border-slate-200/80 dark:border-slate-700/70 min-w-0">
+        <div className="flex flex-wrap items-center gap-2.5 md:gap-3 min-w-0">
           <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
             <ShieldCheck className="h-4 w-4 md:h-5 md:w-5" />
           </div>
-          <h2 className="font-display text-base sm:text-lg lg:text-xl font-bold text-slate-900 dark:text-white truncate">
+          <h2 className="font-display text-base sm:text-lg lg:text-xl font-bold text-slate-900 dark:text-white leading-snug">
             สั่งงานด่วน 4 สายงาน
           </h2>
           {!gateSync.isUnlocked && (
@@ -242,17 +242,20 @@ export default function CrdLiveOperationsPanel({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 md:gap-2.5 shrink-0">
+        <div
+          data-live-ops-actions
+          className="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap lg:justify-end items-stretch sm:items-center gap-2 md:gap-2.5 min-w-0"
+        >
           {!compact && (
             <button
               type="button"
               onClick={handleCopyEndpoint}
-              className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap"
+              className="crd-btn-secondary col-span-2 sm:col-span-auto w-full sm:w-auto min-w-0 !min-h-[44px] !h-auto py-2 !px-3 sm:!px-4 justify-center text-center leading-tight"
             >
               {copiedUrl ? (
-                <Check className="h-3.5 w-3.5 md:h-4 md:w-4 text-emerald-600 dark:text-emerald-400" />
+                <Check className="h-3.5 w-3.5 md:h-4 md:w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : (
-                <Copy className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                <Copy className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
               )}
               <span>{copiedUrl ? 'คัดลอกแล้ว' : 'คัดลอก URL'}</span>
             </button>
@@ -262,7 +265,7 @@ export default function CrdLiveOperationsPanel({
             href={`${LIVE_RUNNER_URL}download/kng_master.xlsx`}
             target="_blank"
             rel="noopener noreferrer"
-            className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
+            className="crd-btn-secondary col-span-2 sm:col-span-auto w-full sm:w-auto min-w-0 !min-h-[44px] !h-auto py-2 !px-3 sm:!px-4 justify-center text-center leading-tight !border-emerald-500/35 !bg-emerald-500/10 !text-emerald-700 dark:!text-emerald-300"
           >
             <Download className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
             <span>รวมส่งพ้น (Drive S)</span>
@@ -271,7 +274,7 @@ export default function CrdLiveOperationsPanel({
 
           <Link
             to="/hub"
-            className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap"
+            className="crd-btn-secondary w-full sm:w-auto min-w-0 !min-h-[44px] !h-auto py-2 !px-2.5 sm:!px-4 justify-center text-center leading-tight"
           >
             <Smartphone className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span>Hub มือถือ</span>
@@ -281,7 +284,7 @@ export default function CrdLiveOperationsPanel({
             href={CRD_APPSHEET_SHORTCUT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="crd-btn-secondary !h-9 !min-h-[36px] md:!h-10 md:!min-h-[40px] md:!px-4 whitespace-nowrap"
+            className="crd-btn-secondary w-full sm:w-auto min-w-0 !min-h-[44px] !h-auto py-2 !px-2.5 sm:!px-4 justify-center text-center leading-tight"
           >
             <Smartphone className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span>AppSheet มือถือ</span>
