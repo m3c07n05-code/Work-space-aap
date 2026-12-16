@@ -276,11 +276,11 @@ export default function WorkWindowModal() {
             )}
 
             {/* ZONE 2: Compact 4-Step Segmented Pill Bar */}
-            <div className="px-4 sm:px-5 py-2.5 border-b border-border/60 bg-muted/25 shrink-0 overflow-x-auto scrollbar-hide">
+            <div className="px-4 sm:px-5 py-2.5 border-b border-border/60 bg-muted/25 shrink-0">
               <div
                 role="tablist"
                 aria-label="ขั้นตอนการทำงาน"
-                className="grid grid-cols-4 gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 min-w-[300px]"
+                className="crd-waterdrop-track crd-waterdrop-track-fill"
               >
                 {MODAL_STEPS.map((step) => {
                   const active = activeStep === step.key;
@@ -292,11 +292,7 @@ export default function WorkWindowModal() {
                       aria-selected={active}
                       data-modal-step={step.key}
                       onClick={() => setActiveStep(step.key)}
-                      className={`py-1.5 px-2 rounded-full text-[11px] sm:text-xs font-semibold truncate transition-all cursor-pointer ${
-                        active
-                          ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'text-slate-600 dark:text-slate-300 hover:text-foreground'
-                      }`}
+                      className="crd-waterdrop-pill crd-waterdrop-pill-sm"
                     >
                       {step.label}
                     </button>
@@ -309,17 +305,14 @@ export default function WorkWindowModal() {
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 min-h-0">
               {activeStep === 'round' && (
                 <div data-modal-pane="round" className="space-y-4">
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="crd-waterdrop-track crd-waterdrop-track-fill" role="group" aria-label="เลือกขั้นตอนย่อย">
                     {WORK_CONFIGS.map((w) => (
                       <button
                         key={w.id}
                         type="button"
+                        aria-pressed={activeWorkId === w.id}
                         onClick={() => setActiveWorkId(w.id)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-all cursor-pointer tabular-nums ${
-                          activeWorkId === w.id
-                            ? 'bg-indigo-600 text-white shadow-2xs'
-                            : 'bg-muted/70 text-muted-foreground hover:text-foreground border border-border/70'
-                        }`}
+                        className="crd-waterdrop-pill crd-waterdrop-pill-sm font-mono tabular-nums"
                       >
                         W{w.id}
                       </button>
@@ -380,17 +373,14 @@ export default function WorkWindowModal() {
                         className="pl-8 rounded-xl h-9 text-xs bg-background"
                       />
                     </div>
-                    <div className="flex items-center gap-1 text-[11px]">
+                    <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit text-[11px]" role="group" aria-label="กรองความสำคัญ">
                       {['All', 'ด่วนที่สุด', 'ด่วน', 'ปกติ'].map((p) => (
                         <button
                           key={p}
                           type="button"
+                          aria-pressed={filterPriority === p}
                           onClick={() => setFilterPriority(p)}
-                          className={`px-2.5 py-1 rounded-full cursor-pointer font-semibold ${
-                            filterPriority === p
-                              ? 'bg-indigo-600 text-white'
-                              : 'bg-muted text-muted-foreground'
-                          }`}
+                          className="crd-waterdrop-pill crd-waterdrop-pill-sm"
                         >
                           {p === 'All' ? 'ทั้งหมด' : p}
                         </button>

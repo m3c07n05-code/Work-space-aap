@@ -15,6 +15,10 @@ import {
   openWorkWindow
 } from '@/lib/crd-work-store';
 
+const Work6ChecklistStudio = React.lazy(
+  () => import('@/components/crd/Work6ChecklistStudio')
+);
+
 export default function WorkPlanPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -70,7 +74,11 @@ export default function WorkPlanPage() {
         </div>
 
         {/* WORK 1 – 9 Plan Switcher Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+        <div
+          role="tablist"
+          aria-label="แผนงาน WORK 1 ถึง 9"
+          className="crd-waterdrop-track crd-waterdrop-track-fill xl:w-fit"
+        >
           {WORK_CONFIGS.map(w => {
             const isCurrent = w.id === numericId;
             const Icon = w.icon;
@@ -78,16 +86,14 @@ export default function WorkPlanPage() {
               <button
                 key={w.id}
                 type="button"
+                role="tab"
+                aria-selected={isCurrent}
                 onClick={() => navigate(`/work/${w.id}/plan`)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer shrink-0 ${
-                  isCurrent
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-card border border-border text-muted-foreground hover:text-foreground'
-                }`}
+                className="crd-waterdrop-pill tabular-nums"
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>WORK {w.id}</span>
-                <span className="opacity-80 hidden sm:inline">· {w.shortTitle?.replace(`WORK ${w.id} `, '')}</span>
+                <span className="opacity-75 hidden sm:inline">· {w.shortTitle?.replace(`WORK ${w.id} `, '')}</span>
               </button>
             );
           })}
@@ -139,6 +145,18 @@ export default function WorkPlanPage() {
             </div>
           </div>
         </div>
+
+        {numericId === 6 && (
+          <React.Suspense
+            fallback={
+              <div className="bento-card p-6 text-sm text-muted-foreground">
+                กำลังโหลด WORK 6 Document Checklist Studio (Local-Only Zero-PII)...
+              </div>
+            }
+          >
+            <Work6ChecklistStudio />
+          </React.Suspense>
+        )}
 
         {/* Detailed Function-by-Function Implementation Matrix */}
         <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs">

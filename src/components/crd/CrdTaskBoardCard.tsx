@@ -158,29 +158,25 @@ export default function CrdTaskBoardCard() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 w-fit">
+        <div role="tablist" aria-label="มุมมองตารางรอบงาน" className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit">
           <button
             type="button"
+            role="tab"
+            aria-selected={viewMode === 'table'}
             onClick={() => setViewMode('table')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              viewMode === 'table'
-                ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <Table2 className="h-3.5 w-3.5" />
+            <Table2 className="h-3.5 w-3.5 shrink-0" />
             <span>ตารางกลุ่ม</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={viewMode === 'calendar'}
             onClick={() => setViewMode('calendar')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              viewMode === 'calendar'
-                ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <Calendar className="h-3.5 w-3.5" />
+            <Calendar className="h-3.5 w-3.5 shrink-0" />
             <span>ปฏิทินรอบงาน</span>
           </button>
         </div>
@@ -189,39 +185,30 @@ export default function CrdTaskBoardCard() {
       {viewMode === 'table' ? (
         <>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit" role="group" aria-label="กรองรายการงาน">
               <button
                 type="button"
+                aria-pressed={filterMode === 'all'}
                 onClick={() => setFilterMode('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                  filterMode === 'all'
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-white/70 dark:bg-slate-900/60 text-foreground border-border/80'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
               >
                 ทั้งหมด ({counts.total})
               </button>
               <button
                 type="button"
+                aria-pressed={filterMode === 'pending'}
                 onClick={() => setFilterMode('pending')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                  filterMode === 'pending'
-                    ? 'bg-amber-600 text-white border-amber-600'
-                    : 'bg-white/70 dark:bg-slate-900/60 text-foreground border-border/80'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
               >
                 ค้างทำ ({counts.pending})
               </button>
               <button
                 type="button"
+                aria-pressed={filterMode === 'urgent'}
                 onClick={() => setFilterMode('urgent')}
-                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                  filterMode === 'urgent'
-                    ? 'bg-rose-600 text-white border-rose-600'
-                    : 'bg-white/70 dark:bg-slate-900/60 text-rose-700 dark:text-rose-300 border-rose-500/30'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
               >
-                <Clock className="h-3.5 w-3.5" />
+                <Clock className="h-3.5 w-3.5 text-rose-600 shrink-0" />
                 <span>ใกล้กำหนด ({counts.urgent})</span>
               </button>
             </div>

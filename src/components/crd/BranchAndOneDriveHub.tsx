@@ -370,41 +370,35 @@ export default function BranchAndOneDriveHub({
         </div>
 
         {/* Main Sub-Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-muted/65 border border-border/75 w-fit max-w-full overflow-x-auto">
+        <div role="tablist" aria-label="หมวดหมู่สาขาและ Drive" className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'branches'}
             onClick={() => setActiveTab('branches')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'branches'
-                ? 'liquid-glass-btn text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <Building2 className="h-3.5 w-3.5 text-indigo-500" />
+            <Building2 className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
             <span className="tabular-nums">10 สาขา ({receipt?.receivedBranches ?? 0}/10)</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'onedrive'}
             onClick={() => setActiveTab('onedrive')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'onedrive'
-                ? 'liquid-glass-btn text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <FolderTree className="h-3.5 w-3.5 text-emerald-500" />
+            <FolderTree className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
             <span>OneDrive &amp; WORK</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'audit'}
             onClick={() => setActiveTab('audit')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'audit'
-                ? 'liquid-glass-btn text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <BarChart3 className="h-3.5 w-3.5 text-violet-500" />
+            <BarChart3 className="h-3.5 w-3.5 text-violet-500 shrink-0" />
             <span>สรุป 2569</span>
           </button>
         </div>
@@ -424,7 +418,7 @@ export default function BranchAndOneDriveHub({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
+              <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit text-xs tabular-nums" role="group" aria-label="กรองสถานะ 10 สาขา">
                 {(
                   [
                     { id: 'all', label: `ทั้งหมด (${branches.length})` },
@@ -438,12 +432,9 @@ export default function BranchAndOneDriveHub({
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={branchFilter === item.id}
                     onClick={() => setBranchFilter(item.id)}
-                    className={`px-3 py-1.5 rounded-xl font-semibold transition-colors cursor-pointer ${
-                      branchFilter === item.id
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-muted/70 text-muted-foreground hover:text-foreground'
-                    }`}
+                    className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
                   >
                     {item.label}
                   </button>
@@ -505,37 +496,31 @@ export default function BranchAndOneDriveHub({
         {activeTab === 'onedrive' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit text-xs tabular-nums" role="tablist" aria-label="หมวด OneDrive">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={oneDriveSection === 'review00'}
                   onClick={() => setOneDriveSection('review00')}
-                  className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer ${
-                    oneDriveSection === 'review00'
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-muted/70 text-muted-foreground hover:text-foreground'
-                  }`}
+                  className="crd-waterdrop-pill crd-waterdrop-pill-sm"
                 >
                   ศูนย์พร้อมตรวจ #00 ({catalog.reviewHub00?.dirCount ?? 0})
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={oneDriveSection === 'works19'}
                   onClick={() => setOneDriveSection('works19')}
-                  className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer ${
-                    oneDriveSection === 'works19'
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-muted/70 text-muted-foreground hover:text-foreground'
-                  }`}
+                  className="crd-waterdrop-pill crd-waterdrop-pill-sm"
                 >
                   สายงาน WORK 1–9 ({worksReadyCount}/{catalog.works1To9.length})
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={oneDriveSection === 'folder2026'}
                   onClick={() => setOneDriveSection('folder2026')}
-                  className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer ${
-                    oneDriveSection === 'folder2026'
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-muted/70 text-muted-foreground hover:text-foreground'
-                  }`}
+                  className="crd-waterdrop-pill crd-waterdrop-pill-sm"
                 >
                   คลัง 2026 ({catalog.folder2026?.dirCount ?? 0} โฟลเดอร์)
                 </button>

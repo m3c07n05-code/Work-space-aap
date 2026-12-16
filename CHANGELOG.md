@@ -3,6 +3,32 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-16 23:03:19 Asia/Bangkok] — Liquid Water-Drop Glass Pills ทั้งเว็บ & WORK 6 Document Checklist Studio (Client-Side Zero-PII)
+- **Requirement ID**: `REQ-UI-LIQUID-WATERDROP-TABS-AND-WORK6-CHECKLIST-20261216`
+- **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:
+  1. **Selective Lean Skill Install & Rule Registration**:
+     - *Before*: `.agent/skills/` มี `ui-ux-pro-max`, `impeccable`, `crd-docb-status-logger`; Rule #9 และ `.agent/rules/crd-ui-ux-pro-max.md` ยังไม่อ้างอิงสกิลสาย Typography/Web Design และกฎ Liquid Water-Drop Glass Pill Switchers
+     - *After*: ติดตั้งสกิลแบบ markdown-only (`11` ไฟล์ `.md`, `0` scripts/binaries) ภายใต้ `.agent/skills/web-typography/`, `.agent/skills/web-design-skills/`, `.agent/skills/typography-audit/` และลงทะเบียนใน `.agent/rules/crd-ui-ux-pro-max.md` + `AGENTS.md` Rule #9 ภายใต้ **CRD Supremacy**
+  2. **Site-Wide Liquid Water-Drop Glass Pill Unification**:
+     - *Before*: แท็บย่อย/สลับมุมมอง/ตัวกรองในหลายหน้าใช้สีทึบ (`bg-indigo-600 text-white`, `bg-primary`, `bg-slate-900`, `bg-amber-600`, `bg-rose-600`) และบางจุดตัดบรรทัดหรือเหลือช่องว่างขวาบนมือถือ
+     - *After*: เพิ่มคลาส `.crd-waterdrop-track`, `.crd-waterdrop-track-fill`, `.crd-waterdrop-pill`, `.crd-waterdrop-pill-sm`, `.crd-waterdrop-card-active`, `prefers-reduced-motion` และ `@media print` ใน `src/index.css`; แปลงแถบแท็บ/ตัวกรอง/สลับมุมมองครบทั้ง `17` คอมโพเนนต์ (`CrdCategoryWorkspace.tsx`, `BackOfficeGridlineBoard.tsx`, `Work1ResolutionExplorer.tsx`, `Work4A6PreviewPanel.tsx`, `WorkIsolatedPanel.tsx`, `BoardTabs.tsx`, `WorkPlanPage.jsx`, `BranchAndOneDriveHub.tsx`, `CrdTaskBoardCard.tsx`, `SmartFirstScriptFlow.tsx`, `LiveScriptRunnerStudio.tsx`, `WorkWindowModal.jsx`, `GoogleWorkspaceHubBento.tsx`, `GeminiCopilotBento.tsx`, `ColumnMapperStudio.tsx`, `WorkProcessSection.jsx`, `MobileWorkHubPage.tsx`) เป็นแถวเดียวโปร่งแสงแบบ Liquid Water-Drop (`flex-nowrap overflow-x-auto scrollbar-hide`, `min-h-[44px]` มือถือ, `0` solid active fills)
+  3. **Client-Side Zero-PII WORK 6 Document Checklist Studio**:
+     - *Before*: หน้า WORK 6 ยังไม่มีระบบตรวจเอกสารประกอบการขอขยายอายุสัญญา/ผ่อนผันแบบ Interactive ตรงตามฟอร์มราชการปี 2569 และไม่มีโปรแกรมเปิดตรวจ PDF ในเบราว์เซอร์
+     - *After*: ติดตั้ง `pdfjs-dist@6.5.438` (bundled worker `.mjs`), สร้าง `src/lib/work6-checklist.ts` + `src/components/crd/Work6ChecklistStudio.tsx` ครบ 3 หมวดตามแบบฟอร์ม `Checklist เอกสารประกอบการขอขยายอายุสัญญาหรือผ่อนผัน 2569` พร้อม Workflow 4 ขั้น, ป้าย `Local-Only • Zero-PII`, Multi-PDF memory-only (`50 MB` limit, Zoom/Rotate/Fullscreen/ดูหน้าข้ามหน้า PDF), `ตรวจอัตโนมัติ`, `AI ช่วยตรวจ` (Fail-Closed Local-Only), `รีเซ็ตผล`, Profession Switcher + Guarantor Toggle, สรุป `พบ`/`ไม่พบ`/`ไม่แน่ใจ` + `@media print`; เชื่อมเข้า `/work/6/plan` (`WorkPlanPage.jsx`), `WorkProcessSection.jsx` (`selectedWorkId === 6`), `CrdLiveOperationsPanel.tsx` (`work6`), และ `src/lib/board-tabs.ts`
+- **ไฟล์ที่แก้ไข / เพิ่มใหม่**:
+  - `.agent/skills/{web-typography,web-design-skills,typography-audit}/**`, `.agent/rules/crd-ui-ux-pro-max.md`, `AGENTS.md`
+  - `src/index.css`, `src/lib/work6-checklist.ts`, `src/lib/board-tabs.ts`, `src/components/crd/Work6ChecklistStudio.tsx`, `src/components/crd/CrdLiveOperationsPanel.tsx`, `src/pages/WorkPlanPage.jsx`, `src/components/crd/WorkProcessSection.jsx`, `package.json`, `package-lock.json`
+  - UI Switchers (`17` คอมโพเนนต์ใน `src/components/**`, `src/modules/**`, `src/pages/**`)
+  - `tests/work6_checklist_contract.test.ts`, `tests/ui_tabs_work1_contract.test.ts`, `dist/index.html`, `STATUS.md`, `CHANGELOG.md`
+- **ผลการตรวจยืนยัน**:
+  - `.agent/skills/impeccable/scripts/impeccable detect --json --scope layout` (9 files): `[]` (`0` findings)
+  - `npm run lint` (`tsc --noEmit`): PASS (`0` errors)
+  - `npx eslint .`: PASS (`0` errors)
+  - `npm run build` (`vite build`): PASS (`3.60s`, `2249` modules, `dist/index.html 2.07 kB`, `Work6ChecklistStudio` `54.89 kB`)
+  - `npm test`: `9/9` suites PASS (รวม `work6_checklist_contract.test.ts` 4 tests และ `ui_tabs_work1_contract.test.ts`)
+  - Zero-Secrets/Zero-PII Scan: `DIST_LEAKS: []` / Protected paths (`api/crd-gateway.ts`, `backendGateway.ts`, `work4Service.ts`, `Code.gs`, `GasSync.gs`) `0` diffs
+  - Playwright Audit (`375×812`, `390×844`, `1280×800`): `front/a6/grid/work6` `docOverflow = 0`, `pageErrors = []`, `externalRequestsOnWork6 = []`, `grid_solidIndigoUsed = false`, `grid_viewTopSpread = 0`, `front_tracks` 4 แถว (`topSpread = 0`, `activeBg = rgba(255, 255, 255, 0.92)`, `allMinH44OrDesktop = true`), WORK 6 flows (`12 -> 14 -> 12 -> 9 found / 3 missing / 1 uncertain -> page 2/2 -> ai_local_only_notice`) PASS 100%
+
 ## [2026-12-16 16:57:00 Asia/Bangkok] — Board 2 (`Back Office`) Gridline 4-View Control Board (`BackOfficeGridlineBoard`)
 
 ### ข้อกำหนดที่เกี่ยวข้อง

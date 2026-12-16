@@ -23,6 +23,8 @@ import { toast } from '@/components/ui/toaster';
 import { LiquidCard, CardContent } from '@/components/ui/liquid-glass-card';
 import { backendGateway } from '@/lib/backend-gateway';
 import { dispatchCrdJob } from '@/lib/crd-job-dispatcher';
+import { focusBoardElement } from '@/lib/board-tabs';
+import { setActiveWorkId } from '@/lib/crd-work-store';
 import { resolveGateLockAction, useCrdGateSync } from '@/lib/workspace-ui-store';
 
 export const CRD_APPSHEET_SHORTCUT_URL =
@@ -375,6 +377,20 @@ export default function CrdLiveOperationsPanel({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
+                  {item.id === 'work6' && (
+                    <button
+                      type="button"
+                      data-open-work6-checklist
+                      onClick={() => {
+                        setActiveWorkId(6);
+                        focusBoardElement('crd-work6-checklist-studio');
+                      }}
+                      className="crd-btn-secondary !h-8 !min-h-[32px] md:!h-9 md:!min-h-[36px] !px-2.5 md:!px-3.5 text-xs md:text-sm !border-indigo-500/35 !bg-indigo-500/10 !text-indigo-700 dark:!text-indigo-300"
+                    >
+                      <CheckSquare className="h-3 w-3 md:h-3.5 md:w-3.5 shrink-0" />
+                      <span>เปิด Checklist</span>
+                    </button>
+                  )}
                   {item.directLink && (
                     <a
                       href={item.directLink.href}

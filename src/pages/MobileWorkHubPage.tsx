@@ -240,9 +240,9 @@ export default function MobileWorkHubPage(): React.ReactElement {
 
         {/* 4-Pill Pipeline Switcher */}
         <div
-          className={`mb-3 grid grid-cols-4 rounded-full p-1 text-[11px] font-semibold ${
-            dark ? 'bg-slate-900 border border-slate-800' : 'bg-slate-200/75'
-          }`}
+          role="tablist"
+          aria-label="สายงานใน Mob Hub"
+          className="mb-3 crd-waterdrop-track crd-waterdrop-track-fill"
         >
           {(
             [
@@ -257,17 +257,13 @@ export default function MobileWorkHubPage(): React.ReactElement {
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => {
                   setPipeline(tab.id);
                   if (view === 'branches') setView('works');
                 }}
-                className={`min-h-[34px] rounded-full px-2 py-1.5 transition ${
-                  active
-                    ? dark
-                      ? 'bg-slate-100 text-slate-900 shadow-sm'
-                      : 'bg-white text-slate-900 shadow-sm'
-                    : mutedText
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm"
               >
                 {tab.label}
               </button>
@@ -556,7 +552,7 @@ export default function MobileWorkHubPage(): React.ReactElement {
                   }`}
                 />
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="crd-waterdrop-track crd-waterdrop-track-fill" role="group" aria-label="กรอง 10 สาขา">
                 {(
                   [
                     { id: 'all', label: `ทั้งหมด (${w1.branches.length})` },
@@ -567,14 +563,9 @@ export default function MobileWorkHubPage(): React.ReactElement {
                   <button
                     key={f.id}
                     type="button"
+                    aria-pressed={branchFilter === f.id}
                     onClick={() => setBranchFilter(f.id)}
-                    className={`min-h-[34px] rounded-full px-3 py-1 text-xs font-semibold transition ${
-                      branchFilter === f.id
-                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                        : dark
-                          ? 'bg-slate-800 text-slate-300'
-                          : 'bg-slate-100 text-slate-700'
-                    }`}
+                    className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
                   >
                     {f.label}
                   </button>
@@ -656,48 +647,42 @@ export default function MobileWorkHubPage(): React.ReactElement {
       {/* Layer 2: Floating Liquid Glass Capsule Bottom Dock */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(1rem+env(safe-area-inset-bottom))]"
       >
-        <div className={`flex items-center gap-1 rounded-full border p-1.5 ${glassChrome}`}>
+        <div className={`crd-waterdrop-track ${glassChrome}`}>
           <button
             type="button"
+            aria-current={view === 'overview' ? 'page' : undefined}
+            data-active={view === 'overview'}
             onClick={() => setView('overview')}
-            className={`flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
-              view === 'overview'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : mutedText
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <LayoutGrid className="h-4 w-4" />
+            <LayoutGrid className="h-4 w-4 shrink-0" />
             <span>ภาพรวม</span>
           </button>
 
           <button
             type="button"
+            aria-current={view === 'works' ? 'page' : undefined}
+            data-active={view === 'works'}
             onClick={() => setView('works')}
-            className={`flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
-              view === 'works'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : mutedText
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <FolderCheck className="h-4 w-4" />
+            <FolderCheck className="h-4 w-4 shrink-0" />
             <span>สายงาน</span>
           </button>
 
           <button
             type="button"
+            aria-current={view === 'branches' ? 'page' : undefined}
+            data-active={view === 'branches'}
             onClick={() => setView('branches')}
-            className={`relative flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
-              view === 'branches'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : mutedText
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
-            <ListChecks className="h-4 w-4" />
+            <ListChecks className="h-4 w-4 shrink-0" />
             <span>10 สาขา</span>
             {missingCount > 0 && (
-              <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-slate-950">
+              <span className="ml-0.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-slate-950 tabular-nums">
                 {missingCount}
               </span>
             )}
@@ -710,7 +695,7 @@ export default function MobileWorkHubPage(): React.ReactElement {
               setView('branches');
             }}
             aria-label="แจ้งเตือนสาขาขาดส่ง"
-            className={`relative flex h-11 w-11 items-center justify-center rounded-full transition ${mutedText}`}
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition cursor-pointer ${mutedText}`}
           >
             <Bell className="h-4 w-4" />
             {missingCount > 0 && (
@@ -722,7 +707,7 @@ export default function MobileWorkHubPage(): React.ReactElement {
             type="button"
             onClick={() => setDark((d) => !d)}
             aria-label="สลับโหมดสว่างหรือมืด"
-            className={`flex h-11 w-11 items-center justify-center rounded-full transition ${mutedText}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition cursor-pointer ${mutedText}`}
           >
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>

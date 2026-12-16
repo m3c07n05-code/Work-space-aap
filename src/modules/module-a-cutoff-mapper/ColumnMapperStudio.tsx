@@ -447,21 +447,18 @@ export default function ColumnMapperStudio() {
           />
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-border/70 shrink-0 self-start sm:self-auto">
+        <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit shrink-0 self-start sm:self-auto" role="group" aria-label="กรองสถานะคอลัมน์">
           {(['ALL', 'รอระบุ', 'ยืนยันแล้ว'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
+              aria-pressed={statusFilter === tab}
               onClick={() => {
                 setStatusFilter(tab);
                 setScrollTop(0);
                 if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
               }}
-              className={`h-7 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                statusFilter === tab
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
             >
               {tab === 'ALL' ? `ทั้งหมด (${registry.length})` : tab}
             </button>

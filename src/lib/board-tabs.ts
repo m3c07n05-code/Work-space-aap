@@ -40,6 +40,7 @@ export function resolveTab(category: CrdGatewayCategory, raw: string | null): st
 export const ELEMENT_TAB: Record<string, { category: CrdGatewayCategory; tab: string }> = {
   'work-isolated-panel': { category: 'frontend', tab: 'works' },
   'crd-work1-board': { category: 'frontend', tab: 'works' },
+  'crd-work6-checklist-studio': { category: 'frontend', tab: 'works' },
   'active-work-control-panel': { category: 'frontend', tab: 'works' },
   'work4-a6-preview-panel': { category: 'frontend', tab: 'a6' },
   'crd-branch-onedrive-hub': { category: 'frontend', tab: 'branches' },

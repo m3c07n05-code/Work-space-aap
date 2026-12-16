@@ -33,7 +33,7 @@ export default function BoardTabs({ tabs, active, onChange, idPrefix }: BoardTab
       role="tablist"
       aria-label="เมนูของกระดาน"
       onKeyDown={onKeyDown}
-      className="flex max-w-full gap-1.5 overflow-x-auto scrollbar-hide py-0.5"
+      className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit"
     >
       {tabs.map((t) => {
         const selected = t.id === active;
@@ -49,12 +49,11 @@ export default function BoardTabs({ tabs, active, onChange, idPrefix }: BoardTab
             aria-selected={selected}
             aria-controls={`${idPrefix}-panel`}
             tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(t.id)}
-            className={`shrink-0 min-h-[40px] px-3.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer ${
-              selected
-                ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white'
-                : 'bg-white/80 dark:bg-slate-900/70 text-foreground border-border hover:border-foreground/40'
-            }`}
+            onClick={(e) => {
+              onChange(t.id);
+              e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }}
+            className="crd-waterdrop-pill"
           >
             {t.label}
           </button>

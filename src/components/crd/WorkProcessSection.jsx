@@ -36,6 +36,10 @@ import { useThemeTone } from '@/lib/use-theme-tone';
 import { focusBoardElement } from '@/lib/board-tabs';
 import Work1Board, { Work1KpiStrip } from '@/components/work/Work1Board';
 
+const Work6ChecklistStudio = React.lazy(
+  () => import('@/components/crd/Work6ChecklistStudio')
+);
+
 export default function WorkProcessSection({ view = 'works' } = {}) {
   const { workData, workConfigs = WORK_CONFIGS, addWorkItem, activeWorkId, setActiveWorkId } = useWorkStore();
   const { tone } = useThemeTone();
@@ -303,7 +307,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                   }}
                   className={`rounded-2xl p-2.5 border text-left flex flex-col items-start justify-between gap-1.5 min-w-0 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm'
+                      ? 'crd-waterdrop-card-active'
                       : isSecondary
                       ? 'bg-white/65 dark:bg-slate-900/50 border-slate-200/75 dark:border-slate-800 text-slate-600 dark:text-slate-300'
                       : 'bg-white/90 dark:bg-slate-900/80 border-white dark:border-slate-700/80 text-foreground shadow-2xs'
@@ -469,6 +473,24 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                 focusBoardElement('work-isolated-panel');
               }}
             />
+          </section>
+        )}
+
+        {selectedWorkId === 6 && (
+          <section
+            id="crd-work6-board"
+            aria-label="WORK 6 Document Checklist Studio"
+            className="scroll-mt-20 md:scroll-mt-28 min-w-0"
+          >
+            <React.Suspense
+              fallback={
+                <div className="bento-card p-6 text-sm text-muted-foreground">
+                  กำลังโหลด WORK 6 Document Checklist Studio (Local-Only Zero-PII)...
+                </div>
+              }
+            >
+              <Work6ChecklistStudio />
+            </React.Suspense>
           </section>
         )}
 
@@ -900,21 +922,23 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                 className="pl-9 rounded-xl h-9 md:h-10 text-xs md:text-sm bg-background"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs md:text-sm text-muted-foreground flex items-center gap-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs md:text-sm text-muted-foreground flex items-center gap-1 shrink-0">
                 <Filter className="h-3.5 w-3.5 md:h-4 md:w-4" /> กรอง:
               </span>
-              {['All', 'ด่วน', 'ปกติ'].map(p => (
-                <button
-                  key={p}
-                  onClick={() => setFilterPriority(p)}
-                  className={`px-2.5 py-1 md:px-3.5 md:py-1.5 text-xs md:text-sm rounded-lg transition-colors cursor-pointer ${
-                    filterPriority === p ? 'bg-primary text-primary-foreground font-medium' : 'bg-muted text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {p === 'All' ? 'ทั้งหมด' : p}
-                </button>
-              ))}
+              <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit" role="group" aria-label="กรองความสำคัญ">
+                {['All', 'ด่วน', 'ปกติ'].map(p => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={filterPriority === p}
+                    onClick={() => setFilterPriority(p)}
+                    className="crd-waterdrop-pill crd-waterdrop-pill-sm"
+                  >
+                    {p === 'All' ? 'ทั้งหมด' : p}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

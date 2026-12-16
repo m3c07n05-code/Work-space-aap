@@ -235,8 +235,8 @@ export default function WorkIsolatedPanel({
     >
       <div
         role="tablist"
-        aria-label="??????????????? WORK 1?9"
-        className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 w-fit max-w-full"
+        aria-label="เลือกขั้นตอนงาน WORK 1 ถึง 9"
+        className="crd-waterdrop-track crd-waterdrop-track-fill xl:w-fit"
       >
         {workConfigs.map((w) => {
           const isSelected = w.id === activeWork.id;
@@ -246,12 +246,11 @@ export default function WorkIsolatedPanel({
               type="button"
               role="tab"
               aria-selected={isSelected}
-              onClick={() => handleSelectWork(w.id, w.name)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl text-xs md:text-sm font-semibold tabular-nums transition-colors whitespace-nowrap ${
-                isSelected
-                  ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-700'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/50'
-              }`}
+              onClick={(e) => {
+                handleSelectWork(w.id, w.name);
+                e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+              }}
+              className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
             >
               <span>WORK {w.id}</span>
             </button>

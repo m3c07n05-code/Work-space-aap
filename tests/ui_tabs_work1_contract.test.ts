@@ -23,6 +23,7 @@ function runUiTabsAndWork1Tests() {
 
   // 2. ELEMENT_TAB['crd-work1-board'] maps to frontend/works
   assert.deepEqual(ELEMENT_TAB['crd-work1-board'], { category: 'frontend', tab: 'works' });
+  assert.deepEqual(ELEMENT_TAB['crd-work6-checklist-studio'], { category: 'frontend', tab: 'works' });
   assert.deepEqual(ELEMENT_TAB['work-isolated-panel'], { category: 'frontend', tab: 'works' });
   assert.deepEqual(ELEMENT_TAB['work4-a6-preview-panel'], { category: 'frontend', tab: 'a6' });
   assert.deepEqual(ELEMENT_TAB['crd-branch-onedrive-hub'], { category: 'frontend', tab: 'branches' });

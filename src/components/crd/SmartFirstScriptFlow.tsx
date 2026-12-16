@@ -288,26 +288,20 @@ export default function SmartFirstScriptFlow({ onApplyDraft }: SmartFirstScriptF
           </h3>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-[11px] font-mono shrink-0">
+        <div className="crd-waterdrop-track text-[11px] font-mono shrink-0" role="group" aria-label="โหมดสคริปต์">
           <button
             type="button"
+            aria-pressed={preferredMode === 'javascript'}
             onClick={() => setPreferredMode('javascript')}
-            className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
-              preferredMode === 'javascript'
-                ? 'bg-indigo-600 text-white font-bold shadow-xs'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
             JS
           </button>
           <button
             type="button"
+            aria-pressed={preferredMode === 'html'}
             onClick={() => setPreferredMode('html')}
-            className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
-              preferredMode === 'html'
-                ? 'bg-indigo-600 text-white font-bold shadow-xs'
-                : 'text-slate-600 dark:text-slate-300'
-            }`}
+            className="crd-waterdrop-pill crd-waterdrop-pill-sm"
           >
             HTML
           </button>

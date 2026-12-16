@@ -516,25 +516,20 @@ export default function GoogleWorkspaceHubBento({
                   },
                 })
               }
+              aria-pressed={isSelected}
               className={`group flex flex-col items-start p-3.5 rounded-2xl text-left transition-all cursor-pointer border ${
                 isSelected
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-500/25 -translate-y-0.5'
-                  : 'bg-muted/40 hover:bg-card text-foreground border-border/70 hover:border-indigo-400/50'
+                  ? 'crd-waterdrop-card-active -translate-y-0.5'
+                  : 'bg-muted/40 hover:bg-card text-foreground border-border/70 hover:border-sky-300/60'
               }`}
             >
               <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center mb-2.5 ${
-                  isSelected ? 'bg-white/20 text-white' : app.accent
-                }`}
+                className={`w-9 h-9 rounded-xl flex items-center justify-center mb-2.5 ${app.accent}`}
               >
                 <Icon className="h-4 w-4" />
               </div>
               <div className="text-xs font-bold leading-snug truncate w-full">{app.name}</div>
-              <div
-                className={`text-[10px] mt-0.5 truncate w-full ${
-                  isSelected ? 'text-indigo-100' : 'text-muted-foreground'
-                }`}
-              >
+              <div className="text-[10px] mt-0.5 truncate w-full text-muted-foreground">
                 {app.shortDesc}
               </div>
             </button>

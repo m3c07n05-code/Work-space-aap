@@ -237,8 +237,19 @@ export default function CrdCategoryWorkspace({
 
           <div
             role="tablist"
-            aria-label="?????????????"
-            className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 w-fit max-w-full"
+            aria-label="แท็บย่อยภายในกระดาน"
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+              const delta = e.key === 'ArrowRight' ? 1 : -1;
+              const nextIdx = (activeTabIndex + delta + boardTabs.length) % boardTabs.length;
+              const nextTab = boardTabs[nextIdx];
+              if (nextTab) {
+                e.preventDefault();
+                selectTab(nextTab.id);
+                document.getElementById(`board-${activeCategory}-tab-${nextTab.id}`)?.focus();
+              }
+            }}
+            className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit"
           >
             {liquidTabItems.map((item, idx) => {
               const target = boardTabs[idx];
@@ -251,12 +262,15 @@ export default function CrdCategoryWorkspace({
                   role="tab"
                   aria-selected={isSelected}
                   aria-controls={`board-${activeCategory}-panel`}
-                  onClick={() => target && selectTab(target.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold transition-colors whitespace-nowrap ${
-                    isSelected
-                      ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-white shadow-sm border border-slate-200/80 dark:border-slate-700'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/50'
-                  }`}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={(e) => {
+                    target && selectTab(target.id);
+                    e.currentTarget.scrollIntoView({
+                      block: 'nearest',
+                      inline: 'nearest',
+                    });
+                  }}
+                  className="crd-waterdrop-pill"
                 >
                   {item.icon && <span className="shrink-0 opacity-85">{item.icon}</span>}
                   <span>{item.label}</span>

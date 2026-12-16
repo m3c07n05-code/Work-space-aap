@@ -239,28 +239,22 @@ export default function Work4A6PreviewPanel() {
 
         {/* Group Filter Pills (CLT / PRM) + < 1 / N > Stepper */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-border/70">
+          <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit" role="group" aria-label="กลุ่มหนังสือ">
             <button
               type="button"
               data-work4-group="CLT"
+              aria-pressed={groupFilter === 'CLT'}
               onClick={() => handleSelectGroup('CLT')}
-              className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                groupFilter === 'CLT'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className="crd-waterdrop-pill crd-waterdrop-pill-sm"
             >
               CLT (ก.2)
             </button>
             <button
               type="button"
               data-work4-group="PRM"
+              aria-pressed={groupFilter === 'PRM'}
               onClick={() => handleSelectGroup('PRM')}
-              className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                groupFilter === 'PRM'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className="crd-waterdrop-pill crd-waterdrop-pill-sm"
             >
               PRM (ใบฟ้า)
             </button>
@@ -303,28 +297,24 @@ export default function Work4A6PreviewPanel() {
         </div>
 
         {/* Mobile View Switcher: [ใบแจ้งหนี้] | [ซอง A6] */}
-        <div className="md:hidden grid grid-cols-2 gap-1.5 p-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-border/70">
+        <div role="tablist" aria-label="มุมมองพรีวิว A6" className="md:hidden crd-waterdrop-track crd-waterdrop-track-fill">
           <button
             type="button"
+            role="tab"
             data-work4-mobile-tab="invoice"
+            aria-selected={mobileTab === 'invoice'}
             onClick={() => setMobileTab('invoice')}
-            className={`h-8 rounded-full text-xs font-bold transition-all cursor-pointer ${
-              mobileTab === 'invoice'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 shadow-xs'
-                : 'text-muted-foreground'
-            }`}
+            className="crd-waterdrop-pill"
           >
             ใบแจ้งหนี้
           </button>
           <button
             type="button"
+            role="tab"
             data-work4-mobile-tab="a6"
+            aria-selected={mobileTab === 'a6'}
             onClick={() => setMobileTab('a6')}
-            className={`h-8 rounded-full text-xs font-bold transition-all cursor-pointer ${
-              mobileTab === 'a6'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 shadow-xs'
-                : 'text-muted-foreground'
-            }`}
+            className="crd-waterdrop-pill"
           >
             ซอง A6
           </button>
@@ -351,27 +341,24 @@ export default function Work4A6PreviewPanel() {
                   <button
                     key={cat.code}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => handleSelectCategory(cat.code)}
                     className={`text-left p-3 rounded-2xl border transition-all cursor-pointer min-w-0 ${
                       active
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-card/85 text-foreground border-border hover:border-indigo-400/60'
+                        ? 'crd-waterdrop-card-active'
+                        : 'bg-card/85 text-foreground border-border hover:border-sky-300/80'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px] font-mono font-bold">
-                      <span>{cat.code}</span>
-                      <span className={active ? 'text-white/90' : statusColor}>
+                      <span className={active ? 'text-indigo-700 dark:text-sky-300' : ''}>{cat.code}</span>
+                      <span className={statusColor}>
                         {cat.status === 'FOUND' ? 'พร้อมใช้' : cat.status === 'ERROR' ? 'ล็อกอยู่' : 'ว่าง'}
                       </span>
                     </div>
                     <div className="font-semibold text-xs sm:text-sm truncate mt-1">
                       {cat.name}
                     </div>
-                    <div
-                      className={`text-[10px] font-mono mt-1 truncate tabular-nums ${
-                        active ? 'text-white/80' : 'text-muted-foreground'
-                      }`}
-                    >
+                    <div className="text-[10px] font-mono mt-1 truncate tabular-nums text-muted-foreground">
                       {cat.rpt_prefix} · {cat.record_count}
                     </div>
                   </button>

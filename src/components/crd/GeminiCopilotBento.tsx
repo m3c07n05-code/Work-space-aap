@@ -433,22 +433,19 @@ export default function GeminiCopilotBento({
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setMode(opt.id)}
                 className={`px-3 py-2 rounded-2xl text-left transition-all cursor-pointer border ${
                   active
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25'
+                    ? 'crd-waterdrop-card-active'
                     : 'bg-muted/50 hover:bg-muted text-foreground border-border/70'
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-bold">
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-indigo-600 dark:text-sky-300' : ''}`} />
                   <span>{opt.label}</span>
                 </div>
-                <div
-                  className={`text-[10px] mt-0.5 truncate ${
-                    active ? 'text-indigo-100' : 'text-muted-foreground'
-                  }`}
-                >
+                <div className="text-[10px] mt-0.5 truncate text-muted-foreground">
                   {opt.sublabel}
                 </div>
               </button>

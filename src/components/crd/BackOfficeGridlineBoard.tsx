@@ -285,7 +285,7 @@ export default function BackOfficeGridlineBoard(): React.ReactElement {
           data-gridline-view-switcher
           role="tablist"
           aria-label="มุมมองกระดานควบคุมงานหลังบ้าน"
-          className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 dark:bg-slate-900/85 border border-slate-200/85 dark:border-slate-800 min-w-0"
+          className="crd-waterdrop-track crd-waterdrop-track-fill md:w-fit"
         >
           {VIEW_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -297,22 +297,21 @@ export default function BackOfficeGridlineBoard(): React.ReactElement {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setViewMode(tab.id)}
-                className={`min-h-[44px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0 ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-[0_6px_16px_-4px_rgba(79,70,229,0.5)]'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800/70'
-                }`}
+                onClick={(e) => {
+                  setViewMode(tab.id);
+                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }}
+                className="crd-waterdrop-pill"
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{tab.label}</span>
+                <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 min-w-0">
-          <div data-gridline-filter className="flex flex-wrap items-center gap-1.5 min-w-0">
+          <div data-gridline-filter className="crd-waterdrop-track crd-waterdrop-track-fill lg:w-fit">
             {(
               [
                 { id: 'all', label: `ทั้งหมด (${dataset.summary.totalItems})` },
@@ -327,12 +326,12 @@ export default function BackOfficeGridlineBoard(): React.ReactElement {
                   key={pill.id}
                   type="button"
                   data-filter-id={pill.id}
-                  onClick={() => setFilterMode(pill.id)}
-                  className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                      : 'bg-white/85 dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 border-slate-200/90 dark:border-slate-700 hover:border-indigo-400'
-                  }`}
+                  aria-pressed={active}
+                  onClick={(e) => {
+                    setFilterMode(pill.id);
+                    e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                  }}
+                  className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
                 >
                   {pill.label}
                 </button>
@@ -956,7 +955,7 @@ export default function BackOfficeGridlineBoard(): React.ReactElement {
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
                     เปลี่ยนสถานะงานหลังบ้าน (จำลองใน Session นี้)
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit" role="group" aria-label="สถานะงานหลังบ้าน">
                     {BACKOFFICE_STATUS_ORDER.map((stKey) => {
                       const stMeta = BACKOFFICE_STATUS_META[stKey];
                       const active = selectedItem.status === stKey;
@@ -964,12 +963,9 @@ export default function BackOfficeGridlineBoard(): React.ReactElement {
                         <button
                           key={stKey}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => setItemStatus(selectedItem, stKey)}
-                          className={`min-h-[38px] px-3 py-1 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
-                            active
-                              ? `${stMeta.badgeClass} ring-2 ring-indigo-500/35`
-                              : 'border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
-                          }`}
+                          className="crd-waterdrop-pill crd-waterdrop-pill-sm"
                         >
                           <span className={`w-2 h-2 rounded-full ${stMeta.dotClass}`} />
                           <span>{stMeta.label}</span>

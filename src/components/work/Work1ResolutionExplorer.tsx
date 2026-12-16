@@ -131,34 +131,32 @@ export default function Work1ResolutionExplorer(): React.ReactElement {
       <div className="rounded-2xl border border-border/75 bg-card/75 p-3.5 md:p-4 lg:p-5 space-y-3 md:space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 md:gap-3">
           {/* Group Pills */}
-          <div
-            role="group"
-            aria-label="กลุ่มสัญญา"
-            className="flex flex-wrap items-center gap-1.5 md:gap-2"
-          >
-            <span className="text-[11px] md:text-sm font-semibold text-muted-foreground inline-flex items-center gap-1.5 mr-1">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            <span className="text-[11px] md:text-sm font-semibold text-muted-foreground inline-flex items-center gap-1.5 shrink-0">
               <Layers className="h-3.5 w-3.5 md:h-4 md:w-4" />
-              <span>กลุ่ม:</span>
+              <span>กลุ่มสัญญา:</span>
             </span>
-            {GROUP_PILLS.map((pill) => {
-              const active = group === pill.id;
-              return (
-                <button
-                  key={pill.id}
-                  type="button"
-                  data-w1-group-pill={pill.id}
-                  aria-pressed={active}
-                  onClick={() => setGroup(pill.id)}
-                  className={`h-8 md:h-9 px-3 md:px-4 rounded-full text-xs md:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bento-pill-btn text-foreground'
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              );
-            })}
+            <div
+              role="group"
+              aria-label="กลุ่มสัญญา"
+              className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit"
+            >
+              {GROUP_PILLS.map((pill) => {
+                const active = group === pill.id;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    data-w1-group-pill={pill.id}
+                    aria-pressed={active}
+                    onClick={() => setGroup(pill.id)}
+                    className="crd-waterdrop-pill crd-waterdrop-pill-sm"
+                  >
+                    {pill.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Round & Month Selectors */}

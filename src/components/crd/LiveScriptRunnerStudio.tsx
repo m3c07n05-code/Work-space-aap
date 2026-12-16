@@ -752,32 +752,26 @@ export default function LiveScriptRunnerStudio({
               </div>
             )}
 
-            <div className="inline-flex items-center p-1 rounded-full bg-muted/60 border border-border/80">
+            <div className="crd-waterdrop-track shrink-0" role="group" aria-label="โหมด Live Sandbox">
               <button
                 type="button"
+                aria-pressed={mode === 'javascript'}
                 onClick={() => {
                   stopExecution();
                   setMode('javascript');
                 }}
-                className={`h-7 px-3 rounded-full text-xs font-mono font-semibold cursor-pointer ${
-                  mode === 'javascript'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm font-mono"
               >
                 JavaScript
               </button>
               <button
                 type="button"
+                aria-pressed={mode === 'html'}
                 onClick={() => {
                   stopExecution();
                   setMode('html');
                 }}
-                className={`h-7 px-3 rounded-full text-xs font-mono font-semibold cursor-pointer ${
-                  mode === 'html'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm font-mono"
               >
                 HTML / CSS / JS
               </button>
