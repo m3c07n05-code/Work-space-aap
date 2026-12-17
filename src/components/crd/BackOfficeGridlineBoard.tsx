@@ -1,4 +1,5 @@
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import CrdWeeklyOpsHabitCard from '@/components/crd/CrdWeeklyOpsHabitCard';
 import {
   ArrowRight,
   CalendarDays,
@@ -921,6 +922,9 @@ export default function BackOfficeGridlineBoard(): React.ReactElement {
           </div>
         </div>
       )}
+
+      {/* CRD Weekly Ops Cadence — HabitTracker (REQ-UI-OTP5-HABIT-BUTTONS-EFFICIENCY-20261217) */}
+      <CrdWeeklyOpsHabitCard />
 
       {/* 4. Right-Side Item Detail Drawer */}
       <Sheet

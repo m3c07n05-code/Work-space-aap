@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { 
   Search, FileText, CheckCircle2, Clock, AlertTriangle, AlertCircle, 
   PauseCircle, Send, CheckSquare, Archive, Download, Printer, Save, 
@@ -31,6 +31,8 @@ import GoogleWorkspaceHubBento from '@/components/crd/GoogleWorkspaceHubBento';
 import CrdTaskBoardCard from '@/components/crd/CrdTaskBoardCard';
 import BranchAndOneDriveHub from '@/components/crd/BranchAndOneDriveHub';
 import WorkIsolatedPanel from '@/components/work/WorkIsolatedPanel';
+import { OtpInput } from '@/components/ui/otp-input';
+import CrdWeeklyOpsHabitCard from '@/components/crd/CrdWeeklyOpsHabitCard';
 import { LiquidToggle, NimbusToggleIcons } from '@/components/ui/liquid-glass-toggle';
 import { useThemeTone } from '@/lib/use-theme-tone';
 import { focusBoardElement } from '@/lib/board-tabs';
@@ -45,6 +47,9 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
   const { tone } = useThemeTone();
   const [selectedWorkId, setSelectedWorkId] = useState(activeWorkId || 1);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showMemIdOtp, setShowMemIdOtp] = useState(false);
+  const [memIdOtp, setMemIdOtp] = useState('');
+  const memIdOtpRef = useRef(null);
   const [filterPriority, setFilterPriority] = useState('All');
   
   // New input form state
@@ -912,34 +917,86 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
           </div>
 
           {/* Table Search & Filter Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
-            <div className="relative flex-1 max-w-md xl:max-w-xl">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder={`ค้นหาใน ${activeWork.name}... (ระบุรหัส 5 หลัก เช่น 00101 หรือคลิกการ์ด)`}
-                className="pl-9 rounded-xl h-9 md:h-10 text-xs md:text-sm bg-background"
-              />
-            </div>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs md:text-sm text-muted-foreground flex items-center gap-1 shrink-0">
-                <Filter className="h-3.5 w-3.5 md:h-4 md:w-4" /> กรอง:
-              </span>
-              <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit" role="group" aria-label="กรองความสำคัญ">
-                {['All', 'ด่วน', 'ปกติ'].map(p => (
-                  <button
-                    key={p}
-                    type="button"
-                    aria-pressed={filterPriority === p}
-                    onClick={() => setFilterPriority(p)}
-                    className="crd-waterdrop-pill crd-waterdrop-pill-sm"
-                  >
-                    {p === 'All' ? 'ทั้งหมด' : p}
-                  </button>
-                ))}
+          <div className="space-y-3 mb-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 min-w-0">
+                <div className="relative flex-1 max-w-md xl:max-w-xl min-w-0">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    placeholder={`ค้นหาใน ${activeWork.name}... (ระบุรหัส 5 หลัก เช่น 00101 หรือคลิกการ์ด)`}
+                    className="pl-9 rounded-xl min-h-[44px] sm:min-h-[40px] sm:h-10 text-xs md:text-sm bg-background"
+                  />
+                </div>
+                <button
+                  type="button"
+                  data-work-memid-toggle
+                  data-active={showMemIdOtp ? 'true' : 'false'}
+                  aria-expanded={showMemIdOtp}
+                  onClick={() => setShowMemIdOtp((prev) => !prev)}
+                  className="crd-waterdrop-pill min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-xs font-semibold border border-slate-200/80 dark:border-slate-700/80 bg-white/75 dark:bg-slate-900/60 shrink-0"
+                >
+                  <span>กรอก Mem_ID 5 หลัก</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xs md:text-sm text-muted-foreground flex items-center gap-1 shrink-0">
+                  <Filter className="h-3.5 w-3.5 md:h-4 md:w-4" /> กรอง:
+                </span>
+                <div className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit" role="group" aria-label="กรองความสำคัญ">
+                  {['All', 'ด่วน', 'ปกติ'].map(p => (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-pressed={filterPriority === p}
+                      onClick={() => setFilterPriority(p)}
+                      className="crd-waterdrop-pill crd-waterdrop-pill-sm"
+                    >
+                      {p === 'All' ? 'ทั้งหมด' : p}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
+
+            {showMemIdOtp && (
+              <div
+                data-work-memid-otp
+                className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-white/80 dark:bg-slate-900/60 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
+              >
+                <OtpInput
+                  ref={memIdOtpRef}
+                  length={5}
+                  mode="numeric"
+                  groupEvery={0}
+                  defaultValue={memIdOtp}
+                  status={memIdOtp.length === 5 ? 'success' : 'idle'}
+                  label="ค้นหาด่วนด้วยรหัสสมาชิก 5 หลัก (Mem_ID)"
+                  hint="พิมพ์หรือวางตัวเลข 5 หลักเพื่อกรองตาราง"
+                  errorMessage="กรุณากรอกรหัสสมาชิกเป็นตัวเลข 5 หลัก"
+                  successMessage="กรองรายการด้วยรหัสสมาชิก 5 หลักแล้ว"
+                  onChange={(val) => {
+                    setMemIdOtp(val);
+                    setSearchQuery(val);
+                  }}
+                />
+                {memIdOtp.length > 0 && (
+                  <button
+                    type="button"
+                    data-work-memid-clear
+                    onClick={() => {
+                      memIdOtpRef.current?.clear();
+                      setMemIdOtp('');
+                      setSearchQuery('');
+                    }}
+                    className="crd-btn-secondary !min-h-[44px] sm:!min-h-[36px] sm:!h-[36px] !px-3.5 text-xs font-semibold shrink-0"
+                  >
+                    ล้างรหัส 5 หลัก
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Table Preview ข้อมูลจำลอง (Mock Data) */}
@@ -994,6 +1051,9 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
             <span>{filteredRows.length} / {currentItems.length}</span>
           </div>
         </div>
+
+        {/* CRD Weekly Ops Cadence — HabitTracker (REQ-UI-OTP5-HABIT-BUTTONS-EFFICIENCY-20261217) */}
+        <CrdWeeklyOpsHabitCard />
 
         </>)}
 

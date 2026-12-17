@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play,
   Code2,
@@ -7,17 +7,21 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
-  ShieldCheck,
   Printer,
   Copy,
   Check,
   PauseCircle,
   Lock,
   Info,
+  RotateCcw,
+  Eraser,
 } from 'lucide-react';
 import { WORK_CONFIGS, useWorkStore } from '@/lib/crd-work-store';
-import { LiquidNavbar, NimbusIcons } from '@/components/ui/liquid-glass-navbar';
-import { useThemeTone } from '@/lib/use-theme-tone';
+import {
+  OtpInput,
+  type OtpInputHandle,
+  type OtpStatus,
+} from '@/components/ui/otp-input';
 import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
 import {
   backendGateway,
@@ -118,7 +122,6 @@ export default function WorkIsolatedPanel({
   onSelectWorkId,
 }: WorkIsolatedPanelProps) {
   const { workConfigs = WORK_CONFIGS, activeWorkId, setActiveWorkId } = useWorkStore();
-  const { tone } = useThemeTone();
   const gateSync = useCrdGateSync();
 
   const currentWorkId = controlledWorkId ?? activeWorkId ?? 1;
@@ -133,13 +136,35 @@ export default function WorkIsolatedPanel({
   );
 
   const actionMeta = WORK_ACTION_MAP[activeWork.id] || WORK_ACTION_MAP[1];
+  const sampleMemDigits = actionMeta.sampleMemId.replace(/\D/g, '').slice(0, 5);
+  const [memIdOtpValue, setMemIdOtpValue] = useState<string>(sampleMemDigits);
+  const [memIdOtpStatus, setMemIdOtpStatus] = useState<OtpStatus>('idle');
+  const [memIdSeedKey, setMemIdSeedKey] = useState<string>(sampleMemDigits);
+  const [memIdResetNonce, setMemIdResetNonce] = useState<number>(0);
+  const memIdOtpRef = useRef<OtpInputHandle | null>(null);
+
+  useEffect(() => {
+    const nextDigits = actionMeta.sampleMemId.replace(/\D/g, '').slice(0, 5);
+    setMemIdOtpValue(nextDigits);
+    setMemIdSeedKey(nextDigits);
+    setMemIdOtpStatus('idle');
+    setMemIdResetNonce((n) => n + 1);
+  }, [activeWork.id, actionMeta.sampleMemId]);
+
+  const effectiveMemId = useMemo(
+    () =>
+      memIdOtpValue.length > 0
+        ? memIdOtpValue.padStart(5, '0')
+        : normalizeMemId(actionMeta.sampleMemId),
+    [memIdOtpValue, actionMeta.sampleMemId]
+  );
 
   const structuredPayload = useMemo(
     () => ({
       action: actionMeta.action,
       workstream: `WORK${activeWork.id}`,
       workId: activeWork.id,
-      Mem_ID: normalizeMemId(actionMeta.sampleMemId),
+      Mem_ID: normalizeMemId(effectiveMemId),
       NewLoanID: actionMeta.sampleNewLoanId,
       Loan_ID_Detial: actionMeta.sampleLoanDetailId,
       aggregateCrossContracts: false,
@@ -148,7 +173,7 @@ export default function WorkIsolatedPanel({
       paper: 0,
       ...actionMeta.extra,
     }),
-    [activeWork.id, actionMeta]
+    [activeWork.id, actionMeta, effectiveMemId]
   );
 
   const handleSelectWork = (nextWorkId: number, workName: string) => {
@@ -171,6 +196,11 @@ export default function WorkIsolatedPanel({
   const handleRunWork = async () => {
     if (activeWork.id === 5) {
       toast.info('WORK 5 พักชั่วคราว');
+      return;
+    }
+    if (memIdOtpValue.length > 0 && memIdOtpValue.length < 5) {
+      setMemIdOtpStatus('error');
+      toast.error('กรุณากรอกรหัสสมาชิก (Mem_ID) ให้ครบ 5 หลัก');
       return;
     }
     if (!gateSync.isUnlocked) {
@@ -337,6 +367,72 @@ export default function WorkIsolatedPanel({
               ) : (
                 <ChevronDown className="h-3.5 w-3.5 md:h-4 md:w-4" />
               )}
+            </button>
+          </div>
+        </div>
+
+        {/* Interactive 5-Digit Member ID (Mem_ID) Entry for Isolated Action */}
+        <div
+          data-isolated-memid-otp
+          className="rounded-2xl border border-slate-200/80 dark:border-slate-700/70 bg-white/75 dark:bg-slate-900/55 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 min-w-0"
+        >
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+              <span>รหัสสมาชิก 5 หลัก (Mem_ID — ซิงก์ JSON Payload)</span>
+              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 tabular-nums">
+                Mem_ID: {structuredPayload.Mem_ID}
+              </span>
+            </div>
+            <OtpInput
+              key={`${activeWork.id}-${memIdResetNonce}`}
+              ref={memIdOtpRef}
+              length={5}
+              mode="numeric"
+              groupEvery={0}
+              defaultValue={memIdSeedKey}
+              disabled={isWork5Hold}
+              status={memIdOtpStatus}
+              label="รหัสสมาชิก 5 หลัก (Mem_ID — ซิงก์ Payload อัตโนมัติ)"
+              hint="พิมพ์หรือวางตัวเลข 5 หลัก (0–9)"
+              errorMessage="กรุณากรอกรหัสสมาชิกให้ครบ 5 หลัก"
+              successMessage="ซิงก์รหัสสมาชิก 5 หลักเข้า JSON Payload แล้ว"
+              onChange={(val) => {
+                setMemIdOtpValue(val);
+                setMemIdOtpStatus(val.length === 5 ? 'success' : 'idle');
+              }}
+              onComplete={() => setMemIdOtpStatus('success')}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-isolated-memid-clear
+              disabled={isWork5Hold}
+              onClick={() => {
+                memIdOtpRef.current?.clear();
+                setMemIdOtpValue('');
+                setMemIdOtpStatus('idle');
+              }}
+              className="crd-btn-secondary !min-h-[44px] sm:!min-h-[38px] sm:!h-[38px] !px-3.5 text-xs font-semibold whitespace-nowrap"
+            >
+              <Eraser className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
+              <span>ล้าง 5 หลัก</span>
+            </button>
+            <button
+              type="button"
+              data-isolated-memid-reset
+              disabled={isWork5Hold}
+              onClick={() => {
+                setMemIdOtpValue(sampleMemDigits);
+                setMemIdSeedKey(sampleMemDigits);
+                setMemIdOtpStatus('idle');
+                setMemIdResetNonce((n) => n + 1);
+              }}
+              className="crd-btn-secondary !min-h-[44px] sm:!min-h-[38px] sm:!h-[38px] !px-3.5 text-xs font-semibold whitespace-nowrap"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>ค่าตัวอย่าง {sampleMemDigits}</span>
             </button>
           </div>
         </div>

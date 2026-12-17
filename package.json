@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx tests/phase1_lean_guards.test.ts && tsx tests/backend_gateway_robustness.test.ts && tsx tests/work4_contract.test.ts && tsx tests/work1_cloudflare_prep.test.ts && tsx tests/vercel_api_routes.test.ts && tsx tests/ui_tabs_work1_contract.test.ts && tsx tests/work1_v2_resolution_contract.test.ts && tsx tests/backoffice_gridline_contract.test.ts && tsx tests/work6_checklist_contract.test.ts"
+    "test": "tsx tests/phase1_lean_guards.test.ts && tsx tests/backend_gateway_robustness.test.ts && tsx tests/work4_contract.test.ts && tsx tests/work1_cloudflare_prep.test.ts && tsx tests/vercel_api_routes.test.ts && tsx tests/ui_tabs_work1_contract.test.ts && tsx tests/work1_v2_resolution_contract.test.ts && tsx tests/backoffice_gridline_contract.test.ts && tsx tests/work6_checklist_contract.test.ts && tsx tests/otp5_habit_contract.test.ts"
   },
   "engines": {
     "node": "22.x"

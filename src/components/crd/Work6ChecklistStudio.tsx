@@ -47,6 +47,11 @@ import {
   type Work6ProfessionGroup,
   type Work6RequestType,
 } from '@/lib/work6-checklist';
+import {
+  OtpInput,
+  type OtpInputHandle,
+  type OtpStatus,
+} from '@/components/ui/otp-input';
 
 interface LoadedLocalPdfFile {
   id: string;
@@ -102,11 +107,14 @@ function getTodayIsoLocal(): string {
 export default function Work6ChecklistStudio(): React.ReactElement {
   // Local-only form state (NEVER persisted to server or cloud)
   const [applicantName, setApplicantName] = useState('');
+  const [memberId5, setMemberId5] = useState('');
+  const [memberIdStatus, setMemberIdStatus] = useState<OtpStatus>('idle');
   const [requestNumber, setRequestNumber] = useState('');
   const [requestType, setRequestType] = useState<Work6RequestType>('deferral');
   const [checkedDate, setCheckedDate] = useState<string>(getTodayIsoLocal);
   const [officerNotes, setOfficerNotes] = useState('');
   const [activeStep, setActiveStep] = useState<number>(1);
+  const memberIdOtpRef = useRef<OtpInputHandle | null>(null);
 
   // Smart checklist selectors
   const [profession, setProfession] = useState<Work6ProfessionGroup>('salaried');
@@ -463,6 +471,9 @@ export default function Work6ChecklistStudio(): React.ReactElement {
   const handleResetChecklist = useCallback(() => {
     setItemStates(createInitialWork6ItemStates());
     setApplicantName('');
+    setMemberId5('');
+    setMemberIdStatus('idle');
+    memberIdOtpRef.current?.clear();
     setRequestNumber('');
     setRequestType('deferral');
     setCheckedDate(getTodayIsoLocal());
@@ -851,6 +862,61 @@ export default function Work6ChecklistStudio(): React.ReactElement {
                   className="w-full min-h-[44px] sm:min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono tabular-nums text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                 />
               </label>
+            </div>
+
+            <div
+              data-work6-memid-otp
+              className="pt-3 border-t border-slate-200/75 dark:border-slate-700/65 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
+            >
+              <div className="space-y-1.5 min-w-0 crd-print-hide">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold text-muted-foreground">
+                    รหัสสมาชิก 5 หลัก (Mem_ID — Local-Only)
+                  </span>
+                  {memberId5 && (
+                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 tabular-nums">
+                      Mem_ID: {memberId5}
+                    </span>
+                  )}
+                </div>
+                <OtpInput
+                  ref={memberIdOtpRef}
+                  length={5}
+                  mode="numeric"
+                  groupEvery={0}
+                  defaultValue=""
+                  status={memberIdStatus}
+                  label="รหัสสมาชิก 5 หลัก (Mem_ID — เฉพาะหน้าจอ/ใบตรวจนี้)"
+                  hint="พิมพ์หรือวางตัวเลข 5 หลัก (ไม่ส่งออกนอกเครื่อง)"
+                  errorMessage="กรุณาระบุรหัสสมาชิกเป็นตัวเลข 5 หลัก"
+                  successMessage="ระบุรหัสสมาชิก 5 หลักบนหัวใบตรวจครบถ้วน"
+                  onChange={(val) => {
+                    setMemberId5(val);
+                    setMemberIdStatus(val.length === 5 ? 'success' : 'idle');
+                  }}
+                  onComplete={() => setMemberIdStatus('success')}
+                />
+              </div>
+
+              {memberId5.length > 0 && (
+                <button
+                  type="button"
+                  data-work6-memid-clear
+                  onClick={() => {
+                    memberIdOtpRef.current?.clear();
+                    setMemberId5('');
+                    setMemberIdStatus('idle');
+                  }}
+                  className="crd-btn-secondary !min-h-[44px] sm:!min-h-[36px] sm:!h-[36px] !px-3.5 text-xs font-semibold shrink-0 crd-print-hide"
+                >
+                  ล้างรหัสสมาชิก
+                </button>
+              )}
+
+              <div className="hidden print:flex items-center justify-between gap-4 text-xs w-full">
+                <span className="font-semibold">รหัสสมาชิก (Mem_ID):</span>
+                <span className="font-mono font-bold tabular-nums">{memberId5 || '-'}</span>
+              </div>
             </div>
           </div>
 
@@ -1279,6 +1345,20 @@ export default function Work6ChecklistStudio(): React.ReactElement {
 
       {/* Print-Only Signature Strip (Zero-PII Cloud Sync — Local Print Attachment Only) */}
       <div className="hidden print:block pt-4 border-t border-slate-300 text-xs space-y-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] pb-2 border-b border-slate-200">
+          <div>
+            <span className="font-semibold">ผู้ยื่นคำขอ:</span> {applicantName || '-'}
+          </div>
+          <div className="font-mono">
+            <span className="font-sans font-semibold">รหัสสมาชิก (Mem_ID):</span> {memberId5 || '-'}
+          </div>
+          <div className="font-mono">
+            <span className="font-sans font-semibold">เลขที่คำขอ:</span> {requestNumber || '-'}
+          </div>
+          <div className="font-mono">
+            <span className="font-sans font-semibold">วันที่ตรวจ:</span> {checkedDate || '-'}
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-6 pt-4">
           <div className="space-y-1">
             <div>ลงชื่อ .................................................... ผู้ส่ง (สมาชิกสัมพันธ์)</div>

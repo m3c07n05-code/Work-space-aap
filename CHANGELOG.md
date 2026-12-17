@@ -3,6 +3,22 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-17 10:01:30 Asia/Bangkok] — 5-digit Mem_ID OtpInput, CRD Weekly Ops HabitTracker & Button Efficiency Polish
+- **Requirement ID**: `REQ-UI-OTP5-HABIT-BUTTONS-EFFICIENCY-20261217`
+- **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:
+  1. **Track A — OtpInput 5 หลัก (Mem_ID)**:
+     - *Before*: ช่องกรอก Mem_ID ใน WORK Isolated Panel / WORK 6 Checklist / ค้นหางาน / Reconcile เป็น free-text ไม่มีการบังคับ 5 หลัก
+     - *After*: เพิ่ม `src/components/ui/otp-input.tsx` (verbatim) และติดตั้ง `<OtpInput length={5} mode="numeric" groupEvery={0}>` พร้อม label/hint/error/success ภาษาไทย ใน `WorkIsolatedPanel.tsx`, `Work6ChecklistStudio.tsx`, `WorkProcessSection.jsx`, `CooperativeAnalyticsDashboard.jsx`; คงช่องค้นหา free-text เดิม + ปุ่มสลับ `กรอก Mem_ID 5 หลัก`; ปุ่มล้าง/รีเซ็ต; บล็อกรันงานเมื่อกรอก 1–4 หลัก
+  2. **Track B — CRD Weekly Ops HabitTracker**:
+     - *Before*: ไม่มีตัวติดตามจังหวะงานประจำสัปดาห์
+     - *After*: เพิ่ม `src/components/ui/habit-tracker.tsx` (PrequelUI verbatim + `onUndo`), `src/lib/crd-habit-tracker.ts` (5 งานประจำ Zero-PII × จ.–อา., localStorage `crd_weekly_ops_habit_entries_v1`, toggle/clear/undo, fallback เมื่อ storage เสีย) และ `src/components/crd/CrdWeeklyOpsHabitCard.tsx`; mount ใต้ตาราง 9 งาน (Front Office › works) และใน Back Office › Gridline
+  3. **Track C — Button Efficiency**:
+     - *Before*: แท็บ/ตัวกรอง CooperativeAnalyticsDashboard ใช้ปุ่มสีทึบ; `.bento-pill-btn`/`.liquid-glass-btn`/`.crd-btn-*` ไม่มี focus-visible ring และ reduced-motion guard
+     - *After*: แท็บหลัก 4 แท็บ + loanTypeFilter + reconcileFilter เป็น `.crd-waterdrop-track`/`.crd-waterdrop-pill` (role=tablist, aria-selected/aria-pressed); เพิ่ม focus-visible ring `#4F46E5`, min-height 44px บนมือถือ (<640px) และ `prefers-reduced-motion` ใน `src/index.css`
+- **ไฟล์ที่แก้ไข / เพิ่มใหม่**:
+  - `src/components/ui/{otp-input,habit-tracker}.tsx`, `src/lib/crd-habit-tracker.ts`, `src/components/crd/CrdWeeklyOpsHabitCard.tsx`, `src/components/crd/{BackOfficeGridlineBoard,Work6ChecklistStudio}.tsx`, `src/components/crd/{WorkProcessSection,CooperativeAnalyticsDashboard}.jsx`, `src/components/work/WorkIsolatedPanel.tsx`, `src/index.css`, `tests/otp5_habit_contract.test.ts`, `package.json`, `dist/index.html`, `STATUS.md`, `CHANGELOG.md`
+- **Verification**: `npm run lint` 0 err, `npx eslint .` 0 err, `npm run build` PASS, `npm test` 10/10 suites PASS (`otp5_habit_contract` 17/17), Playwright `375×812`/`390×844`/`1280×800` 54/54 PASS (overflow 0px, 0 console/page errors), `impeccable detect` advisory-only, Zero-PII/Secrets 0 leaks, Protected files 0 diff
+
 ## [2026-12-16 23:03:19 Asia/Bangkok] — Liquid Water-Drop Glass Pills ทั้งเว็บ & WORK 6 Document Checklist Studio (Client-Side Zero-PII)
 - **Requirement ID**: `REQ-UI-LIQUID-WATERDROP-TABS-AND-WORK6-CHECKLIST-20261216`
 - **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:

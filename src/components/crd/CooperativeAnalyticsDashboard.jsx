@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Database, FileSpreadsheet, Users, Landmark, Receipt, PieChart,
   RefreshCw, Download, ArrowUpRight, ShieldAlert, CheckCircle2,
@@ -7,6 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toaster';
+import { OtpInput } from '@/components/ui/otp-input';
 import { dispatchCrdJob, CRD_JOB_ACTIONS } from '@/lib/crd-job-dispatcher';
 
 const PERIOD_DATA = {
@@ -253,6 +254,9 @@ export default function CooperativeAnalyticsDashboard({
   const [activeTab, setActiveTab] = useState('kpis');
   const [isExpanded, setIsExpanded] = useState(true);
   const [reconcileSearch, setReconcileSearch] = useState('');
+  const [showReconcileMemIdOtp, setShowReconcileMemIdOtp] = useState(false);
+  const [reconcileMemIdOtp, setReconcileMemIdOtp] = useState('');
+  const reconcileMemIdOtpRef = useRef(null);
   const [reconcileFilter, setReconcileFilter] = useState('ALL');
   const [loanTypeFilter, setLoanTypeFilter] = useState('ALL');
 
@@ -577,11 +581,18 @@ export default function CooperativeAnalyticsDashboard({
       {/* Expandable Analytical Console */}
       {isExpanded && (
         <div className="mt-6 pt-5 border-t border-border">
-          {/* Navigation Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div className="flex items-center gap-1.5 p-1 bg-muted rounded-xl border border-border overflow-x-auto max-w-full">
+          {/* Navigation Tabs (Liquid Water-Drop Glass Pills) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 min-w-0">
+            <div
+              role="tablist"
+              aria-label="แท็บวิเคราะห์ข้อมูลสหกรณ์"
+              className="crd-waterdrop-track crd-waterdrop-track-fill xl:w-fit"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'kpis'}
+                data-active={activeTab === 'kpis' ? 'true' : 'false'}
                 onClick={() =>
                   dispatchCrdJob(CRD_JOB_ACTIONS.DASHBOARD_TAB_CHANGE, {
                     tab: 'kpis',
@@ -589,16 +600,15 @@ export default function CooperativeAnalyticsDashboard({
                     execute: () => setActiveTab('kpis'),
                   })
                 }
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'kpis'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm"
               >
                 01. วิเคราะห์พอร์ตสินเชื่อ & หุ้นรายสัญญา
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'reconcile'}
+                data-active={activeTab === 'reconcile' ? 'true' : 'false'}
                 onClick={() =>
                   dispatchCrdJob(CRD_JOB_ACTIONS.DASHBOARD_TAB_CHANGE, {
                     tab: 'reconcile',
@@ -606,16 +616,15 @@ export default function CooperativeAnalyticsDashboard({
                     execute: () => setActiveTab('reconcile'),
                   })
                 }
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'reconcile'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm"
               >
                 02. กระดานกระทบยอด Dual-Key (Member ↔ Contract)
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'architecture'}
+                data-active={activeTab === 'architecture' ? 'true' : 'false'}
                 onClick={() =>
                   dispatchCrdJob(CRD_JOB_ACTIONS.DASHBOARD_TAB_CHANGE, {
                     tab: 'architecture',
@@ -623,16 +632,15 @@ export default function CooperativeAnalyticsDashboard({
                     execute: () => setActiveTab('architecture'),
                   })
                 }
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'architecture'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm"
               >
                 03. ผังสถาปัตยกรรม & Source-to-Target
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'governance'}
+                data-active={activeTab === 'governance' ? 'true' : 'false'}
                 onClick={() =>
                   dispatchCrdJob(CRD_JOB_ACTIONS.DASHBOARD_TAB_CHANGE, {
                     tab: 'governance',
@@ -640,17 +648,13 @@ export default function CooperativeAnalyticsDashboard({
                     execute: () => setActiveTab('governance'),
                   })
                 }
-                className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'governance'
-                    ? 'bg-card text-foreground shadow-xs border border-border/80'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className="crd-waterdrop-pill crd-waterdrop-pill-sm"
               >
                 04. เปรียบเทียบเครื่องมือ & Stop Gates 1–6
               </button>
             </div>
 
-            <div className="text-xs text-muted-foreground flex items-center gap-2">
+            <div className="text-xs text-muted-foreground flex items-center gap-2 shrink-0">
               <ShieldAlert className="h-4 w-4 text-primary shrink-0" />
               <span>กำลังเชื่อมต่อกับ: <strong className="text-foreground">WORK {selectedWorkId}</strong></span>
             </div>
@@ -660,9 +664,9 @@ export default function CooperativeAnalyticsDashboard({
           {activeTab === 'kpis' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Left 7 cols: Contract-Level Loan Breakdown */}
-              <div className="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-background border border-border">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-border">
-                  <div>
+              <div className="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-background border border-border min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-border min-w-0">
+                  <div className="min-w-0">
                     <h4 className="font-bold text-base text-foreground">
                       พอร์ตสินเชื่อแยกตามประเภทสัญญา (ห้ามรวมยอดหนี้ข้ามสัญญา)
                     </h4>
@@ -670,17 +674,19 @@ export default function CooperativeAnalyticsDashboard({
                       สมาชิก 1 รายสามารถถือครองได้มากกว่า 1 สัญญา · อ้างอิงรหัส <code className="font-mono">LOAN_NEW_ID</code> เป็นกุญแจหลัก
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 bg-muted p-1 rounded-lg border border-border">
+                  <div
+                    role="group"
+                    aria-label="กรองประเภทสัญญาเงินกู้"
+                    className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit"
+                  >
                     {['ALL', 'PM', 'GN', 'SP', 'EM'].map((code) => (
                       <button
                         key={code}
                         type="button"
+                        aria-pressed={loanTypeFilter === code}
+                        data-active={loanTypeFilter === code ? 'true' : 'false'}
                         onClick={() => setLoanTypeFilter(code)}
-                        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          loanTypeFilter === code
-                            ? 'bg-card text-foreground shadow-2xs'
-                            : 'text-muted-foreground hover:text-foreground'
-                        }`}
+                        className="crd-waterdrop-pill crd-waterdrop-pill-sm tabular-nums"
                       >
                         {code === 'ALL' ? 'ทุกประเภท' : code}
                       </button>
@@ -810,48 +816,100 @@ export default function CooperativeAnalyticsDashboard({
           {/* TAB 2: Dual-Key Contract Reconciliation Board */}
           {activeTab === 'reconcile' && (
             <div className="p-4 sm:p-5 rounded-2xl bg-background border border-border">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-4 border-b border-border">
-                <div>
-                  <h4 className="font-bold text-base text-foreground">
-                    กระดานกระทบยอดรายสัญญา (Dual-Key: <code className="font-mono">MEMBER_NO</code> + <code className="font-mono">LOAN_NEW_ID</code>)
-                  </h4>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    แสดงตัวอย่างการแยกสัญญาของสมาชิกรายเดียวกัน เพื่อป้องกันการรวมยอดหนี้ข้ามสัญญาในการซิงค์ระหว่าง Cloud SQL และ Google Sheets
-                  </p>
+              <div className="space-y-3 pb-4 mb-4 border-b border-border">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div>
+                    <h4 className="font-bold text-base text-foreground">
+                      กระดานกระทบยอดรายสัญญา (Dual-Key: <code className="font-mono">MEMBER_NO</code> + <code className="font-mono">LOAN_NEW_ID</code>)
+                    </h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      แสดงตัวอย่างการแยกสัญญาของสมาชิกรายเดียวกัน เพื่อป้องกันการรวมยอดหนี้ข้ามสัญญาในการซิงค์ระหว่าง Cloud SQL และ Google Sheets
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <div className="relative w-full sm:w-60 min-w-0">
+                      <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Input
+                        value={reconcileSearch}
+                        onChange={(e) => setReconcileSearch(e.target.value)}
+                        placeholder="ค้นหารหัสสมาชิก 5 หลัก (เช่น 00101, 00102) / เลขสัญญา..."
+                        className="pl-8 min-h-[44px] sm:min-h-[38px] sm:h-[38px] text-xs rounded-xl bg-card"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      data-reconcile-memid-toggle
+                      data-active={showReconcileMemIdOtp ? 'true' : 'false'}
+                      aria-expanded={showReconcileMemIdOtp}
+                      onClick={() => setShowReconcileMemIdOtp((prev) => !prev)}
+                      className="crd-waterdrop-pill min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 text-xs font-semibold border border-slate-200/80 dark:border-slate-700/80 bg-white/75 dark:bg-slate-900/60 shrink-0"
+                    >
+                      <span>กรอก Mem_ID 5 หลัก</span>
+                    </button>
+                    <div
+                      role="group"
+                      aria-label="กรองผลการกระทบยอด"
+                      className="crd-waterdrop-track crd-waterdrop-track-fill sm:w-fit"
+                    >
+                      {[
+                        { id: 'ALL', label: 'ทั้งหมด' },
+                        { id: 'WARNING', label: 'รอตรวจยืนยัน' },
+                        { id: 'ALERT', label: 'ออกหนังสือ ก.2' },
+                        { id: 'NORMAL', label: 'ตรงกัน' },
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          aria-pressed={reconcileFilter === f.id}
+                          data-active={reconcileFilter === f.id ? 'true' : 'false'}
+                          onClick={() => setReconcileFilter(f.id)}
+                          className="crd-waterdrop-pill crd-waterdrop-pill-sm"
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative w-full sm:w-60">
-                    <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                    <Input
-                      value={reconcileSearch}
-                      onChange={(e) => setReconcileSearch(e.target.value)}
-                      placeholder="ค้นหารหัสสมาชิก 5 หลัก (เช่น 00101, 00102) / เลขสัญญา..."
-                      className="pl-8 h-9 text-xs rounded-xl bg-card"
+                {showReconcileMemIdOtp && (
+                  <div
+                    data-reconcile-memid-otp
+                    className="rounded-2xl border border-slate-200/85 dark:border-slate-700/75 bg-slate-50/85 dark:bg-slate-900/60 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
+                  >
+                    <OtpInput
+                      ref={reconcileMemIdOtpRef}
+                      length={5}
+                      mode="numeric"
+                      groupEvery={0}
+                      defaultValue={reconcileMemIdOtp}
+                      status={reconcileMemIdOtp.length === 5 ? 'success' : 'idle'}
+                      label="กรองตารางกระทบยอดด้วยรหัสสมาชิก 5 หลัก (Mem_ID)"
+                      hint="พิมพ์หรือวางตัวเลข 5 หลัก (เช่น 00102)"
+                      errorMessage="กรุณากรอกรหัสสมาชิกให้ครบ 5 หลัก"
+                      successMessage="กรองตารางด้วยรหัสสมาชิก 5 หลักเรียบร้อยแล้ว"
+                      onChange={(val) => {
+                        setReconcileMemIdOtp(val);
+                        setReconcileSearch(val);
+                      }}
                     />
-                  </div>
-                  <div className="flex items-center gap-1 p-1 bg-muted rounded-xl border border-border">
-                    {[
-                      { id: 'ALL', label: 'ทั้งหมด' },
-                      { id: 'WARNING', label: 'รอตรวจยืนยัน' },
-                      { id: 'ALERT', label: 'ออกหนังสือ ก.2' },
-                      { id: 'NORMAL', label: 'ตรงกัน' },
-                    ].map((f) => (
+                    {reconcileMemIdOtp.length > 0 && (
                       <button
-                        key={f.id}
                         type="button"
-                        onClick={() => setReconcileFilter(f.id)}
-                        className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          reconcileFilter === f.id
-                            ? 'bg-card text-foreground shadow-2xs'
-                            : 'text-muted-foreground hover:text-foreground'
-                        }`}
+                        data-reconcile-memid-clear
+                        onClick={() => {
+                          reconcileMemIdOtpRef.current?.clear();
+                          setReconcileMemIdOtp('');
+                          setReconcileSearch('');
+                        }}
+                        className="crd-btn-secondary !min-h-[44px] sm:!min-h-[36px] sm:!h-[36px] !px-3.5 text-xs font-semibold shrink-0"
                       >
-                        {f.label}
+                        ล้างรหัส 5 หลัก
                       </button>
-                    ))}
+                    )}
                   </div>
-                </div>
+                )}
               </div>
 
               <div className="overflow-x-auto">

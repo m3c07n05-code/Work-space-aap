@@ -1455,3 +1455,52 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* ==========================================================================
+   Button efficiency polish (REQ-UI-OTP5-HABIT-BUTTONS-EFFICIENCY-20261217)
+   Keyboard focus rings, 44px mobile touch targets, reduced-motion guards.
+   ========================================================================== */
+.bento-pill-btn:focus-visible,
+.bento-pill-primary:focus-visible,
+.liquid-glass-btn:focus-visible,
+.liquid-glass-btn-primary:focus-visible,
+.crd-btn-primary:focus-visible,
+.crd-btn-secondary:focus-visible {
+  outline: 2px solid rgba(79, 70, 229, 0.55);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .bento-pill-btn,
+  .bento-pill-primary,
+  .liquid-glass-btn,
+  .liquid-glass-btn-primary {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-pill-btn,
+  .bento-pill-primary,
+  .liquid-glass-btn,
+  .liquid-glass-btn-primary,
+  .crd-btn-primary,
+  .crd-btn-secondary {
+    transition: none !important;
+  }
+
+  .bento-pill-btn:hover,
+  .bento-pill-btn:active,
+  .bento-pill-primary:hover,
+  .bento-pill-primary:active,
+  .liquid-glass-btn:hover,
+  .liquid-glass-btn:active,
+  .liquid-glass-btn-primary:hover,
+  .liquid-glass-btn-primary:active,
+  .crd-btn-primary:hover,
+  .crd-btn-primary:active,
+  .crd-btn-secondary:hover,
+  .crd-btn-secondary:active {
+    transform: none !important;
+  }
+}
