@@ -27,6 +27,7 @@ import MobileWorkHubPage from '@/pages/MobileWorkHubPage';
 import About from '@/pages/About';
 import SiteMap from '@/pages/SiteMap';
 import WorkPlanPage from '@/pages/WorkPlanPage';
+import ArchitecturePreviewPage from '@/pages/ArchitecturePreviewPage';
 import { useDriveModal } from '@/lib/drive-store';
 import { useBackendModal } from '@/lib/backend-store';
 import { setActiveWorkId, useWorkStore } from '@/lib/crd-work-store';
@@ -271,6 +272,7 @@ export function App(): React.ReactElement {
     <QueryClientProvider client={queryClientInstance}>
       <Router>
         <Routes>
+          <Route path="/architecture-preview" element={<ArchitecturePreviewPage />} />
           <Route path="/hub" element={<MobileWorkHubPage />} />
           <Route path="/*" element={<WorkspaceShell />} />
         </Routes>
