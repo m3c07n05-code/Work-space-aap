@@ -19,3 +19,26 @@ Verification:
 - tests: PASS 5/5 suites (phase1_lean_guards 4/4, backend_gateway_robustness 10/10, work4_contract 5/5, work1_cloudflare_prep 4/4, vercel_api_routes 6/6) + local NODE_ENV=production Express HTTP probe PASS
 REPO_DOCS_SYNC: UPDATED (STATUS.md, CHANGELOG.md)
 DOC_B_SYNC: LOCAL_FALLBACK_PENDING_AUTH
+
+LAST_RUN: 2026-12-27 08:25:42 ICT | d28066a | CRD 3D Architecture Preview deploy | VERIFIED_COMPLETE
+
+[EXECUTION REPORT] 2026-12-27 08:25:42 ICT | Run/Topic: CRD 3D Architecture Preview theme adaptation and production deployment
+STATUS: VERIFIED_COMPLETE
+Meta: Copilot | Branch: main | Commit: d28066a
+Files:
+- Inspected: AGENTS.md, DESIGN.md, .agent/rules/crd-ui-ux-pro-max.md, .agent/rules/crd-docb-post-run.md, .agent/skills/crd-docb-status-logger/SKILL.md
+- Created: src/pages/ArchitecturePreviewPage.tsx, src/pages/architecture-preview.css
+- Modified: package.json, package-lock.json, src/App.tsx, src/pages/ArchitecturePreviewPage.tsx, src/pages/architecture-preview.css, dist/index.html, CHANGELOG.md, STATUS.md, docs/DOC_B_SYNC_QUEUE.md
+Real Features by Category:
+- Front-End (Operations & Work): Sample-only 3D architecture map; bright Liquid Glass theme; Water-Drop presets; keyboard node selection; reduced-motion support
+- Back-End (Engine & Scripts): none
+- Security & Others (Gateway, Manifest, Logs, Rules & Utilities): Lazy-loaded Three.js route; protected paths unchanged; no known secret markers in changed diff; 7 existing npm audit advisories unchanged from main
+Verification:
+- typecheck: PASS (npm run lint, Node v22.24.0)
+- lint: PASS (ESLint)
+- build: PASS (npm run build; Vite lazy-chunk size warning)
+- tests: PASS (10/10 suites)
+- browser: PASS (375x812, 390x844, 1280x800; 0px horizontal overflow; route/presets/reset/keyboard pass); external DNS blocked in local environment
+- deployment: PASS (Vercel PR preview and production check; PR #3 merged)
+REPO_DOCS_SYNC: UPDATED (STATUS.md, CHANGELOG.md)
+DOC_B_SYNC: LOCAL_FALLBACK_PENDING_AUTH
