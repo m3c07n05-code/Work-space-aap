@@ -40,6 +40,10 @@ import { focusBoardElement } from '@/lib/board-tabs';
 
 export { ROUTE_REGISTRY };
 
+const ArchitecturePreviewPage = React.lazy(
+  () => import('@/pages/ArchitecturePreviewPage')
+);
+
 function resolveBoardCategory(
   pathname: string,
   params: URLSearchParams
@@ -271,6 +275,23 @@ export function App(): React.ReactElement {
     <QueryClientProvider client={queryClientInstance}>
       <Router>
         <Routes>
+          <Route
+            path="/architecture-preview"
+            element={
+              <React.Suspense
+                fallback={
+                  <div
+                    className="grid min-h-[100dvh] place-items-center bg-[#F4F7FB] text-[#334155]"
+                    role="status"
+                  >
+                    Loading 3D preview…
+                  </div>
+                }
+              >
+                <ArchitecturePreviewPage />
+              </React.Suspense>
+            }
+          />
           <Route path="/hub" element={<MobileWorkHubPage />} />
           <Route path="/*" element={<WorkspaceShell />} />
         </Routes>
