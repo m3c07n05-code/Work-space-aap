@@ -3,6 +3,16 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-27 08:22:20 Asia/Bangkok] — CRD 3D Architecture Preview
+- **Requirement ID**: `REQ-UI-CRD-3D-ARCH-PREVIEW-20261227`
+- **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:
+  1. **Before**: หน้า 3D preview ใช้ฉากมืดและปุ่มสลับมุมมองแบบ active fill; import Three.js เข้า app entry โดยตรง
+  2. **After**: ปรับหน้าเป็น Bright Light-Tone Liquid Glass, ใช้ Water-Drop pills และ semantic colors, เปลี่ยน emoji เป็นข้อความ/Lucide icon, เพิ่ม keyboard node selection และ reduced-motion behavior; แยก route ด้วย `React.lazy()` เพื่อลดการโหลด Three.js สำหรับผู้ใช้หน้าอื่น
+  3. เก็บเฉพาะ commit ฟีเจอร์จาก `feat/crd-3d-map` มาเริ่มบน `main` ล่าสุด ไม่รวม commit เก่าที่ branch ตามหลัง
+- **ไฟล์ที่แก้ไข / เพิ่มใหม่**: `package.json`, `package-lock.json`, `src/App.tsx`, `src/pages/ArchitecturePreviewPage.tsx`, `src/pages/architecture-preview.css`, `dist/index.html`, `STATUS.md`, `CHANGELOG.md`
+- **Verification**: Node `v22.24.0`; `npm run lint` PASS, ESLint PASS, `npm run build` PASS (Vite แจ้ง chunk warning: lazy preview 529.27 kB / 132.92 kB gzip), `npm test` 10/10 suites PASS, `impeccable detect` `[]`; browser route and buttons checked at 375×812, 390×844, 1280×800 with 0px horizontal overflow; keyboard node selection and reset PASS. Local browser could not resolve Google Fonts and Vercel Analytics domains (environment DNS). `npm audit` reports the same 7 existing vulnerabilities as `main`; no new advisory for `three@0.180.0` or `@types/three@0.180.0`.
+- **Deployment**: PR preview and production deployment pending.
+
 ## [2026-12-17 10:01:30 Asia/Bangkok] — 5-digit Mem_ID OtpInput, CRD Weekly Ops HabitTracker & Button Efficiency Polish
 - **Requirement ID**: `REQ-UI-OTP5-HABIT-BUTTONS-EFFICIENCY-20261217`
 - **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:
