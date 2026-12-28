@@ -15,7 +15,9 @@ import {
   Info,
   RotateCcw,
   Eraser,
+  ExternalLink,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { WORK_CONFIGS, useWorkStore } from '@/lib/crd-work-store';
 import {
   OtpInput,
@@ -344,6 +346,17 @@ export default function WorkIsolatedPanel({
               </span>
             </button>
 
+            {activeWork.id === 9 && (
+              <Link
+                to="/work/9"
+                data-isolated-work9-link
+                className="crd-btn-secondary !h-9 !min-h-[44px] md:!h-10 md:!min-h-[40px] !px-3.5 md:!px-4 whitespace-nowrap inline-flex items-center gap-1.5 text-xs font-semibold"
+              >
+                <ExternalLink className="h-3.5 w-3.5 md:h-4 md:w-4 text-indigo-600 dark:text-indigo-400" />
+                <span>เปิด WORK 9 (/work/9)</span>
+              </Link>
+            )}
+
             <button
               type="button"
               onClick={() => setShowTechInfo((prev) => !prev)}
@@ -472,6 +485,13 @@ export default function WorkIsolatedPanel({
           <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-3.5 rounded-full bg-sky-500/10 border border-sky-500/25 text-xs md:text-sm font-semibold text-sky-700 dark:text-sky-300">
             <Printer className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
             <span>A6 · NO_AUTO_PRINT · Paper=0</span>
+          </div>
+        )}
+
+        {activeWork.id === 9 && (
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-3.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs md:text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+            <Lock className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
+            <span>Standalone PM-Only · 3-Output Preview · NO_AUTO_PRINT · Paper=0</span>
           </div>
         )}
 

@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 const pages = [
   { path: "/", name: "ศูนย์กลางปฏิบัติงาน CRD WEB", desc: "แบนเนอร์ WORK 1–9, แดชบอร์ดภาพรวมสหกรณ์, การ์ดงาน WORK 1–9, พื้นที่ควบคุมงาน 13 คอลัมน์ และ Gemini AI" },
   { path: "/backend", name: "โหมดหลังบ้าน (Backend Control Center)", desc: "ศูนย์ควบคุมระบบหลังบ้านเฉพาะทาง: Unified Back Office Hub 4 หมวดหมู่, Gateway Control Bar, Live Script Runner Studio และ AI Auto-Pipeline" },
+  { path: "/work/9", name: "WORK 9 พิมพ์จดหมายเฉพาะราย", desc: "ศูนย์จัดทำจดหมายเฉพาะราย Standalone PM-Only: OtpInput 5 หลัก, เลือกสัญญาเดี่ยว, พรีวิว 3 เอกสาร (A4/ใบนำส่ง/ใบฟ้า EMS A6), และ Pre-Print Gate (Zero-PII)" },
   { path: "/work/1/plan", name: "แผนงาน WORK 1–9", desc: "รายละเอียดขั้นตอน กฎเหล็ก Stop Gates และพิมพ์เขียวปฏิบัติงานแต่ละขั้นตอน" },
   { path: "/about", name: "เกี่ยวกับระบบ CRD WEB", desc: "ข้อมูลระบบ NATEE CRD WEB หลักการ Zero-PII 100% และมาตรฐานงานสารบรรณ" },
   { path: "/site-map", name: "โครงสร้างเว็บ", desc: "หน้านี้ — แผนผังหน้าเว็บทั้งหมดของระบบ CRD WEB" },

@@ -56,6 +56,12 @@ export const ROUTE_REGISTRY: RouteRegistryEntry[] = [
     description: 'ทางเข้าสำรองสำหรับกระดาน Back-End และ Security (/admin -> CrdCategoryWorkspace)',
   },
   {
+    path: '/work/9',
+    componentName: 'Work9IndividualLetterStudio',
+    section: 'Front Office',
+    description: 'หน้าหลัก Canonical WORK 9 พิมพ์จดหมายเฉพาะราย (Standalone PM-Only · 3-Output Preview · Zero-PII)',
+  },
+  {
     path: '/work/:id/plan',
     componentName: 'WorkPlanPage',
     section: 'Front Office',

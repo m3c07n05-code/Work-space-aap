@@ -44,6 +44,10 @@ const ArchitecturePreviewPage = React.lazy(
   () => import('@/pages/ArchitecturePreviewPage')
 );
 
+const Work9IndividualLetterStudio = React.lazy(
+  () => import('@/components/work/Work9IndividualLetterStudio')
+);
+
 function resolveBoardCategory(
   pathname: string,
   params: URLSearchParams
@@ -231,6 +235,23 @@ function WorkspaceShell() {
           <Route path="/admin/*" element={workspaceElement} />
 
           {/* Supporting Reference & Work Plan Routes */}
+          <Route
+            path="/work/9"
+            element={
+              <React.Suspense
+                fallback={
+                  <div
+                    className="max-w-[min(94vw,2240px)] mx-auto px-4 sm:px-6 lg:px-10 py-10 text-sm text-slate-600"
+                    role="status"
+                  >
+                    กำลังโหลด WORK 9 พิมพ์จดหมายเฉพาะราย...
+                  </div>
+                }
+              >
+                <Work9IndividualLetterStudio />
+              </React.Suspense>
+            }
+          />
           <Route path="/work/:id/plan" element={<WorkPlanPage />} />
           <Route path="/work/plan" element={<WorkPlanPage />} />
           <Route path="/about" element={<About />} />

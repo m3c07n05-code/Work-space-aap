@@ -3,6 +3,21 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-28 08:29:11 Asia/Bangkok] — Merge WORK 9 Individual Letter Studio at Canonical `/work/9`
+- **Requirement ID**: `CRD-WEB-MERGE-WORK9-PORTAL-20261223`
+- **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:
+  1. **Single Canonical Public Route (`/work/9`) & Domain Logic**:
+     - *Before*: WORK 9 (พิมพ์จดหมายเฉพาะราย) ยังแยกเป็น HTML prototype บน CMS-2 และในเว็บหลักมีเพียงการ์ด `รอเชื่อม` ที่เปิด `WorkWindowModal` ทั่วไป
+     - *After*: สร้าง `src/lib/work9-letter.ts` (Pure client-side Zero-PII `[SAMPLE DATA]`, Standalone PM-Only `2026-12-17`, ไม่ผูก WORK 4, `NO_AUTO_PRINT`/`Paper=0`, A6 EMS locked offsets `148×105mm, X+2.0mm, Y+1.0mm, Zip Y+1.2mm, Bold`, บรรทัดที่ 1 ≤ 42 ตัวอักษร, ป้าย `[รอเติมดอกเบี้ยจากระบบสหกรณ์]` ห้ามออก 0.00 เงียบ) และ `src/components/work/Work9IndividualLetterStudio.tsx` ครบ 4 ขั้นตอน (`OtpInput` 5 หลัก + free-text fallback, แยกสัญญา `NewLoanID` + ล็อก non-PM, Receipt-Checkout Preview 3 แท็บ Water-Drop + `ResizeObserver` A6 scale-to-fit, Pre-Print Verification Gate 5 ข้อ แบบ Fail-Closed ใน Cloud Mode)
+     - *Cloud VM Transparency Note*: ไฟล์ต้นฉบับบน Windows (`9⃣Prototype_พิมพ์จดหมายเฉพาะราย.html`) ไม่ได้ mount ใน Cloud VM และไม่พบบน Google Drive (Zero-Touch ไม่แตะ/ย้าย/ลบต้นฉบับ); UI ถูกสร้างตามสเปกที่ล็อกไว้ใน Doc B, Master Lock Plan (`WORK9_SPECIFIC_GATE`) และ `DESIGN.md`
+  2. **Navigation & Route Wiring**:
+     - เพิ่ม `<Route path="/work/9" />` (lazy-loaded) ใน `src/App.tsx` (รองรับ hard refresh HTTP 200 ผ่าน `vercel.json` SPA rewrite)
+     - เชื่อมการ์ด/ไทล์ WORK 9 ใน `WorkProcessSection.jsx` (เปลี่ยนสถานะเป็น `พร้อมใช้`), embedded studio ใน `WorkProcessSection.jsx` (`selectedWorkId === 9`) และ `WorkPlanPage.jsx` (`/work/9/plan`), ลิงก์ `/work/9` และ `NO_AUTO_PRINT` guard ใน `WorkIsolatedPanel.tsx` และ `WorkWindowModal.jsx`, รวมถึงอัปเดต `board-tabs.ts` (`ELEMENT_TAB`), `navigation-registry.ts`, และ `SiteMap.jsx`
+- **ไฟล์ที่แก้ไข / เพิ่มใหม่**:
+  - `src/lib/work9-letter.ts`, `src/components/work/Work9IndividualLetterStudio.tsx`, `src/App.tsx`, `src/components/crd/WorkProcessSection.jsx`, `src/components/work/WorkIsolatedPanel.tsx`, `src/components/crd/WorkWindowModal.jsx`, `src/pages/WorkPlanPage.jsx`, `src/lib/board-tabs.ts`, `src/lib/navigation-registry.ts`, `src/pages/SiteMap.jsx`, `tests/work9_portal_contract.test.ts`, `package.json`, `dist/index.html`, `CHANGELOG.md`, `STATUS.md`
+- **Protected Files (0 Diff)**: `api/crd-gateway.ts`, `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs`
+- **Verification**: `npm run lint` (`tsc --noEmit`) 0 errors, `npx eslint .` 0 errors, `npm run build` PASS (`4.05s`), `npm test` 11/11 suites PASS (`work9_portal_contract.test.ts` 6/6), `impeccable detect` `[]` (WORK 9 & layout scope), Playwright Chrome `1280×800` & `390×844` 42/42 PASS (HTTP 200, 0px horizontal overflow across all 3 preview tabs, 0 console/page errors, WORK 9 card/tile → `/work/9`), Zero-PII/Secrets 0 leaks.
+
 ## [2026-12-27 08:25:42 Asia/Bangkok] — CRD 3D Architecture Preview
 - **Requirement ID**: `REQ-UI-CRD-3D-ARCH-PREVIEW-20261227`
 - **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:

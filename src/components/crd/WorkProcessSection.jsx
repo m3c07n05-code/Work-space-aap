@@ -10,7 +10,7 @@ import { toast } from "@/components/ui/toaster";
 import GlassFolder from "@/components/ui/glass-folder-cards";
 import { motion, AnimatePresence } from 'framer-motion';
 
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { WORK_CONFIGS, useWorkStore, openWorkWindow } from '@/lib/crd-work-store';
 import { sendToUserBackend } from '@/lib/user-backend-service';
 import { openDriveModal } from '@/lib/drive-store';
@@ -42,7 +42,12 @@ const Work6ChecklistStudio = React.lazy(
   () => import('@/components/crd/Work6ChecklistStudio')
 );
 
+const Work9IndividualLetterStudio = React.lazy(
+  () => import('@/components/work/Work9IndividualLetterStudio')
+);
+
 export default function WorkProcessSection({ view = 'works' } = {}) {
+  const navigate = useNavigate();
   const { workData, workConfigs = WORK_CONFIGS, addWorkItem, activeWorkId, setActiveWorkId } = useWorkStore();
   const { tone } = useThemeTone();
   const [selectedWorkId, setSelectedWorkId] = useState(activeWorkId || 1);
@@ -262,6 +267,11 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
       focusBoardElement('work4-a6-preview-panel');
       return;
     }
+    if (selectedWorkId === 9) {
+      toast.info('WORK 9 ล็อก NO_AUTO_PRINT · Paper=0 — ใช้พรีวิว 3 เอกสารใน /work/9');
+      navigate('/work/9');
+      return;
+    }
     window.print();
   };
 
@@ -300,14 +310,20 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
             {workConfigs.map((w) => {
               const Icon = w.icon;
               const isSelected = selectedWorkId === w.id;
-              const isSecondary = [3, 5, 7, 8, 9].includes(w.id);
+                const isSecondary = [3, 5, 7, 8].includes(w.id);
+                const isWork9 = w.id === 9;
               return (
                 <button
                   key={w.id}
                   type="button"
+                  data-work-mobile-tile={w.id}
                   onClick={() => {
                     setSelectedWorkId(w.id);
                     if (setActiveWorkId) setActiveWorkId(w.id);
+                    if (isWork9) {
+                      navigate('/work/9');
+                      return;
+                    }
                     openWorkWindow(w.id);
                   }}
                   className={`rounded-2xl p-2.5 border text-left flex flex-col items-start justify-between gap-1.5 min-w-0 transition-all cursor-pointer ${
@@ -328,8 +344,8 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                     <div className="text-[11px] font-bold leading-tight truncate">
                       {w.shortTitle || `WORK ${w.id}`}
                     </div>
-                    <div className="text-[10px] font-mono tabular-nums opacity-75 truncate mt-0.5">
-                      {isSecondary ? 'รอเชื่อม' : w.count}
+                    <div className={`text-[10px] font-mono tabular-nums truncate mt-0.5 ${isWork9 ? 'text-emerald-700 dark:text-emerald-300 font-semibold' : 'opacity-75'}`}>
+                      {isWork9 ? 'พร้อมใช้ · /work/9' : isSecondary ? 'รอเชื่อม' : w.count}
                     </div>
                   </div>
                 </button>
@@ -419,6 +435,7 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
               .filter((w) => [3, 5, 7, 8, 9].includes(w.id))
               .map((w) => {
                 const isSelected = selectedWorkId === w.id;
+                const isWork9 = w.id === 9;
                 const Icon = w.icon;
                 return (
                   <button
@@ -434,6 +451,10 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                         onSelectWorkStage: (nextWorkId) => {
                           setSelectedWorkId(nextWorkId);
                           if (setActiveWorkId) setActiveWorkId(nextWorkId);
+                          if (nextWorkId === 9) {
+                            navigate('/work/9');
+                            return;
+                          }
                           openWorkWindow(nextWorkId);
                         },
                       })
@@ -445,18 +466,22 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="h-4 w-4 lg:h-5 lg:w-5 text-slate-500 shrink-0" />
+                      <Icon className={`h-4 w-4 lg:h-5 lg:w-5 shrink-0 ${isWork9 ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`} />
                       <div className="min-w-0">
                         <div className="text-xs md:text-sm lg:text-[15px] font-semibold text-foreground leading-snug line-clamp-2">
                           {w.shortTitle || `WORK ${w.id}`}
                         </div>
                         <div className="text-[10px] md:text-xs lg:text-[13px] font-mono text-muted-foreground tabular-nums truncate mt-0.5">
-                          {w.count}
+                          {isWork9 ? '/work/9' : w.count}
                         </div>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 md:px-2.5 md:py-1 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300 text-[10px] md:text-xs font-semibold shrink-0">
-                      รอเชื่อม
+                    <span className={`px-2 py-0.5 md:px-2.5 md:py-1 rounded-full text-[10px] md:text-xs font-semibold shrink-0 ${
+                      isWork9
+                        ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                    }`}>
+                      {isWork9 ? 'พร้อมใช้' : 'รอเชื่อม'}
                     </span>
                   </button>
                 );
@@ -499,6 +524,24 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
           </section>
         )}
 
+        {selectedWorkId === 9 && (
+          <section
+            id="crd-work9-board"
+            aria-label="WORK 9 พิมพ์จดหมายเฉพาะราย"
+            className="scroll-mt-20 md:scroll-mt-28 min-w-0"
+          >
+            <React.Suspense
+              fallback={
+                <div className="bento-card p-6 text-sm text-muted-foreground">
+                  กำลังโหลด WORK 9 พิมพ์จดหมายเฉพาะราย (Standalone PM-Only · Zero-PII)...
+                </div>
+              }
+            >
+              <Work9IndividualLetterStudio embedded />
+            </React.Suspense>
+          </section>
+        )}
+
         {/* 4. Active WORK Control Workspace */}
         <div id="active-work-control-panel" className="scroll-mt-20 md:scroll-mt-28 bento-card p-5 md:p-6 lg:p-7">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-border/60">
@@ -513,6 +556,18 @@ export default function WorkProcessSection({ view = 'works' } = {}) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 md:gap-2.5 shrink-0">
+              {selectedWorkId === 9 && (
+                <Link to="/work/9">
+                  <button
+                    type="button"
+                    data-control-panel-work9-link
+                    className="bento-pill-btn h-9 md:h-10 px-3.5 md:px-4 text-xs md:text-sm font-semibold text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                    <span>เปิดหน้าเต็ม /work/9</span>
+                  </button>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => openWorkWindow(selectedWorkId)}

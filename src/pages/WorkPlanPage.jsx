@@ -19,6 +19,10 @@ const Work6ChecklistStudio = React.lazy(
   () => import('@/components/crd/Work6ChecklistStudio')
 );
 
+const Work9IndividualLetterStudio = React.lazy(
+  () => import('@/components/work/Work9IndividualLetterStudio')
+);
+
 export default function WorkPlanPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -155,6 +159,18 @@ export default function WorkPlanPage() {
             }
           >
             <Work6ChecklistStudio />
+          </React.Suspense>
+        )}
+
+        {numericId === 9 && (
+          <React.Suspense
+            fallback={
+              <div className="bento-card p-6 text-sm text-muted-foreground">
+                กำลังโหลด WORK 9 พิมพ์จดหมายเฉพาะราย (Standalone PM-Only · Zero-PII)...
+              </div>
+            }
+          >
+            <Work9IndividualLetterStudio embedded />
           </React.Suspense>
         )}
 

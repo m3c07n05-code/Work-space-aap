@@ -164,6 +164,10 @@ export default function WorkWindowModal() {
       focusBoardElement('work4-a6-preview-panel');
       return;
     }
+    if (activeWorkId === 9) {
+      toast.info('WORK 9 ล็อก NO_AUTO_PRINT · เปิด /work/9');
+      return;
+    }
     window.print();
   };
 
@@ -497,6 +501,19 @@ export default function WorkWindowModal() {
                           <span>ดูแผนงาน</span>
                         </Button>
                       </Link>
+
+                      {activeWorkId === 9 && (
+                        <Link to="/work/9" onClick={closeWorkWindow}>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="rounded-full h-9 px-4 text-xs font-semibold gap-1.5 cursor-pointer border-indigo-300 text-indigo-700"
+                          >
+                            <Printer className="h-3.5 w-3.5 text-indigo-600" />
+                            <span>เปิด WORK 9 (/work/9)</span>
+                          </Button>
+                        </Link>
+                      )}
                     </div>
                   </div>
 
