@@ -1,0 +1,54 @@
+name: CRD Cloud Ops
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      source_rich_menu_id:
+        description: Rich Menu whose six actions will be copied
+        required: true
+        default: richmenu-3a1e68c3ae503640fbe18ddc1d5d96be
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check for secrets and personal data
+        run: node scripts/check-zero-leaks.mjs
+      - name: Build frontend
+        run: npm ci && npm run build
+      - name: Check production site
+        run: |
+          status=$(curl --retry 3 --retry-all-errors --max-time 30 --silent --show-error \
+            --output /dev/null --write-out '%{http_code}' https://crd.nateework.cloud)
+          if [ "$status" != "200" ]; then
+            echo "Production site returned HTTP $status (expected 200)."
+            exit 1
+          fi
+
+  update-line-rich-menu:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create and link Admin Rich Menu
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_ADMIN_USER_ID: ${{ secrets.LINE_ADMIN_USER_ID }}
+          SOURCE_RICH_MENU_ID: ${{ inputs.source_rich_menu_id }}
+        run: node ops/line-oa/create-admin-rich-menu.mjs
