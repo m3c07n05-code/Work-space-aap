@@ -669,7 +669,7 @@ export function Work9IndividualLetterStudio({
                         setCheckedGateIds({});
                         setActiveStepNum(3);
                       }}
-                      className={`w-full min-h-[44px] text-left rounded-2xl border p-3.5 transition-all cursor-pointer space-y-2 min-w-0 ${
+                      className={`w-full min-h-[44px] text-left rounded-2xl border p-3.5 transition-[color,background-color,border-color,box-shadow,transform] cursor-pointer space-y-2 min-w-0 ${
                         isSelected
                           ? 'crd-waterdrop-card-active'
                           : 'bg-white/80 dark:bg-slate-900/60 border-slate-200/90 dark:border-slate-700 hover:border-sky-300'
