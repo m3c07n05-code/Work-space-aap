@@ -3,6 +3,12 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-29 07:38:16 Asia/Bangkok] — Restore LINE Rich Menu image upload reliability
+- **Requirement ID**: `REQ-LINE-RICH-MENU-503-20261229`
+- **Before -> After & Rationale**: The image upload used `api.line.me`, omitted `Content-Length`, had no transient-response retries or server response logging, and the 2500×1686 JPEG was 2,719,246 bytes. Upload now targets `api-data.line.me` with raw JPEG bytes and the declared byte length, waits 2 seconds after menu creation, retries upload HTTP 429/500/502/503/504 up to 4 attempts with 2/4/8-second backoff, and logs sanitized HTTP status/body details. The JPEG remains 2500×1686 and is now 950,344 bytes (within LINE's 1,048,576-byte limit).
+- **Files changed**: `ops/line-oa/create-admin-rich-menu.mjs`, `ops/line-oa/assets/CRD_RichMenu_2500x1686.jpg`, `CHANGELOG.md`, `STATUS.md`
+- **Verification**: `npm run lint`, `npx eslint .`, `npm run build`, `npm test` (11/11 suites), `node scripts/check-zero-leaks.mjs`, image dimensions/size, and mocked upload/retry/error-redaction smoke checks PASS. Build retains the existing large-chunk warning; local npm reported the repository's Node 22 engine requirement while running on Node 26.
+
 ## [2026-12-28 08:29:11 Asia/Bangkok] — Merge WORK 9 Individual Letter Studio at Canonical `/work/9`
 - **Requirement ID**: `CRD-WEB-MERGE-WORK9-PORTAL-20261223`
 - **สิ่งที่เปลี่ยนแปลง (Before -> After & Rationale)**:
