@@ -44,6 +44,12 @@ export const ROUTE_REGISTRY: RouteRegistryEntry[] = [
     description: 'เข้าสู่พื้นที่ปฏิบัติการ 3 กระดานโดยตรง (WORK 1–9, WORK 4 A6 Preview, 10 สาขา & Workspace Hub)',
   },
   {
+    path: '/forms',
+    componentName: 'BranchFormsPortalPage',
+    section: 'Front Office',
+    description: 'พอร์ทัลรับแจ้งยอดรายงานประจำเดือน 10 ศูนย์ประสานงาน (Zero-PII · Mobile-First · LINE LIFF Ready)',
+  },
+  {
     path: '/backend',
     componentName: 'CrdCategoryWorkspace (Back-End · Engine & Scripts)',
     section: 'Back Office',
@@ -108,6 +114,13 @@ export const FRONT_OFFICE_NAV_ITEMS: FrontOfficeNavItem[] = [
     mode: 'anchor',
     target: 'crd-branch-onedrive-hub',
     description: 'เลื่อนไปยังศูนย์ติดตาม 10 สาขา และแผนผังโครงสร้าง OneDrive (Zero-PII)',
+  },
+  {
+    id: 'branch-forms-portal',
+    name: 'ฟอร์ม 10 ศปง.',
+    mode: 'route',
+    target: '/forms',
+    description: 'เปิดหน้าแจ้งยอดส่งรายงานประจำเดือน 10 ศูนย์ประสานงาน (/forms · Zero-PII)',
   },
   {
     id: 'workspace-hub',
