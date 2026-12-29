@@ -24,9 +24,11 @@ import GoogleDriveExportModal from '@/components/drive/GoogleDriveExportModal';
 import UserBackendConfigModal from '@/components/crd/UserBackendConfigModal';
 import GeminiCopilotBento from '@/components/crd/GeminiCopilotBento';
 import MobileWorkHubPage from '@/pages/MobileWorkHubPage';
+import BranchFormsPortalPage from '@/pages/BranchFormsPortalPage';
 import About from '@/pages/About';
 import SiteMap from '@/pages/SiteMap';
 import WorkPlanPage from '@/pages/WorkPlanPage';
+import { LiffProvider } from '@/context/LiffContext';
 import { useDriveModal } from '@/lib/drive-store';
 import { useBackendModal } from '@/lib/backend-store';
 import { setActiveWorkId, useWorkStore } from '@/lib/crd-work-store';
@@ -295,27 +297,31 @@ export function App(): React.ReactElement {
   return (
     <QueryClientProvider client={queryClientInstance}>
       <Router>
-        <Routes>
-          <Route
-            path="/architecture-preview"
-            element={
-              <React.Suspense
-                fallback={
-                  <div
-                    className="grid min-h-[100dvh] place-items-center bg-[#F4F7FB] text-[#334155]"
-                    role="status"
-                  >
-                    Loading 3D preview…
-                  </div>
-                }
-              >
-                <ArchitecturePreviewPage />
-              </React.Suspense>
-            }
-          />
-          <Route path="/hub" element={<MobileWorkHubPage />} />
-          <Route path="/*" element={<WorkspaceShell />} />
-        </Routes>
+        <LiffProvider>
+          <Routes>
+            <Route
+              path="/architecture-preview"
+              element={
+                <React.Suspense
+                  fallback={
+                    <div
+                      className="grid min-h-[100dvh] place-items-center bg-[#F4F7FB] text-[#334155]"
+                      role="status"
+                    >
+                      Loading 3D preview…
+                    </div>
+                  }
+                >
+                  <ArchitecturePreviewPage />
+                </React.Suspense>
+              }
+            />
+            <Route path="/forms" element={<BranchFormsPortalPage />} />
+            <Route path="/forms/*" element={<BranchFormsPortalPage />} />
+            <Route path="/hub" element={<MobileWorkHubPage />} />
+            <Route path="/*" element={<WorkspaceShell />} />
+          </Routes>
+        </LiffProvider>
       </Router>
       <Toaster />
       <Analytics />

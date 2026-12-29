@@ -1504,3 +1504,22 @@ body {
     transform: none !important;
   }
 }
+
+/* LINE LIFF Full-Screen App Mode (?liff=1 or LINE WebView) */
+html[data-liff-mode="fullscreen"],
+html[data-liff-mode="fullscreen"] body {
+  min-height: 100dvh;
+  overscroll-behavior-y: contain;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-liff-mode="fullscreen"] .main-content {
+  padding-top: calc(4rem + env(safe-area-inset-top));
+}
+
+@media (min-width: 768px) {
+  html[data-liff-mode="fullscreen"] .main-content {
+    padding-top: calc(6.5rem + env(safe-area-inset-top));
+  }
+}

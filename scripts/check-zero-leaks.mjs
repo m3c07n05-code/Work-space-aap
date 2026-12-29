@@ -13,7 +13,8 @@ const secretAssignment = /\b(?<key>[A-Z0-9_-]*(?:API[_-]?KEY|ACCESS[_-]?TOKEN|AU
 const placeholderValue = /(?:YOUR_|CHANGEME|REPLACE|EXAMPLE|PLACEHOLDER|DUMMY|MOCK|FAKE|SAMPLE|TEST|LOCAL|NOT[_-]?A[_-]?SECRET)/i;
 
 function isApprovedLocalHelperToken(file, text, match) {
-  if (file !== ".agent/skills/impeccable/scripts/live-browser.js" || match.groups.key.toLowerCase() !== "token") {
+  const normalizedFile = file.replaceAll("\\", "/");
+  if (normalizedFile !== ".agent/skills/impeccable/scripts/live-browser.js" || match.groups.key.toLowerCase() !== "token") {
     return false;
   }
   const lineStart = text.lastIndexOf("\n", match.index) + 1;

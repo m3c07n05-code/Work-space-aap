@@ -32,6 +32,8 @@ jobs:
       - name: Check for secrets and personal data
         run: node scripts/check-zero-leaks.mjs
       - name: Build frontend
+        env:
+          VITE_LINE_LIFF_ID: ${{ secrets.VITE_LINE_LIFF_ID || '2013484495-N2OYd1jm' }}
         run: npm ci && npm run build
       - name: Check production site
         run: |
@@ -56,5 +58,8 @@ jobs:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_ADMIN_USER_ID: ${{ secrets.LINE_ADMIN_USER_ID }}
           SOURCE_RICH_MENU_ID: ${{ inputs.source_rich_menu_id }}
+          ADMIN_LIFF_URL: ${{ secrets.ADMIN_LIFF_URL }}
+          BRANCH_LIFF_URL: ${{ secrets.BRANCH_LIFF_URL }}
+          LINE_BRANCH_GROUP_URL: ${{ inputs.branch_group_url != '' && inputs.branch_group_url || secrets.LINE_BRANCH_GROUP_URL }}
           BRANCH_GROUP_URL: ${{ inputs.branch_group_url != '' && inputs.branch_group_url || secrets.LINE_BRANCH_GROUP_URL }}
         run: node ops/line-oa/create-admin-rich-menu.mjs

@@ -3,6 +3,15 @@
 เอกสารบันทึกประวัติการเปลี่ยนแปลงทั้งหมดของระบบ NATEE บนเทมเพลต Nexora  
 **เขตเวลาอ้างอิง**: Asia/Bangkok (GMT+7)
 
+## [2026-12-29 19:54:00 Asia/Bangkok] — LINE LIFF Full-Screen App Mode, Dedicated `/forms` 10-Branch Portal & Cloud Ops LIFF Rich Menu Wiring
+- **Requirement ID**: `CRD-WEB-LINE-LIFF-AND-FORMS-20261229`
+- **Before -> After & Rationale**:
+  1. **LINE LIFF Full-Screen App Mode (`2013484495-N2OYd1jm`)**: Added `src/lib/line-liff.ts`, `src/context/LiffContext.tsx`, and `html[data-liff-mode="fullscreen"]` safe-area styles in `src/index.css`. Uses `VITE_LINE_LIFF_ID` (`2013484495-N2OYd1jm`, capital `O`) with secondary `/forms` support (`2013484495-2dxTAju5`), `?liff=1` simulation flag, same-origin `?liff.state=...` deep-link routing, and zero-blocking fallback for standard browsers while keeping `public/manifest.webmanifest` (`display: "standalone"`) untouched.
+  2. **Dedicated `/forms` 10-Branch (ศปง.) Intake Portal**: Added `src/lib/branch-forms-portal.ts` and `src/pages/BranchFormsPortalPage.tsx`, wired directly at `/forms` in `src/App.tsx` outside the Admin `WorkspaceShell` so branch users get a clean, mobile-first Zero-PII portal (10 FTC centers, 7 standard categories / 8 count steppers >= 44px, client-side PII blocker, `ZERO_CONFIRMED` quick mode, 1-tap Zero-PII LINE summary copy) with zero overlapping `Payload` or bottom-dock buttons.
+  3. **Cloud Ops Dual Rich Menu LIFF Secrets**: Updated `.github/workflows/crd-cloud-ops.yml` and `ops/line-oa/create-admin-rich-menu.mjs` to read `ADMIN_LIFF_URL`, `BRANCH_LIFF_URL`, `LINE_BRANCH_GROUP_URL`, and `VITE_LINE_LIFF_ID` from GitHub Actions secrets while preserving Google Sheets, Google Docs, Apps Script, and external Welfare buttons as standard external URLs. Also normalized Windows backslash paths in `scripts/check-zero-leaks.mjs`.
+- **Protected Core Files (0 Diff)**: `api/crd-gateway.ts`, `src/services/backendGateway.ts`, `src/services/work4Service.ts`, `branch-portal/gas/Code.gs`, `gas-sync/GasSync.gs`
+- **Verification**: `npm run lint` (`tsc --noEmit`) 0 errors, `npx eslint .` 0 errors, `npm run build` PASS (`1.63s`), `npm test` 12/12 suites PASS (including `tests/line_liff_and_forms_contract.test.ts`), `node scripts/check-zero-leaks.mjs` 0 leaks (`dist/` 0 secret leaks), Headless Chrome Desktop (`1280×800`) & Mobile (`390×844`) 8/8 checks PASS (`overflowPx=0`, `pageErrors=0`, `hasPayloadBtn=false` on `/forms`).
+
 ## [2026-12-29 07:38:16 Asia/Bangkok] — Restore LINE Rich Menu image upload reliability
 - **Requirement ID**: `REQ-LINE-RICH-MENU-503-20261229`
 - **Before -> After & Rationale**: The image upload used `api.line.me`, omitted `Content-Length`, had no transient-response retries or server response logging, and the 2500×1686 JPEG was 2,719,246 bytes. Upload now targets `api-data.line.me` with raw JPEG bytes and the declared byte length, waits 2 seconds after menu creation, retries upload HTTP 429/500/502/503/504 up to 4 attempts with 2/4/8-second backoff, and logs sanitized HTTP status/body details. The JPEG remains 2500×1686 and is now 950,344 bytes (within LINE's 1,048,576-byte limit).
