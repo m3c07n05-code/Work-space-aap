@@ -4,17 +4,21 @@ const apiBase = "https://api.line.me/v2/bot";
 const apiDataBase = "https://api-data.line.me/v2/bot";
 const retryableUploadStatuses = new Set([429, 500, 502, 503, 504]);
 const retryDelaysMs = [2_000, 4_000, 8_000];
-const imagePath = new URL("./assets/CRD_RichMenu_2500x1686.jpg", import.meta.url);
+
+const adminImagePath = new URL("./assets/CRD_RichMenu_Admin_Final_2500x1686.jpg", import.meta.url);
+const userImagePath = new URL("./assets/CRD_RichMenu_User_Final_2500x1686.jpg", import.meta.url);
 
 function requireValue(value, name) {
   if (!value?.trim()) throw new Error(`Missing required environment value: ${name}`);
   return value.trim();
 }
 
-function redactSecrets(value, token) {
-  return value
-    .replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]")
-    .replaceAll(token, "[REDACTED]");
+function redactSecrets(value, secrets) {
+  let out = value.replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]");
+  for (const secret of secrets) {
+    if (secret) out = out.replaceAll(secret, "[REDACTED]");
+  }
+  return out;
 }
 
 function delay(milliseconds) {
@@ -51,6 +55,29 @@ function jpegDimensions(buffer) {
   throw new Error("Could not read the JPEG dimensions.");
 }
 
+async function loadValidatedImage(fileUrl, label) {
+  const imageBuffer = await readFile(fileUrl).catch(() => {
+    throw new Error(`Required Rich Menu image is missing: ${label}`);
+  });
+  if (imageBuffer.byteLength > 1_048_576) {
+    throw new Error(`${label} must be <= 1048576 bytes; found ${imageBuffer.byteLength}.`);
+  }
+  const dimensions = jpegDimensions(imageBuffer);
+  if (dimensions.width !== 2500 || dimensions.height !== 1686) {
+    throw new Error(`${label} must be 2500x1686 pixels; found ${dimensions.width}x${dimensions.height}.`);
+  }
+  return imageBuffer;
+}
+
+const accessToken = requireValue(process.env.LINE_CHANNEL_ACCESS_TOKEN, "LINE_CHANNEL_ACCESS_TOKEN");
+const adminUserId = requireValue(process.env.LINE_ADMIN_USER_ID, "LINE_ADMIN_USER_ID");
+const sourceRichMenuId = requireValue(process.env.SOURCE_RICH_MENU_ID, "SOURCE_RICH_MENU_ID");
+const branchGroupUrl = requireValue(process.env.BRANCH_GROUP_URL, "BRANCH_GROUP_URL");
+if (!branchGroupUrl.startsWith("https://")) {
+  throw new Error("BRANCH_GROUP_URL must start with https://");
+}
+const secretList = [accessToken, adminUserId, branchGroupUrl];
+
 async function lineRequest(operation, route, options = {}, { baseUrl = apiBase, retryUpload = false } = {}) {
   const maxAttempts = retryUpload ? retryDelaysMs.length + 1 : 1;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -67,14 +94,14 @@ async function lineRequest(operation, route, options = {}, { baseUrl = apiBase, 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       console.error(
-        `LINE ${operation} failed before receiving an HTTP response (HTTP status unavailable; response body unavailable): ${redactSecrets(errorMessage, accessToken)}`,
+        `LINE ${operation} failed before receiving an HTTP response: ${redactSecrets(errorMessage, secretList)}`,
       );
       throw error;
     }
 
     if (response.ok) return response;
 
-    const responseBody = redactSecrets(await response.text(), accessToken);
+    const responseBody = redactSecrets(await response.text(), secretList);
     const errorMessage = `LINE ${operation} failed with HTTP ${response.status}: ${responseBody || "(empty response body)"}`;
     console.error(errorMessage);
 
@@ -88,88 +115,130 @@ async function lineRequest(operation, route, options = {}, { baseUrl = apiBase, 
   }
 }
 
-const accessToken = requireValue(process.env.LINE_CHANNEL_ACCESS_TOKEN, "LINE_CHANNEL_ACCESS_TOKEN");
-const adminUserId = requireValue(process.env.LINE_ADMIN_USER_ID, "LINE_ADMIN_USER_ID");
-const sourceRichMenuId = requireValue(process.env.SOURCE_RICH_MENU_ID, "SOURCE_RICH_MENU_ID");
+async function createUploadAndBind({ name, chatBarText, selected, areas, imageBuffer, bindRoute, bindLabel }) {
+  if (chatBarText.length > 14) {
+    throw new Error(`chatBarText "${chatBarText}" exceeds LINE's 14-character limit.`);
+  }
+  const createResponse = await lineRequest(`${name} creation`, "/richmenu", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      size: { width: 2500, height: 1686 },
+      selected,
+      name,
+      chatBarText,
+      areas,
+    }),
+  });
+  const { richMenuId } = await createResponse.json();
+  if (!richMenuId) throw new Error(`LINE did not return a Rich Menu ID for ${name}.`);
 
-const imageBuffer = await readFile(imagePath).catch(() => {
-  throw new Error("Required Rich Menu image is missing: ops/line-oa/assets/CRD_RichMenu_2500x1686.jpg");
-});
-if (imageBuffer.byteLength > 1_048_576) {
-  throw new Error(`Rich Menu image must be no larger than 1048576 bytes; found ${imageBuffer.byteLength}.`);
-}
-const dimensions = jpegDimensions(imageBuffer);
-if (dimensions.width !== 2500 || dimensions.height !== 1686) {
-  throw new Error(`Rich Menu image must be 2500x1686 pixels; found ${dimensions.width}x${dimensions.height}.`);
+  let linked = false;
+  try {
+    await delay(2_000);
+    await lineRequest(`${name} image upload`, `/richmenu/${encodeURIComponent(richMenuId)}/content`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Content-Length": String(imageBuffer.byteLength),
+      },
+      body: imageBuffer,
+    }, { baseUrl: apiDataBase, retryUpload: true });
+
+    await lineRequest(bindLabel, bindRoute.replace("{richMenuId}", encodeURIComponent(richMenuId)), {
+      method: "POST",
+    });
+    linked = true;
+    return richMenuId;
+  } finally {
+    if (!linked) {
+      await lineRequest(`${name} cleanup`, `/richmenu/${encodeURIComponent(richMenuId)}`, {
+        method: "DELETE",
+      }).catch((cleanupError) => {
+        console.error(`Cleanup failed; unlinked Rich Menu ${richMenuId} may remain.`);
+        throw cleanupError;
+      });
+    }
+  }
 }
 
+const [adminImageBuffer, userImageBuffer] = await Promise.all([
+  loadValidatedImage(adminImagePath, "ops/line-oa/assets/CRD_RichMenu_Admin_Final_2500x1686.jpg"),
+  loadValidatedImage(userImagePath, "ops/line-oa/assets/CRD_RichMenu_User_Final_2500x1686.jpg"),
+]);
+
+// Fetch existing 6 Admin card actions from SOURCE_RICH_MENU_ID (zero hardcoded internal Sheet/Doc URLs)
 const sourceResponse = await lineRequest(
   "source Rich Menu lookup",
   `/richmenu/${encodeURIComponent(sourceRichMenuId)}`,
 );
 const sourceMenu = await sourceResponse.json();
-if (!Array.isArray(sourceMenu.areas) || sourceMenu.areas.length !== 6) {
-  throw new Error("The source Rich Menu must contain exactly six areas.");
+if (!Array.isArray(sourceMenu.areas) || sourceMenu.areas.length < 6) {
+  throw new Error("The source Rich Menu must contain at least six areas.");
 }
-if (sourceMenu.areas.some(({ action }) => !action || typeof action !== "object")) {
-  throw new Error("Every source Rich Menu area must have an action.");
+const sixCardActions = sourceMenu.areas.slice(-6).map((item) => item?.action);
+if (sixCardActions.some((action) => !action || typeof action !== "object")) {
+  throw new Error("Every source Rich Menu card area must have a valid action.");
 }
 
-const xPositions = [1085, 1545, 2005];
-const rows = [
-  { y: 210, height: 715 },
-  { y: 945, height: 670 },
+// 1. User / Branch Default Rich Menu (4 areas: Left OPEN hero + Right 1-over-2)
+const userAreas = [
+  {
+    bounds: { x: 0, y: 0, width: 1120, height: 1686 },
+    action: { type: "uri", label: "Branch Forms", uri: "https://crd.nateework.cloud/forms" },
+  },
+  {
+    bounds: { x: 1120, y: 0, width: 1380, height: 930 },
+    action: { type: "uri", label: "CRD WEB", uri: "https://crd.nateework.cloud" },
+  },
+  {
+    bounds: { x: 1120, y: 930, width: 690, height: 756 },
+    action: { type: "uri", label: "FTC Welfare", uri: "https://ftc-welfare.netlify.app" },
+  },
+  {
+    bounds: { x: 1810, y: 930, width: 690, height: 756 },
+    action: { type: "uri", label: "LINE Group 10 ศปง.", uri: branchGroupUrl },
+  },
 ];
-const areas = rows.flatMap((row, rowIndex) =>
-  xPositions.map((x, columnIndex) => ({
-    bounds: { x, y: row.y, width: 435, height: row.height },
-    action: sourceMenu.areas[rowIndex * xPositions.length + columnIndex].action,
-  })),
-);
 
-const chatBarText = sourceMenu.chatBarText || "Menu";
-if (chatBarText.length > 14) throw new Error("Source Rich Menu chatBarText exceeds LINE's 14-character limit.");
+// 2. Admin Per-User Rich Menu (7 areas: Left OPEN hero + Right 3x2 grid)
+const adminX = [1050, 1533, 2016];
+const adminW = [483, 483, 484];
+const adminRows = [
+  { y: 0, height: 843 },
+  { y: 843, height: 843 },
+];
+const adminAreas = [
+  {
+    bounds: { x: 0, y: 0, width: 1050, height: 1686 },
+    action: { type: "uri", label: "Branch Forms", uri: "https://crd.nateework.cloud/forms" },
+  },
+  ...adminRows.flatMap((row, rowIndex) =>
+    adminX.map((x, colIndex) => ({
+      bounds: { x, y: row.y, width: adminW[colIndex], height: row.height },
+      action: sixCardActions[rowIndex * 3 + colIndex],
+    })),
+  ),
+];
 
-const createResponse = await lineRequest("Rich Menu creation", "/richmenu", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    size: { width: 2500, height: 1686 },
-    selected: Boolean(sourceMenu.selected),
-    name: "CRD Admin Rich Menu",
-    chatBarText,
-    areas,
-  }),
+const userMenuId = await createUploadAndBind({
+  name: "CRD Rich Menu - User Branch",
+  chatBarText: "เมนูระบบ CRD",
+  selected: true,
+  areas: userAreas,
+  imageBuffer: userImageBuffer,
+  bindRoute: "/user/all/richmenu/{richMenuId}",
+  bindLabel: "Default User Rich Menu linking",
 });
-const { richMenuId } = await createResponse.json();
-if (!richMenuId) throw new Error("LINE did not return the new Rich Menu ID.");
 
-let linked = false;
-try {
-  await delay(2_000);
-  await lineRequest("Rich Menu image upload", `/richmenu/${encodeURIComponent(richMenuId)}/content`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "image/jpeg",
-      "Content-Length": String(imageBuffer.byteLength),
-    },
-    body: imageBuffer,
-  }, { baseUrl: apiDataBase, retryUpload: true });
-  await lineRequest(
-    "Admin Rich Menu linking",
-    `/user/${encodeURIComponent(adminUserId)}/richmenu/${encodeURIComponent(richMenuId)}`,
-    { method: "POST" },
-  );
-  linked = true;
-} finally {
-  if (!linked) {
-    await lineRequest("incomplete Rich Menu cleanup", `/richmenu/${encodeURIComponent(richMenuId)}`, {
-      method: "DELETE",
-    }).catch((cleanupError) => {
-      console.error(`Cleanup failed; unlinked Rich Menu ${richMenuId} may remain.`);
-      throw cleanupError;
-    });
-  }
-}
+const adminMenuId = await createUploadAndBind({
+  name: "CRD Rich Menu - Admin",
+  chatBarText: "เมนูแอดมิน",
+  selected: Boolean(sourceMenu.selected),
+  areas: adminAreas,
+  imageBuffer: adminImageBuffer,
+  bindRoute: `/user/${encodeURIComponent(adminUserId)}/richmenu/{richMenuId}`,
+  bindLabel: "Admin Per-User Rich Menu linking",
+});
 
-console.log("Admin Rich Menu created, image uploaded, and linked successfully.");
+console.log(`Dual Rich Menu deploy complete: UserDefault=${userMenuId}, AdminPerUser=${adminMenuId}`);
