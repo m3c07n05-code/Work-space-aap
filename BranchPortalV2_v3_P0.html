@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRD Branch Portal v2 — ส่งรายงานประจำเดือน</title>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer></script>
+  <style>
+    :root {
+      --bg: #ecefe8;
+      --surface: #ffffff;
+      --surface-soft: #f5f7f3;
+      --ink: #11221e;
+      --muted: #5d6e68;
+      --line: #dde3da;
+      --accent: #0b4f54;
+      --accent-dark: #0e243d;
+      --ok-bg: #e7f6ee;
+      --ok-ink: #0f6b43;
+      --warn-bg: #fff4e5;
+      --warn-ink: #9a4b00;
+      --err-bg: #fdecec;
+      --err-ink: #9e2a2b;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* Header Card */
+    .topbar {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(17, 34, 30, 0.04);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .branch-lock {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .branch-pill {
+      background: #e6f2f2;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #cce3e4;
+    }
+    select.branch-select {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .demo-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b5200;
+      background: #fff3c4;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* 3 Main Pill Tabs (matches IMG_9104.png) */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(17, 34, 30, 0.05);
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(17, 34, 30, 0.04);
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .card .sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Month Picker */
+    .month-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 6px 8px;
+      gap: 10px;
+    }
+    .month-picker button {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .month-center {
+      text-align: center;
+    }
+    .month-code {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .month-th {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* KPI 2x2 Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(17, 34, 30, 0.04);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 32px; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.02em; }
+    .kpi .val.warn { color: #8c3f14; }
+    .kpi .val.ok { color: var(--ok-ink); }
+    .kpi .hint { font-size: 11px; color: var(--muted); }
+
+    /* Slot Checklist Grid */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .slot-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .slot-item {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .slot-item:hover { border-color: var(--accent); }
+    .slot-title { font-size: 14px; font-weight: 600; }
+    .slot-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Badges */
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .b-none { background: #e8ece7; color: #54625e; }
+    .b-pending { background: #e6f2f2; color: var(--accent); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .b-err { background: var(--err-bg); color: var(--err-ink); }
+
+    /* Submit Layout: Responsive Desktop Sidebar + Mobile List Menu */
+    .submit-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 820px) {
+      .submit-layout {
+        grid-template-columns: 290px 1fr;
+        align-items: start;
+      }
+    }
+    .topic-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topic-btn {
+      font: inherit;
+      text-align: left;
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: all 0.14s ease;
+    }
+    .topic-btn:hover { border-color: var(--accent); }
+    .topic-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .topic-num {
+      min-width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e6ece4;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .topic-btn.active .topic-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .topic-name { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+    .topic-desc { font-size: 11.5px; opacity: 0.78; margin-top: 2px; line-height: 1.3; }
+
+    /* Form controls */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .input, select.input, textarea.input {
+      width: 100%;
+      font: inherit;
+      font-size: 13.5px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .input:focus { outline: 2px solid #9cc7ca; border-color: var(--accent); background: #fff; }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .check-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #c6d0c4;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+    .dropzone.has-file {
+      border-color: var(--accent);
+      background: #edf6f6;
+    }
+    .dropzone input[type="file"] { display: none; }
+    .dropzone .dz-main { font-size: 14px; font-weight: 700; }
+    .dropzone .dz-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Table for Exit Key Rows */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    table.entry-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: #fff;
+    }
+    table.entry-table th, table.entry-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 7px 6px;
+      font-size: 12.5px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.entry-table th {
+      background: #f2f5f0;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    table.entry-table input, table.entry-table select {
+      width: 100%;
+      font: inherit;
+      font-size: 12.5px;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-soft);
+    }
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--err-ink);
+      border-radius: 8px;
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--accent-dark);
+      color: #ffffff;
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--accent); }
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .btn-warn {
+      background: #9a4b00;
+      color: #ffffff;
+      font-size: 12.5px;
+      padding: 8px 12px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* History items */
+    .hist-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--surface-soft);
+      margin-bottom: 10px;
+    }
+    .hist-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hist-title { font-size: 14px; font-weight: 700; }
+    .hist-meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .diff-box {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #f0c99d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .diff-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .diff-row:last-child { border-bottom: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      z-index: 99;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .info-note {
+      background: #f0f4ee;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #3f504a;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* Post-Submit LINE Share Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 34, 30, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--line);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; color: var(--ink); }
+    .modal-sub { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; line-height: 1.45; }
+    .mode-pills {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 10px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .share-preview {
+      width: 100%;
+      min-height: 175px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #f8faf7;
+      resize: vertical;
+    }
+    .share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 480px) {
+      .share-actions { grid-template-columns: 1fr; }
+    }
+    .btn-line {
+      background: #06c755;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-line:hover { background: #05b34c; }
+    .btn-copy {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-copy:hover { background: #e8eee5; }
+    .share-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    /* === MOBILE-FIRST AIRY UPGRADE v3 (Zero Overflow & iOS Safari Safe) === */
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: #f7f6f2;
+      color: #162420;
+    }
+    .app {
+      width: 100%;
+      max-width: 1080px;
+      padding: 16px 14px 56px;
+      overflow-x: hidden;
+    }
+    .topbar, .card, .kpi, .submit-layout > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .topbar {
+      padding: 18px;
+      border: 1px solid #e6e3dc;
+      box-shadow: 0 2px 10px rgba(17, 34, 30, 0.03);
+    }
+    .card {
+      padding: 18px 16px;
+      border: 1px solid #e6e3dc;
+      box-shadow: 0 2px 10px rgba(17, 34, 30, 0.03);
+    }
+    .submit-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .submit-layout {
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+    button, select, input, textarea {
+      -webkit-appearance: none;
+      color: var(--ink);
+    }
+    input[type="checkbox"] {
+      -webkit-appearance: checkbox;
+      width: 18px;
+      height: 18px;
+      accent-color: #0d5c54;
+      flex-shrink: 0;
+    }
+    .topic-btn {
+      color: #162420 !important;
+      background: #ffffff;
+      border: 1px solid #e6e3dc;
+      padding: 13px 14px;
+      gap: 12px;
+      align-items: center;
+    }
+    .topic-btn.active {
+      background: #0d5c54 !important;
+      border-color: #0d5c54 !important;
+      color: #ffffff !important;
+    }
+    .topic-btn.active .topic-name,
+    .topic-btn.active .topic-desc {
+      color: #ffffff !important;
+    }
+    .topic-name { color: #162420; font-size: 14px; }
+    .topic-desc { color: #5d6e68; font-size: 12px; opacity: 1; }
+    .input, select.input, textarea.input, select.branch-select,
+    table.entry-table input, table.entry-table select {
+      font-size: 16px !important;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #d7dcd4;
+      background: #ffffff;
+      color: #162420;
+      -webkit-user-select: text;
+      user-select: text;
+      pointer-events: auto;
+    }
+    .info-note {
+      background: #f3f5f0;
+      border: 1px solid #e2e7df;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .check-row {
+      padding: 12px 14px;
+      gap: 12px 18px;
+      background: #faf9f6;
+    }
+    .check-row label {
+      font-size: 14px;
+      color: #162420;
+    }
+    .btn-primary {
+      background: #112233;
+      color: #ffffff !important;
+      min-height: 50px;
+      font-size: 15px;
+      border-radius: 14px;
+    }
+    .btn-secondary {
+      color: #162420 !important;
+      min-height: 42px;
+    }
+    .btn-line { color: #ffffff !important; }
+    .btn-warn { color: #ffffff !important; }
+    .tab-btn { color: #162420; min-height: 44px; }
+    .tab-btn.active { background: #112233; color: #ffffff; }
+    .demo-badge.live-ok {
+      background: #e6f4ee;
+      color: #0d5c54;
+      border: 1px solid #bfe0d3;
+    }
+
+    /* Mobile Stacked Member Cards (replaces cramped 5-col table on < 860px) */
+    @media (max-width: 859px) {
+      .table-wrap {
+        border: none;
+        overflow: visible;
+        background: transparent;
+      }
+      table.entry-table,
+      table.entry-table tbody {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+        background: transparent;
+      }
+      table.entry-table thead {
+        display: none;
+      }
+      table.entry-table tr {
+        display: block;
+        background: #faf9f6;
+        border: 1px solid #e2e5de;
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      table.entry-table td {
+        display: block;
+        width: 100%;
+        border: none;
+        padding: 0 0 11px 0;
+        font-size: 14px;
+      }
+      table.entry-table td:last-child {
+        padding-bottom: 0;
+        text-align: right !important;
+      }
+      table.entry-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #556660;
+        margin-bottom: 5px;
+      }
+      table.entry-table td:last-child::before {
+        display: none;
+      }
+      .icon-btn {
+        min-height: 38px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand">
+        <h1>CRD Branch Portal v2</h1>
+        <p>ระบบส่งรายงานประจำเดือน ศูนย์ประสานงาน (ยึดรหัสสาขาที่เลือกเป็นหลัก)</p>
+      </div>
+      <div class="branch-lock">
+        <span class="demo-badge" id="modeBadge">โหมดทดสอบในเครื่อง</span>
+        <span class="branch-pill hidden" id="lockedBranchPill"></span>
+        <select class="branch-select" id="branchSelect" aria-label="เลือกสาขา"></select>
+      </div>
+    </div>
+
+    <!-- 3 Main Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">ภาพรวมสาขา</button>
+      <button class="tab-btn" data-tab="submit">ส่งรายงาน</button>
+      <button class="tab-btn" data-tab="history">ประวัติการส่ง</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview">
+      <div class="card">
+        <div class="label" style="font-size:12px;color:var(--muted);margin-bottom:8px;">เลือกรอบรายงาน (YYYY-MM)</div>
+        <div class="month-picker">
+          <button type="button" id="prevMonth" aria-label="เดือนก่อน">‹</button>
+          <div class="month-center">
+            <div class="month-code" id="periodCode">--</div>
+            <div class="month-th" id="periodThai">กำลังโหลดรอบรายงาน...</div>
+          </div>
+          <button type="button" id="nextMonth" aria-label="เดือนถัดไป">›</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">หัวข้อที่ส่งแล้ว</div>
+          <div class="val" id="kpiSubmitted">0/7</div>
+          <div class="hint">นับเฉพาะสาขาที่เลือกในรอบนี้</div>
+        </div>
+        <div class="kpi">
+          <div class="label">ยังไม่ส่ง</div>
+          <div class="val" id="kpiMissing">7</div>
+          <div class="hint">คลิกการ์ดด้านล่างเพื่อส่งได้ทันที</div>
+        </div>
+        <div class="kpi">
+          <div class="label">รอตรวจฐานสด</div>
+          <div class="val" id="kpiPending">0</div>
+          <div class="hint">หมวด 1 ส่งพ้นสมาชิกภาพ</div>
+        </div>
+        <div class="kpi">
+          <div class="label">ต้องรับทราบผล</div>
+          <div class="val warn" id="kpiNeedAck">0</div>
+          <div class="hint">รายการที่ข้อมูลไม่ตรงฐานสด</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <div>
+            <h2 style="margin-bottom:2px;">สถานะรายงานของสาขา</h2>
+            <p class="sub" id="overviewBranchDesc" style="margin:0;">แสดงเฉพาะรายการของสาขานี้เท่านั้น ไม่เห็นข้อมูลสาขาอื่น</p>
+          </div>
+          <button type="button" class="btn btn-line" id="openFullShareBtn" style="padding:9px 14px;font-size:13px;">ส่งสรุปเข้ากลุ่ม LINE</button>
+        </div>
+        <div class="slot-grid" id="slotGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUBMIT (Responsive Desktop Sidebar + Mobile List Menu) -->
+    <section id="tab-submit" class="hidden">
+      <div class="submit-layout">
+        <!-- Left Menu (Desktop) / Top List Menu (Mobile) -->
+        <div class="card" style="padding:14px;">
+          <h2 style="font-size:15px;margin-bottom:8px;">เลือกหัวข้อส่งรายงาน (1–7)</h2>
+          <div class="topic-menu" id="topicMenu"></div>
+        </div>
+
+        <!-- Right Form Panel -->
+        <div class="card" id="formPanel">
+          <div id="formTitleWrap">
+            <h2 id="formHeading">1. ส่งพ้นสมาชิกภาพ</h2>
+            <p class="sub" id="formSub">รวมกลุ่ม 1 (พม.อย่างเดียว) และ 2 (พม.+สัญญาอื่น) ในหัวข้อเดียว</p>
+          </div>
+
+          <div class="info-note" id="branchContextNote"></div>
+
+          <!-- Topic 1 Specific: Unified Subtypes + Structured Rows (Optional or Alongside Single File) -->
+          <div id="exitUnifiedSection">
+            <div class="field">
+              <label>กลุ่มเคสที่รวมอยู่ในชุดนี้ (เลือกได้ทั้งคู่)</label>
+              <div class="check-row">
+                <label><input type="checkbox" id="exitType1" checked /> 1 = พม.อย่างเดียว (4.4.1)</label>
+                <label><input type="checkbox" id="exitType2" checked /> 2 = พม.+สัญญาอื่น (4.4.2)</label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>กรอกคีย์หลักสมาชิก (ให้ CMS-2 ดึงฐานสดและเทียบความถูกต้อง)</label>
+              <div class="table-wrap">
+                <table class="entry-table">
+                  <thead>
+                    <tr>
+                      <th style="width:120px;">กลุ่ม</th>
+                      <th style="width:105px;">เลขสมาชิก (5 หลัก)</th>
+                      <th style="min-width:150px;">ชื่อสมาชิก</th>
+                      <th style="width:110px;">สถานะ</th>
+                      <th style="min-width:140px;">สัญญาเลขที่</th>
+                      <th style="width:46px;">ลบ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="exitRowsBody"></tbody>
+                </table>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" id="addExitRowBtn">+ เพิ่มแถวสมาชิก</button>
+                <span style="font-size:12px;color:var(--muted);">กรอกตารางนี้แทนแนบไฟล์ หรือแนบไฟล์รวมด้านล่างคู่กันได้</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- File Upload (Unified 1 file for Topic 1 OR Required 1 file for Topics 2–7) -->
+          <div class="field">
+            <label id="fileFieldLabel">แนบไฟล์รวม 1 ไฟล์ (ไม่บังคับถ้ากรอกตารางด้านบนแล้ว)</label>
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.pdf" />
+              <div class="dz-main" id="dzMain">คลิกหรือลากไฟล์มาวางที่นี่</div>
+              <div class="dz-sub" id="dzSub">รองรับ .xlsx, .xls, .csv, .pdf (เก็บแยกโฟลเดอร์ตามรหัสสาขาอัตโนมัติ)</div>
+            </div>
+          </div>
+
+          <!-- Topic 4 Specific: Z100 checkbox -->
+          <div class="field hidden" id="z100Section">
+            <div class="check-row">
+              <label><input type="checkbox" id="hasZ100" /> รวม Z100 ในไฟล์ติดตามหนี้นี้</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>หมายเหตุถึงส่วนกลาง (ถ้ามี — ห้ามใส่ข้อมูลส่วนบุคคลในช่องนี้)</label>
+            <textarea class="input" id="submitNote" rows="2" placeholder="เช่น ส่งชุดเพิ่มเติมรอบเดือนนี้"></textarea>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="submitBtn">บันทึกและส่งรายงาน</button>
+          <div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px;">
+            เมื่อกดส่ง ระบบจะบันทึกไฟล์ต้นฉบับ แจ้งเตือนส่วนกลางทันที และสร้างข้อความพร้อมส่งเข้ากลุ่ม LINE ให้ครับ
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY & BRANCH ACKNOWLEDGMENT -->
+    <section id="tab-history" class="hidden">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div>
+            <h2>ประวัติการส่งของสาขา</h2>
+            <p class="sub" style="margin:0;">ตรวจสอบย้อนหลังและกดรับทราบกรณีข้อมูลไม่ตรงฐานสด CMS-2</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="exportCsvBtn" title="ดาวน์โหลดประวัติเฉพาะสาขานี้เป็นไฟล์ CSV (เปิดใน Excel ได้ทันที)">Export ลิสต์สาขา (.csv)</button>
+            <button type="button" class="btn btn-secondary" id="simCheckBtn" title="ทดสอบจำลองผลตรวจจาก CMS-2">จำลองผลตรวจ CMS-2 (ทดสอบ)</button>
+          </div>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Post-Submit LINE Share Modal -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="shareModalTitle">บันทึกข้อมูลเรียบร้อยแล้วครับ</h3>
+          <p class="modal-sub" id="shareModalSub">ตรวจสอบข้อความด้านล่าง แล้วกดส่งเข้ากลุ่ม LINE ในชื่อบัญชีของคุณได้เลยครับ</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeShareModalBtn" aria-label="ปิดหน้าต่าง">ปิด</button>
+      </div>
+
+      <div class="mode-pills" id="shareModePills">
+        <button type="button" class="mode-pill active" data-share-mode="single" id="pillSingle">เฉพาะหัวข้อที่เพิ่งส่ง</button>
+        <button type="button" class="mode-pill" data-share-mode="full" id="pillFull">สรุปรวม 7 หัวข้อของสาขา</button>
+      </div>
+
+      <textarea class="share-preview" id="shareTextArea" aria-label="ข้อความแจ้งกลุ่ม LINE"></textarea>
+
+      <div class="share-actions">
+        <button type="button" class="btn-line" id="sendLineGroupBtn">ส่งแจ้งเข้ากลุ่ม LINE</button>
+        <button type="button" class="btn-copy" id="copyShareTextBtn">คัดลอกข้อความ</button>
+      </div>
+      <div class="share-hint" id="shareEnvHint">
+        เปิดผ่าน LINE กดปุ่มเขียวเพื่อเลือกกลุ่มส่งได้ทันที · เปิดผ่านคอมพิวเตอร์ กดคัดลอกแล้ววางในกลุ่ม LINE ได้เลยครับ
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Optional: paste deployed Web App URL from Code_Work1_QueueGateway_v2.gs
+    const __RAW_API__ = "__CRD_API_URL_PLACEHOLDER__";
+    const API_URL = __RAW_API__.indexOf("https://") === 0 ? __RAW_API__ : "";
+    const LIFF_ID = "2013484495-2dxTAju5";
+    let liffReady = false;
+    let liffInClient = false;
+
+    const BRANCHES = {
+      "1011": { name: "กาญจนาภิเษก", shortCode: "11", email: "ftc.txm@gmail.com" },
+      "1021": { name: "ภูเก็ต", shortCode: "21", email: "pk@ftccoop.com" },
+      "1031": { name: "สงขลา", shortCode: "31", email: "sk@ftccoop.com" },
+      "1041": { name: "สุราษฎร์ธานี", shortCode: "41", email: "sr@ftccoop.com" },
+      "1042": { name: "นครศรีธรรมราช", shortCode: "42", email: "sk@ftccoop.com" },
+      "TEST": { name: "ทดสอบระบบ", shortCode: "TEST", email: "m3c07n05@gmail.com" },
+      "1051": { name: "ชลบุรี", shortCode: "51", email: "cb@ftccoop.com" },
+      "1061": { name: "เชียงใหม่", shortCode: "61", email: "cm@ftccoop.com" },
+      "1071": { name: "ขอนแก่น", shortCode: "71", email: "kk@ftccoop.com" },
+      "1081": { name: "นครราชสีมา", shortCode: "81", email: "nk@ftccoop.com" },
+      "1082": { name: "ยโสธร", shortCode: "82", email: "yst@ftccoop.com" },
+    };
+
+    const TOPICS = [
+      { id: "01_ส่งพ้นสมาชิกภาพ", num: 1, title: "ส่งพ้นสมาชิกภาพ", desc: "รวม 1 พม. และ 2 พม.+สัญญาอื่น (ไฟล์รวม/กรอกคีย์)", mode: "exit_unified" },
+      { id: "02_ปรับอัตราดอกเบี้ยผิดนัด", num: 2, title: "ปรับอัตราดอกเบี้ยผิดนัด", desc: "แนบไฟล์ 1 ไฟล์", mode: "file" },
+      { id: "03_ขอส่งจดหมายเฉพาะราย", num: 3, title: "ขอส่งจดหมายเฉพาะราย", desc: "เพิ่มใหม่ — แนบไฟล์ 1 ไฟล์", mode: "file" },
+      { id: "04_ติดตามหนี้", num: 4, title: "ติดตามหนี้", desc: "แนบไฟล์ 1 ไฟล์ + ตัวเลือก Z100", mode: "file_z100" },
+      { id: "05_งดหมุนเวียน", num: 5, title: "งดหมุนเวียน", desc: "แนบไฟล์ 1 ไฟล์", mode: "file" },
+      { id: "06_ขอยกเลิกการผ่อนผัน", num: 6, title: "ขอยกเลิกการผ่อนผัน", desc: "แนบไฟล์ 1 ไฟล์", mode: "file" },
+      { id: "07_ส่งดำเนินคดี", num: 7, title: "ส่งดำเนินคดี", desc: "แนบไฟล์ 1 ไฟล์", mode: "file" },
+    ];
+
+    const TH_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+    const TH_MONTHS_SHORT = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+    const STORE_KEY = "crd_portal_v2_demo_records";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const lockedBranch = BRANCHES[urlParams.get("branch")] ? urlParams.get("branch") : null;
+
+    function getDefaultReportingPeriod(nowDate) {
+      const ref = nowDate || new Date();
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Bangkok",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(ref);
+      const map = {};
+      parts.forEach(p => { if (p.type !== "literal") map[p.type] = Number(p.value); });
+      let y = map.year;
+      let m = map.month;
+      const d = map.day;
+      if (d <= 7) {
+        m -= 1;
+        if (m < 1) { m = 12; y -= 1; }
+      }
+      return y + "-" + String(m).padStart(2, "0");
+    }
+
+    const state = {
+      branchCode: lockedBranch || "1061",
+      period: getDefaultReportingPeriod(),
+      activeTab: "overview",
+      activeTopicId: TOPICS[0].id,
+      selectedFile: null,
+      exitRows: [
+        { group_code: "4.4.1", mem_id: "", member_name: "", role: "ผู้กู้", contract_no: "" }
+      ],
+      records: loadLocalRecords(),
+      lastShareSingle: "",
+      lastShareFull: "",
+    };
+
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalRecords() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state.records));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function formatPeriodThai(period) {
+      const [y, m] = period.split("-").map(Number);
+      return TH_MONTHS[m - 1] + " " + (y + 543);
+    }
+
+    function shiftPeriod(delta) {
+      const [y, m] = state.period.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      state.period = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      renderAll();
+    }
+
+    function branchRecords() {
+      return state.records.filter(r => r.branch_code === state.branchCode);
+    }
+
+    function statusBadge(status) {
+      if (status === "PENDING_CMS2") return { cls: "b-pending", text: "รอตรวจฐานสด" };
+      if (status === "NEEDS_BRANCH_ACK") return { cls: "b-warn", text: "ไม่ตรงฐาน · รอรับทราบ" };
+      if (status === "MATCHED_READY") return { cls: "b-ok", text: "ตรงฐานครบ" };
+      if (status === "CLOSED_ACK") return { cls: "b-ok", text: "รับทราบแล้ว" };
+      if (status === "RECEIVED") return { cls: "b-ok", text: "รับเข้าแล้ว" };
+      return { cls: "b-none", text: "ยังไม่ส่ง" };
+    }
+
+    function initBranchControls() {
+      const select = document.getElementById("branchSelect");
+      const pill = document.getElementById("lockedBranchPill");
+      const modeBadge = document.getElementById("modeBadge");
+      modeBadge.textContent = API_URL ? "เชื่อมต่อระบบจริง" : "โหมดทดสอบในเครื่อง";
+
+      if (lockedBranch) {
+        select.classList.add("hidden");
+        pill.classList.remove("hidden");
+        pill.textContent = lockedBranch + " · " + BRANCHES[lockedBranch].name;
+      } else {
+        select.innerHTML = Object.keys(BRANCHES).map(code =>
+          `<option value="${code}">${code} · ${BRANCHES[code].name}</option>`
+        ).join("");
+        select.value = state.branchCode;
+        select.addEventListener("change", () => {
+          state.branchCode = select.value;
+          renderAll();
+        });
+      }
+    }
+
+    function renderOverview() {
+      const b = BRANCHES[state.branchCode];
+      document.getElementById("periodCode").textContent = state.period;
+      document.getElementById("periodThai").textContent = formatPeriodThai(state.period);
+      document.getElementById("overviewBranchDesc").textContent =
+        `สาขา ${state.branchCode} ${b.name} (สังกัด ${b.shortCode}) — แสดงเฉพาะข้อมูลสาขานี้เท่านั้น`;
+
+      const pRecs = branchRecords().filter(r => r.period === state.period);
+      let submitted = 0, pending = 0, needAck = 0;
+
+      const html = TOPICS.map(t => {
+        const matched = pRecs.filter(r => r.category === t.id);
+        const latest = matched.length ? matched[matched.length - 1] : null;
+        if (latest) submitted++;
+        if (latest && latest.status === "PENDING_CMS2") pending++;
+        if (latest && latest.status === "NEEDS_BRANCH_ACK") needAck++;
+
+        const badge = statusBadge(latest ? latest.status : "NOT_SUBMITTED");
+        const meta = latest
+          ? `V${latest.version} · Ref: ${latest.ref_id}${latest.has_z100 ? " · รวม Z100" : ""}`
+          : t.desc;
+
+        return `
+          <div class="slot-item" onclick="jumpToTopic('${t.id}')">
+            <div>
+              <div class="slot-title">${t.num}. ${t.title}</div>
+              <div class="slot-meta">${meta}</div>
+            </div>
+            <span class="badge ${badge.cls}">${badge.text}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("slotGrid").innerHTML = html;
+      document.getElementById("kpiSubmitted").textContent = `${submitted}/${TOPICS.length}`;
+      document.getElementById("kpiMissing").textContent = String(TOPICS.length - submitted);
+      document.getElementById("kpiPending").textContent = String(pending);
+      document.getElementById("kpiNeedAck").textContent = String(needAck);
+    }
+
+    function renderTopicMenu() {
+      document.getElementById("topicMenu").innerHTML = TOPICS.map(t => `
+        <button type="button" class="topic-btn ${t.id === state.activeTopicId ? "active" : ""}" onclick="selectTopic('${t.id}')">
+          <span class="topic-num">${t.num}</span>
+          <span>
+            <div class="topic-name">${t.title}</div>
+            <div class="topic-desc">${t.desc}</div>
+          </span>
+        </button>
+      `).join("");
+    }
+
+    function renderFormPanel() {
+      const topic = TOPICS.find(t => t.id === state.activeTopicId);
+      const b = BRANCHES[state.branchCode];
+      document.getElementById("formHeading").textContent = `${topic.num}. ${topic.title}`;
+      document.getElementById("formSub").textContent = topic.desc;
+      document.getElementById("branchContextNote").innerHTML =
+        `<strong>จำแนกสาขาจากรหัสที่เลือก (ไม่ยึดอีเมล):</strong> ${state.branchCode} ${b.name} (สังกัด ${b.shortCode}) · รอบ ${state.period}<br>อีเมลรับใบยืนยันอัตโนมัติ: <strong>${b.email}</strong>`;
+
+      const isExit = topic.mode === "exit_unified";
+      const isZ100 = topic.mode === "file_z100";
+
+      document.getElementById("exitUnifiedSection").classList.toggle("hidden", !isExit);
+      document.getElementById("z100Section").classList.toggle("hidden", !isZ100);
+      document.getElementById("fileFieldLabel").textContent = isExit
+        ? "แนบไฟล์รวม 1 ไฟล์ (ไม่บังคับถ้ากรอกตารางคีย์หลักด้านบนแล้ว)"
+        : "แนบไฟล์รายงาน (บังคับ 1 ไฟล์)";
+
+      if (isExit) renderExitRows();
+      renderFileDisplay();
+    }
+
+    function renderExitRows() {
+      const body = document.getElementById("exitRowsBody");
+      body.innerHTML = state.exitRows.map((row, idx) => `
+        <tr>
+          <td data-label="กลุ่มเคส">
+            <select onchange="updateExitRow(${idx}, 'group_code', this.value)">
+              <option value="4.4.1" ${row.group_code === "4.4.1" ? "selected" : ""}>1 · พม.อย่างเดียว</option>
+              <option value="4.4.2" ${row.group_code === "4.4.2" ? "selected" : ""}>2 · พม.+สัญญาอื่น</option>
+            </select>
+          </td>
+          <td data-label="เลขสมาชิก (5 หลัก)"><input type="text" maxlength="5" inputmode="numeric" placeholder="00001" value="${escapeHtml(row.mem_id)}" oninput="updateExitRow(${idx}, 'mem_id', this.value.replace(/\\D/g,''))" /></td>
+          <td data-label="ชื่อ-สกุลสมาชิก"><input type="text" placeholder="ชื่อ-สกุลสมาชิก" value="${escapeHtml(row.member_name)}" oninput="updateExitRow(${idx}, 'member_name', this.value)" /></td>
+          <td data-label="สถานะ">
+            <select onchange="updateExitRow(${idx}, 'role', this.value)">
+              <option value="ผู้กู้" ${row.role === "ผู้กู้" ? "selected" : ""}>ผู้กู้</option>
+              <option value="ผู้กู้ร่วม" ${row.role === "ผู้กู้ร่วม" ? "selected" : ""}>ผู้กู้ร่วม</option>
+              <option value="ผู้ค้ำ" ${row.role === "ผู้ค้ำ" ? "selected" : ""}>ผู้ค้ำ</option>
+            </select>
+          </td>
+          <td data-label="สัญญาเลขที่"><input type="text" placeholder="พม 00290/2566-1" value="${escapeHtml(row.contract_no)}" oninput="updateExitRow(${idx}, 'contract_no', this.value)" /></td>
+          <td style="text-align:center;">
+            <button type="button" class="icon-btn" onclick="removeExitRow(${idx})">ลบแถวนี้</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderFileDisplay() {
+      const dz = document.getElementById("dropzone");
+      const main = document.getElementById("dzMain");
+      const sub = document.getElementById("dzSub");
+      if (state.selectedFile) {
+        dz.classList.add("has-file");
+        main.textContent = "เลือกไฟล์แล้ว: " + state.selectedFile.name;
+        sub.textContent = `${(state.selectedFile.size / 1024).toFixed(1)} KB · คลิกเพื่อเปลี่ยนไฟล์`;
+      } else {
+        dz.classList.remove("has-file");
+        main.textContent = "คลิกหรือลากไฟล์มาวางที่นี่";
+        sub.textContent = "รองรับ .xlsx, .xls, .csv, .pdf (เก็บแยกโฟลเดอร์ตามรหัสสาขาอัตโนมัติ)";
+      }
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const recs = branchRecords().slice().reverse();
+      if (!recs.length) {
+        list.innerHTML = `<div class="info-note">ยังไม่มีประวัติการส่งของสาขา ${state.branchCode} ${BRANCHES[state.branchCode].name}</div>`;
+        return;
+      }
+
+      list.innerHTML = recs.map(r => {
+        const badge = statusBadge(r.status);
+        const diffsHtml = (r.diffs && r.diffs.length) ? `
+          <div class="diff-box">
+            <strong>รายการที่ต้องรับทราบ (ค่าที่สาขาส่ง vs ค่าฐานสด CMS-2)</strong>
+            ${r.diffs.map(d => `
+              <div class="diff-row">
+                <div><strong>แถว ${d.seq} · เลขสมาชิก ${escapeHtml(d.mem_id)}</strong> (${escapeHtml(d.diff_fields)})</div>
+                <div style="color:#8c3f14;">${escapeHtml(d.diff_detail)}</div>
+              </div>
+            `).join("")}
+            ${r.status === "NEEDS_BRANCH_ACK" ? `
+              <div class="btn-row" style="margin-top:8px;">
+                <button type="button" class="btn btn-warn" onclick="acknowledgeRecord('${r.ref_id}')">รับทราบและยืนยันใช้ค่าฐานสด</button>
+                <button type="button" class="btn btn-secondary" onclick="jumpToTopic('${r.category}')">ส่งแก้ไขใหม่ (V${r.version + 1})</button>
+              </div>
+            ` : `<div style="margin-top:6px;color:var(--ok-ink);font-weight:600;">สาขากดรับทราบแล้วเมื่อ ${formatDateTime(r.ack_at)}</div>`}
+          </div>
+        ` : "";
+
+        return `
+          <div class="hist-card">
+            <div class="hist-top">
+              <div class="hist-title">${r.category} · V${r.version}${r.has_z100 ? " (+Z100)" : ""}</div>
+              <span class="badge ${badge.cls}">${badge.text}</span>
+            </div>
+            <div class="hist-meta">
+              Ref: <strong>${r.ref_id}</strong> · รอบ ${r.period} · สาขา ${r.branch_code} ${r.branch_name}<br>
+              จำนวน ${r.row_count} รายการ/ไฟล์ · ส่งเมื่อ ${formatDateTime(r.submitted_at)}
+              ${r.file_name ? `<br>ไฟล์ต้นฉบับ (_RAW): ${escapeHtml(r.file_name)}` : ""}
+            </div>
+            ${diffsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderTopicMenu();
+      renderFormPanel();
+      renderHistory();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["overview", "submit", "history"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabName);
+      });
+      renderAll();
+    }
+
+    function selectTopic(topicId) {
+      state.activeTopicId = topicId;
+      state.selectedFile = null;
+      document.getElementById("fileInput").value = "";
+      renderTopicMenu();
+      renderFormPanel();
+    }
+
+    function jumpToTopic(topicId) {
+      state.activeTopicId = topicId;
+      switchTab("submit");
+    }
+
+    function updateExitRow(idx, key, val) {
+      state.exitRows[idx][key] = val;
+    }
+
+    function removeExitRow(idx) {
+      if (state.exitRows.length === 1) {
+        state.exitRows[0] = { group_code: "4.4.1", mem_id: "", member_name: "", role: "ผู้กู้", contract_no: "" };
+      } else {
+        state.exitRows.splice(idx, 1);
+      }
+      renderExitRows();
+    }
+
+    async function handleSubmit() {
+      const topic = TOPICS.find(t => t.id === state.activeTopicId);
+      const b = BRANCHES[state.branchCode];
+      const note = document.getElementById("submitNote").value.trim();
+
+      const validRows = state.exitRows.filter(r =>
+        r.mem_id.trim() || r.member_name.trim() || r.contract_no.trim()
+      );
+
+      if (topic.mode === "exit_unified") {
+        if (!validRows.length && !state.selectedFile) {
+          showToast("กรุณากรอกตารางอย่างน้อย 1 แถว หรือแนบไฟล์รวม 1 ไฟล์");
+          return;
+        }
+        for (let i = 0; i < validRows.length; i++) {
+          const r = validRows[i];
+          if (r.mem_id.length !== 5 || !r.member_name.trim() || !r.contract_no.trim()) {
+            showToast(`แถวที่ ${i + 1} กรอกไม่ครบ (เลขสมาชิก 5 หลัก, ชื่อ, สัญญา)`);
+            return;
+          }
+        }
+      } else if (!state.selectedFile) {
+        showToast("กรุณาแนบไฟล์ 1 ไฟล์ก่อนกดส่ง");
+        return;
+      }
+
+      const fileBase64 = state.selectedFile ? await readFileAsBase64(state.selectedFile) : "";
+      const subtypes = [];
+      if (document.getElementById("exitType1").checked) subtypes.push("1");
+      if (document.getElementById("exitType2").checked) subtypes.push("2");
+      const hasZ100 = topic.mode === "file_z100" && document.getElementById("hasZ100").checked;
+
+      const payload = topic.mode === "exit_unified"
+        ? {
+            action: "submit_exit_unified",
+            branch_code: state.branchCode,
+            period: state.period,
+            exit_subtypes: subtypes.length ? subtypes : ["1", "2"],
+            rows: validRows,
+            file_name: state.selectedFile ? state.selectedFile.name : "",
+            mime_type: state.selectedFile ? state.selectedFile.type : "",
+            file_base64: fileBase64,
+            note,
+          }
+        : {
+            action: "submit_file",
+            branch_code: state.branchCode,
+            period: state.period,
+            category: topic.id,
+            has_z100: hasZ100,
+            file_name: state.selectedFile.name,
+            mime_type: state.selectedFile.type,
+            file_base64: fileBase64,
+            note,
+          };
+
+      const count441 = validRows.filter(r => r.group_code === "4.4.1").length;
+      const count442 = validRows.filter(r => r.group_code === "4.4.2").length;
+      let shareSingle = "";
+      let shareFull = "";
+
+      if (API_URL) {
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "ส่งไม่สำเร็จ");
+          shareSingle = data.line_share_text || buildBranchShareText({
+            mode: "single",
+            category: topic.id,
+            version: data.version || 1,
+            row_count: topic.mode === "exit_unified" ? validRows.length : 1,
+            count_441: count441,
+            count_442: count442,
+            has_z100: hasZ100,
+          });
+          shareFull = data.line_share_full_text || buildBranchShareText({ mode: "full" });
+          showToast("ส่งรายงานเรียบร้อยแล้วครับ");
+        } catch (err) {
+          showToast("ส่งไม่สำเร็จ: " + err.message);
+          return;
+        }
+      } else {
+        // Local Demo Mode
+        const prevCount = state.records.filter(r =>
+          r.branch_code === state.branchCode && r.period === state.period && r.category === topic.id
+        ).length;
+        const version = prevCount + 1;
+        const catNum = topic.id.slice(0, 2);
+        const refId = `Q2-${state.branchCode}-${state.period.replace("-", "")}-${catNum}-V${version}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+        state.records.push({
+          ref_id: refId,
+          version,
+          period: state.period,
+          branch_code: state.branchCode,
+          branch_name: b.name,
+          category: topic.id,
+          has_z100: hasZ100,
+          row_count: topic.mode === "exit_unified" ? (validRows.length || 1) : 1,
+          count_441: count441,
+          count_442: count442,
+          status: topic.mode === "exit_unified" ? "PENDING_CMS2" : "RECEIVED",
+          submitted_at: new Date().toISOString(),
+          file_name: state.selectedFile
+            ? state.selectedFile.name
+            : `${state.branchCode}_${b.name}_${state.period}_01_ส่งพ้นสมาชิกภาพ_รวม_RAW_V${version}.xlsx`,
+          diffs: [],
+        });
+        saveLocalRecords();
+        shareSingle = buildBranchShareText({
+          mode: "single",
+          category: topic.id,
+          version,
+          row_count: topic.mode === "exit_unified" ? validRows.length : 1,
+          count_441: count441,
+          count_442: count442,
+          has_z100: hasZ100,
+        });
+        shareFull = buildBranchShareText({ mode: "full" });
+        showToast("บันทึกข้อมูลเรียบร้อยแล้วครับ (โหมดทดสอบ)");
+      }
+
+      state.selectedFile = null;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("submitNote").value = "";
+      if (topic.mode === "exit_unified") {
+        state.exitRows = [{ group_code: "4.4.1", mem_id: "", member_name: "", role: "ผู้กู้", contract_no: "" }];
+      }
+      switchTab("history");
+      openShareModal(shareSingle, shareFull, "single");
+    }
+
+    async function acknowledgeRecord(refId) {
+      const rec = state.records.find(r => r.ref_id === refId && r.branch_code === state.branchCode);
+      if (!rec) return;
+      if (rec.status === "CLOSED_ACK") {
+        showToast(`รายการนี้รับทราบแล้วครับ · ${refId}`);
+        return;
+      }
+
+      if (API_URL) {
+        try {
+          showToast(`กำลังบันทึกการรับทราบไปยังระบบกลาง...`);
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "acknowledge_check",
+              ref_id: refId,
+              branch_code: state.branchCode,
+              expected_version: rec.version || null,
+              ack_note: "ยืนยันใช้ค่าฐานสดผ่าน BranchPortalV2",
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data || data.ok !== true || data.status !== "CLOSED_ACK") {
+            const errCode = (data && data.error) ? data.error : ("HTTP_" + res.status);
+            showToast(`บันทึกการรับทราบไม่สำเร็จ (${errCode}) กรุณาลองใหม่ครับ`);
+            return;
+          }
+          rec.status = "CLOSED_ACK";
+          rec.ack_at = data.ack_at || new Date().toISOString();
+          saveLocalRecords();
+          showToast(`บันทึกการรับทราบในระบบกลางแล้วครับ · ${refId}`);
+          renderAll();
+        } catch (err) {
+          showToast(`เชื่อมต่อระบบกลางไม่สำเร็จ ยังไม่ปิดงานครับ (${err.message || "NETWORK_ERROR"})`);
+        }
+        return;
+      }
+
+      // Offline preview mode only (never claims server ACK)
+      rec.status = "CLOSED_ACK";
+      rec.ack_at = new Date().toISOString();
+      saveLocalRecords();
+      showToast(`[โหมดทดสอบในเครื่อง] บันทึกการรับทราบจำลองแล้วครับ · ${refId}`);
+      renderAll();
+    }
+
+    function exportBranchCsv() {
+      const recs = branchRecords();
+      if (!recs.length) {
+        showToast("ยังไม่มีประวัติของสาขานี้ให้ Export");
+        return;
+      }
+      const headers = [
+        "ref_id","version","period","branch_code","branch_name","category",
+        "has_z100","row_count","status","submitted_at","ack_at","file_name"
+      ];
+      const csvCell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const lines = [headers.join(",")];
+      recs.forEach(r => {
+        lines.push(headers.map(h => csvCell(r[h])).join(","));
+      });
+      // UTF-8 BOM for Thai compatibility in Microsoft Excel
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.branchCode}_${BRANCHES[state.branchCode].name}_ประวัติการส่ง.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Export ลิสต์สาขา ${state.branchCode} แล้ว (${recs.length} รายการ)`);
+    }
+
+    function simulateCms2Check() {
+      const pending = state.records.find(r => r.branch_code === state.branchCode && r.status === "PENDING_CMS2");
+      if (!pending) {
+        showToast("ไม่มีรายการหมวด 1 ที่รอตรวจฐานสดในสาขานี้");
+        return;
+      }
+      pending.status = "NEEDS_BRANCH_ACK";
+      pending.diffs = [
+        {
+          seq: 1,
+          mem_id: "00001",
+          diff_fields: "สถานะ / สัญญาเลขที่",
+          diff_detail: "สาขากรอก: ผู้กู้ (พม 00290/2566-1) ≠ ฐานสด CMS-2: ผู้กู้ร่วม (สัญญาหลักปิดยอดแล้ว)",
+        }
+      ];
+      saveLocalRecords();
+      showToast("จำลองผลตรวจ CMS-2 แล้ว · พบข้อมูลไม่ตรง 1 รายการ");
+      renderAll();
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const out = String(reader.result || "");
+          resolve(out.includes(",") ? out.split(",")[1] : out);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return d.toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Bind Events
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("prevMonth").addEventListener("click", () => shiftPeriod(-1));
+    document.getElementById("nextMonth").addEventListener("click", () => shiftPeriod(1));
+    document.getElementById("addExitRowBtn").addEventListener("click", () => {
+      state.exitRows.push({ group_code: "4.4.1", mem_id: "", member_name: "", role: "ผู้กู้", contract_no: "" });
+      renderExitRows();
+    });
+    document.getElementById("submitBtn").addEventListener("click", handleSubmit);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportBranchCsv);
+    document.getElementById("simCheckBtn").addEventListener("click", simulateCms2Check);
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", e => {
+      state.selectedFile = e.target.files[0] || null;
+      renderFileDisplay();
+    });
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("has-file"); });
+    dropzone.addEventListener("dragleave", () => { if (!state.selectedFile) dropzone.classList.remove("has-file"); });
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      state.selectedFile = e.dataTransfer.files[0] || null;
+      renderFileDisplay();
+    });
+
+
+
+    function formatPeriodThaiShort(period) {
+      const [y, m] = String(period || state.period).split("-").map(Number);
+      return TH_MONTHS_SHORT[Math.max(0, Math.min(11, (m || 1) - 1))] + " " + ((y || 2027) + 543);
+    }
+
+    function buildBranchShareText(opts) {
+      const o = opts || {};
+      const b = BRANCHES[state.branchCode];
+      const thaiMonth = formatPeriodThaiShort(state.period);
+      const branchLine = `ศปง.${b.name} (${state.branchCode})`;
+
+      if (o.mode === "single" && o.category) {
+        const t = TOPICS.find(x => x.id === o.category);
+        const label = t ? t.title : o.category;
+        const ver = Number(o.version) || 1;
+        const isAmend = ver > 1;
+        const header = isAmend
+          ? `แจ้งส่งรายงานเพิ่มเติม/แก้ไข · ${thaiMonth}`
+          : `แจ้งส่งรายงานประจำเดือน ${thaiMonth}`;
+
+        let valText = "ส่งไฟล์แล้ว";
+        if (o.category === "01_ส่งพ้นสมาชิกภาพ") {
+          const total = Number(o.row_count) || 0;
+          const c1 = Number(o.count_441) || 0;
+          const c2 = Number(o.count_442) || 0;
+          if (total > 0) {
+            const sub = [];
+            if (c1 > 0) sub.push(`พม. ${c1}`);
+            if (c2 > 0) sub.push(`พม.+สัญญาอื่น ${c2}`);
+            valText = `${total} ราย` + (sub.length ? ` (${sub.join(" / ")})` : "");
+          }
+        } else if (o.category === "04_ติดตามหนี้") {
+          valText = o.has_z100 ? "ส่งไฟล์แล้ว (รวม Z100)" : "ส่งไฟล์แล้ว";
+        } else if (Number(o.row_count) > 1) {
+          valText = `${Number(o.row_count)} ราย`;
+        }
+
+        const verSuffix = isAmend ? ` (ส่งแก้ครั้งที่ ${ver})` : "";
+        return [
+          header,
+          branchLine,
+          "",
+          `• ${label}${verSuffix} : ${valText}`,
+          "",
+          "ส่งไฟล์เข้าระบบเรียบร้อยแล้วครับ",
+        ].join("\n");
+      }
+
+      // Full 1-7 checklist for this branch in active period
+      const pRecs = branchRecords().filter(r => r.period === state.period);
+      const latestByCat = {};
+      pRecs.forEach(r => { latestByCat[r.category] = r; });
+
+      const lines = TOPICS.map(t => {
+        const rec = latestByCat[t.id];
+        if (!rec) return `${t.num}. ${t.title} : ไม่มี`;
+        if (t.id === "01_ส่งพ้นสมาชิกภาพ") {
+          const c1 = Number(rec.count_441) || 0;
+          const c2 = Number(rec.count_442) || 0;
+          const total = c1 + c2;
+          if (total > 0) {
+            const sub = [];
+            if (c1 > 0) sub.push(`พม. ${c1}`);
+            if (c2 > 0) sub.push(`พม.+สัญญาอื่น ${c2}`);
+            return `${t.num}. ${t.title} : ${total} ราย (${sub.join(" / ")})`;
+          }
+          return `${t.num}. ${t.title} : ส่งไฟล์แล้ว`;
+        }
+        if (t.id === "04_ติดตามหนี้") {
+          return `${t.num}. ${t.title} : ส่งไฟล์แล้ว${rec.has_z100 ? " (รวม Z100)" : ""}`;
+        }
+        const cnt = Number(rec.row_count) || 0;
+        return `${t.num}. ${t.title} : ${cnt > 1 ? cnt + " ราย" : "ส่งไฟล์แล้ว"}`;
+      });
+
+      return [
+        `แจ้งส่งรายงานประจำเดือน ${thaiMonth}`,
+        branchLine,
+        "",
+        lines.join("\n"),
+        "",
+        "ส่งไฟล์เข้าระบบเรียบร้อยแล้วครับ",
+      ].join("\n");
+    }
+
+    function openShareModal(singleText, fullText, defaultMode) {
+      state.lastShareSingle = singleText || "";
+      state.lastShareFull = fullText || buildBranchShareText({ mode: "full" });
+      const mode = (defaultMode === "single" && state.lastShareSingle) ? "single" : "full";
+      document.getElementById("pillSingle").classList.toggle("hidden", !state.lastShareSingle);
+      setShareMode(mode);
+      document.getElementById("shareModal").classList.add("open");
+    }
+
+    function setShareMode(mode) {
+      document.querySelectorAll("[data-share-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.shareMode === mode);
+      });
+      document.getElementById("shareTextArea").value =
+        mode === "single" && state.lastShareSingle ? state.lastShareSingle : state.lastShareFull;
+    }
+
+    function closeShareModal() {
+      document.getElementById("shareModal").classList.remove("open");
+    }
+
+    async function copyShareText() {
+      const text = document.getElementById("shareTextArea").value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.getElementById("shareTextArea");
+          ta.select();
+          document.execCommand("copy");
+        }
+        showToast("คัดลอกข้อความแล้วครับ วางส่งในกลุ่ม LINE ได้เลย");
+      } catch (err) {
+        showToast("กรุณากดคัดลอกจากกล่องข้อความด้านบนครับ");
+      }
+    }
+
+    async function sendToLineGroup() {
+      const text = document.getElementById("shareTextArea").value.trim();
+      if (!text) return;
+
+      if (liffReady && window.liff && liff.isApiAvailable && liff.isApiAvailable("shareTargetPicker")) {
+        try {
+          const res = await liff.shareTargetPicker([{ type: "text", text }]);
+          if (res) {
+            showToast("ส่งข้อความเข้ากลุ่ม LINE เรียบร้อยแล้วครับ");
+            closeShareModal();
+          }
+          return;
+        } catch (err) {
+          // Fall through to LINE share URL
+        }
+      }
+
+      const shareUrl = "https://line.me/R/share?text=" + encodeURIComponent(text);
+      window.open(shareUrl, "_blank", "noopener");
+      showToast("กำลังเปิด LINE เพื่อเลือกกลุ่มส่งครับ");
+    }
+
+    async function initLiffSilently() {
+      if (!window.liff || !LIFF_ID) return;
+      try {
+        await window.liff.init({ liffId: LIFF_ID });
+        liffReady = true;
+        liffInClient = window.liff.isInClient();
+        if (liffInClient) {
+          document.getElementById("shareEnvHint").textContent =
+            "เชื่อมต่อ LINE แล้วครับ กดปุ่มเขียวเพื่อเลือกกลุ่ม ศปง@CRD ส่งในชื่อบัญชีของคุณได้ทันที";
+        }
+      } catch (e) {
+        liffReady = false;
+      }
+    }
+
+    document.getElementById("openFullShareBtn").addEventListener("click", () => {
+      openShareModal("", buildBranchShareText({ mode: "full" }), "full");
+    });
+    document.getElementById("closeShareModalBtn").addEventListener("click", closeShareModal);
+    document.getElementById("shareModal").addEventListener("click", e => {
+      if (e.target.id === "shareModal") closeShareModal();
+    });
+    document.querySelectorAll("[data-share-mode]").forEach(btn => {
+      btn.addEventListener("click", () => setShareMode(btn.dataset.shareMode));
+    });
+    document.getElementById("sendLineGroupBtn").addEventListener("click", sendToLineGroup);
+    document.getElementById("copyShareTextBtn").addEventListener("click", copyShareText);
+
+    initBranchControls();
+    renderAll();
+    window.addEventListener('load', initLiffSilently);
+  </script>
+</body>
+</html>
